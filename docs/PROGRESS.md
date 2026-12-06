@@ -9,3 +9,13 @@ Palet direvisi mengikuti enam warna referensi MP076. Kontras teks primer terhada
 Build produksi beserta pemeriksaan TypeScript berhasil dengan akses Google Fonts. ESLint untuk layout lulus. Pada build produksi di Edge, font Plus Jakarta Sans termuat, judul tab CitiCho dan bahasa dokumen Indonesia terdeteksi. Lebar konten sesuai viewport 360 dan 1280 px. Tombol Tab memindahkan fokus ke tautan dengan outline solid.
 
 Audit awal mencatat 21 error dan 4 peringatan ESLint pada repository. Penanganannya masuk milestone 00.2 bersama strategi ikon dan formatting.
+
+### 00.2 · Komponen dan tooling
+
+Fondasi 00.1 tersimpan dalam commit `5c31729`. Untuk review 00.2, buka halaman utama dan gunakan Tab untuk meninjau kedua tombol starter. Keduanya memakai komponen Button NeoBrutalism. Tautan dokumentasi memakai ikon buku Phosphor.
+
+Pembaruan ref pada komponen animasi dipindahkan ke fase setelah render. Prettier tersedia untuk file yang dipilih dan perintah typecheck menghasilkan tipe route sebelum memeriksa TypeScript. Milestone berikutnya setelah review adalah 00.3, rancangan model data dan kontrak API.
+
+Verifikasi 00.2 mencakup build produksi, typecheck, dan pemeriksaan format halaman serta Button. Lint seluruh repository menghasilkan 0 error dan 3 peringatan penggunaan `<img>` pada BounceCards, CardNav, dan MagicBento. Pada Edge, kedua tautan tombol memiliki garis dan bayangan 2 px, dapat difokuskan dengan Tab, dan halaman muat pada viewport 360 serta 1280 px.
+
+00.2 disetujui dengan revisi CTA. Varian secondary memakai First Colors of Spring dan teks Midnight Mirage dengan kontras 12,17:1. Saat hover, warna latarnya menjadi lebih terang.

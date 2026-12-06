@@ -18,6 +18,9 @@ Buka http://localhost:3000. Next.js mengunduh Plus Jakarta Sans saat kompilasi p
 | `npm run build` | Memeriksa TypeScript dan membuat build produksi. |
 | `npm start` | Menjalankan hasil build produksi. |
 | `npm run lint` | Memeriksa repository dengan ESLint. |
+| `npm run typecheck` | Menghasilkan tipe route dan memeriksa TypeScript. |
+| `npm run format -- <file>` | Memformat file yang dipilih dengan Prettier. |
+| `npm run format:check -- <file>` | Memeriksa format tanpa menulis file. |
 
 ## Dokumentasi
 
