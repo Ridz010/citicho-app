@@ -25,3 +25,9 @@ Verifikasi 00.2 mencakup build produksi, typecheck, dan pemeriksaan format halam
 Rancangan awal 00.3 disetujui setelah review alur pribadi: tambah tenggat, lihat cicilan hari ini, lalu sesuaikan rencana. Ruang bersama dan demo adalah alur opsional. Tiga contoh JSON pada dokumen API diperiksa untuk bentuk respons jadwal, pembatasan field di bawah ambang privasi, dan hasil agregasi 75% untuk lima kontributor.
 
 Keputusan terbuka meliputi definisi kontributor per minggu, kapasitas lintas ruang, kalender kerja, dan atribusi sisa pekerjaan ketika kapasitas terlampaui. Implementasi algoritma dan pemilihan backend menunggu keputusan terkait. Milestone berikutnya setelah review adalah 00.4, verifikasi fondasi.
+
+### 00.4 · Verifikasi fondasi
+
+PHASE 00 disetujui. Build, pemeriksaan format, uji halaman produksi di Edge, dan pemeriksaan contoh kontrak lulus. ESLint melaporkan tiga peringatan gambar. Rincian dan batas cakupan tersedia pada [catatan pengujian](TESTING.md).
+
+Milestone berikutnya adalah 01.1, navbar landing page berbasis komponen CardNav.
