@@ -19,3 +19,9 @@ Pembaruan ref pada komponen animasi dipindahkan ke fase setelah render. Prettier
 Verifikasi 00.2 mencakup build produksi, typecheck, dan pemeriksaan format halaman serta Button. Lint seluruh repository menghasilkan 0 error dan 3 peringatan penggunaan `<img>` pada BounceCards, CardNav, dan MagicBento. Pada Edge, kedua tautan tombol memiliki garis dan bayangan 2 px, dapat difokuskan dengan Tab, dan halaman muat pada viewport 360 serta 1280 px.
 
 00.2 disetujui dengan revisi CTA. Varian secondary memakai First Colors of Spring dan teks Midnight Mirage dengan kontras 12,17:1. Saat hover, warna latarnya menjadi lebih terang.
+
+### 00.3 · Model data dan kontrak API
+
+Rancangan awal 00.3 disetujui setelah review alur pribadi: tambah tenggat, lihat cicilan hari ini, lalu sesuaikan rencana. Ruang bersama dan demo adalah alur opsional. Tiga contoh JSON pada dokumen API diperiksa untuk bentuk respons jadwal, pembatasan field di bawah ambang privasi, dan hasil agregasi 75% untuk lima kontributor.
+
+Keputusan terbuka meliputi definisi kontributor per minggu, kapasitas lintas ruang, kalender kerja, dan atribusi sisa pekerjaan ketika kapasitas terlampaui. Implementasi algoritma dan pemilihan backend menunggu keputusan terkait. Milestone berikutnya setelah review adalah 00.4, verifikasi fondasi.

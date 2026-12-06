@@ -1,0 +1,75 @@
+# Kontrak API awal
+
+Usulan milestone 00.3. Prefix contoh adalah `/api/v1`. ID bersifat opak. Durasi memakai menit bulat, tanggal kalender memakai `YYYY-MM-DD`, dan versi adalah bilangan bulat yang berubah setiap kali sumber diperbarui. Endpoint berikut menjadi acuan bersama untuk mock dan implementasi backend.
+
+## Identitas dan ruang
+
+| Operasi | Masukan | Hasil |
+| --- | --- | --- |
+| `POST /invitations/redeem` | Token undangan dan nickname | Validasi token di server, lalu kembalikan `roomId`, peran anggota, serta cookie sesi tamu yang aman jika diperlukan. Nama panggilan yang sama tidak memberikan akses ke identitas yang sudah ada. |
+| `POST /demo/sessions` | Tanpa login | Buat sesi demo tersendiri dengan peran pengelola simulasi. Respons menyertakan `mode: "demo"` dan `label: "Data simulasi"`. |
+| `POST /demo/reset` | Cookie sesi demo | Pulihkan dataset awal untuk sesi ini, hapus usulan lokal, dan kembalikan metadata demo. Sesi produksi tidak dapat mengakses operasi ini. |
+
+## Ruang pribadi
+
+| Operasi | Masukan | Hasil |
+| --- | --- | --- |
+| `PUT /me/capacity/{weekStart}` | `{"capacityMinutes":960}` | Kapasitas efektif pemilik. Tolak nol, negatif, dan pecahan. |
+| `POST /me/deadlines` | `{"title":"Basis Data","dueDate":"2026-12-12","estimatedMinutes":360}` | 201 dengan ID dan versi tenggat. Pemilik diturunkan dari sesi. Jadwal dapat dibaca setelah penambahan pertama. |
+| `PATCH /me/deadlines/{id}` | Versi dasar dan field yang berubah | Tenggat terkini dan versi baru. Hitung ulang jadwal terkait. |
+| `DELETE /me/deadlines/{id}` | Versi dasar melalui `If-Match` | 204 setelah tenggat dan alokasi terkait dihapus. |
+| `GET /me/schedule?weekStart=2026-12-07` | Sesi pribadi | Daftar tanggal dengan alokasi `deadlineId` dan `minutes`, serta sisa yang belum terjadwal. Jika kapasitas belum tersedia, kembalikan `state: "capacity_required"`. |
+
+Contoh bentuk hasil jadwal berikut menunjukkan satu alokasi. Distribusi hari berasal dari algoritma yang masih perlu persetujuan.
+
+```json
+{
+  "state": "ready",
+  "weekStart": "2026-12-07",
+  "days": [
+    {"date": "2026-12-08", "allocations": [{"deadlineId": "d1", "minutes": 60}]}
+  ],
+  "unallocated": []
+}
+```
+
+## Beban ruang dan simulator
+
+Anggota ruang dapat membaca heatmap dan laporan. Server memeriksa keanggotaan sebelum membaca data. Semua contoh minggu menggunakan tanggal mulai yang eksplisit untuk menghindari ketergantungan pada zona waktu browser.
+
+**GET /rooms/{roomId}/workload?weekStart=2026-12-07** mengembalikan satu dari dua bentuk berikut. Contoh pertama berlaku untuk empat kontributor.
+
+```json
+{
+  "weekStart": "2026-12-07",
+  "state": "insufficient_data",
+  "message": "Data belum cukup (minimal 5 kontributor)"
+}
+```
+
+Contoh kedua memakai lima kontributor dan perhitungan 720/960 pada dokumen aturan bisnis.
+
+```json
+{
+  "weekStart": "2026-12-07",
+  "state": "available",
+  "contributors": 5,
+  "workloadMinutes": 720,
+  "capacityMinutes": 960,
+  "percentage": 75,
+  "status": "busy"
+}
+```
+
+| Operasi | Masukan dan izin | Hasil |
+| --- | --- | --- |
+| `GET /rooms/{roomId}/report?weekStart=…` | Anggota ruang | Ringkasan dan saran dari minggu yang dapat ditampilkan. Untuk minggu yang tertutup, gunakan bentuk `insufficient_data` di atas. |
+| `POST /rooms/{roomId}/simulations` | Pengelola, `{"deadlineId":"d1","proposedDueDate":"2026-12-19","baseVersion":3}` | ID simulasi privat dan daftar minggu terdampak dengan `before` serta `after`. Masing-masing memakai bentuk minggu di atas. Tanggal asli tetap berlaku. |
+| `DELETE /rooms/{roomId}/simulations/{id}` | Pengelola pemilik simulasi | 204. Hapus pratinjau saat pengguna membatalkan. |
+| `POST /rooms/{roomId}/proposals` | Pengelola pemilik simulasi, `{"simulationId":"s1"}` | Saat pengguna memilih simpan, periksa kembali versi dan akses, lalu buat usulan berstatus `pending`. Pengiriman ulang simulasi yang sama merujuk ke usulan yang sama. |
+
+ID dan versi ruang, tenggat, serta simulasi divalidasi pada konteks sesi yang sama. Preview yang kedaluwarsa memerlukan penghitungan ulang. Pengunjung demo memakai kontrak ruang dengan akses khusus ke salinan dataset sesinya. Semua tampilan demo mengambil label “Data simulasi” dari konteks sesi, termasuk setelah reset.
+
+## Kesalahan
+
+Gunakan envelope seperti `{"error":{"code":"invalid_capacity","field":"capacityMinutes"}}`. Gunakan 401 untuk sesi yang dibutuhkan, 403 untuk peran anggota yang mencoba simulasi di ruangnya, 404 untuk sumber di luar ruang atau kepemilikan pemanggil, 409 untuk konflik versi, dan 422 untuk input yang gagal validasi. Ambang privasi menghasilkan 200 dengan `insufficient_data` sehingga UI dapat merender keadaan kosong tanpa mengambil nilai numerik.

@@ -27,3 +27,7 @@ Buka http://localhost:3000. Next.js mengunduh Plus Jakarta Sans saat kompilasi p
 - [Roadmap](docs/ROADMAP.md)
 - [Progres dan hasil pemeriksaan](docs/PROGRESS.md)
 - [Fondasi visual](docs/DESIGN_SYSTEM.md)
+- [Arsitektur dan alur data](docs/ARCHITECTURE.md)
+- [Model data awal](docs/DATABASE.md)
+- [Kontrak API awal](docs/API.md)
+- [Aturan beban dan usulan penjadwalan](docs/BUSINESS_LOGIC.md)
