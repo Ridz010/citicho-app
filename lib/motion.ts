@@ -21,6 +21,13 @@ export const motionQuery = {
   reduced: "(prefers-reduced-motion: reduce)",
 } as const;
 
+export const scrollScrub = {
+  start: "top 65%",
+  end: "bottom 65%",
+  reach: "center 65%",
+  lag: 0.6,
+} as const;
+
 export const scrollStart = {
   enter: "top 82%",
   focus: "top 60%",
