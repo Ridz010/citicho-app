@@ -34,7 +34,7 @@ export const navigationTopics = [
 ];
 
 export const accountEntry = {
-  id: "akun",
+  id: "faq-akun",
   label: "Masuk / Daftar",
   description:
     "Akses akun sedang disiapkan. Untuk sekarang, kamu bisa menjelajahi cara kerja CitiCho melalui menu.",

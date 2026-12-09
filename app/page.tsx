@@ -1,6 +1,6 @@
 "use client";
 
-import LandingNav from "@/features/landing/LandingNav";
+import LandingNav from "@/features/landing/sections/LandingNav";
 import { getNavigation } from "@/features/landing/navigation";
 import { usePreferences } from "@/features/landing/preferences";
 import LandingHero from "@/features/landing/LandingHero";
