@@ -1,73 +1,76 @@
-import Image from "next/image";
-import { PiBookOpen } from "react-icons/pi";
-import { Button } from "@/components/ui/button";
+"use client";
+
+import LandingNav from "@/features/landing/LandingNav";
+import { getNavigation } from "@/features/landing/navigation";
+import { usePreferences } from "@/features/landing/preferences";
+import LandingHero from "@/features/landing/LandingHero";
+import FlightPath from "@/features/landing/FlightPath";
+import BenefitsBento from "@/features/landing/BenefitsBento";
+import { MarkerStroke } from "@/features/landing/InkMarks";
 
 export default function Home() {
+  const { language } = usePreferences();
+  const { topics, account } = getNavigation(language);
+  const benefits = topics.find((topic) => topic.id === "manfaat")!;
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-background font-sans text-foreground">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-card text-card-foreground sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight">
-            To get started, edit the{" "}
-            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-muted-foreground">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    <div id="beranda" className="min-h-screen">
+      <LandingNav />
+      <main className="mx-auto w-full max-w-[1144px] px-5 pb-14 sm:px-8">
+        {[...topics.filter((topic) => topic.id !== benefits.id), account].map(
+          (topic) => (
+            <section
+              key={topic.id}
+              id={topic.id}
+              tabIndex={-1}
+              aria-labelledby={topic.id + "-judul"}
+              className="my-10 hidden max-w-xl scroll-mt-8 rounded-sm target:block"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <Button asChild variant="secondary" size="lg">
-            <a
-              href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Image
-                className="h-[14px] w-4 brightness-0"
-                src="/vercel.svg"
-                alt="Vercel logomark"
-                width={16}
-                height={14}
-              />
-              Deploy Now
-            </a>
-          </Button>
-          <Button asChild variant="outline" size="lg">
-            <a
-              href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <PiBookOpen aria-hidden="true" />
-              Documentation
-            </a>
-          </Button>
-        </div>
+              <h2 id={topic.id + "-judul"} className="text-2xl font-bold">
+                {topic.label}
+              </h2>
+              <p className="mt-3 leading-relaxed">{topic.description}</p>
+              <a
+                href="#beranda"
+                className="mt-5 inline-block font-semibold text-primary underline underline-offset-4"
+              >
+                {language === "en" ? "Back to home" : "Kembali ke Beranda"}
+              </a>
+            </section>
+          ),
+        )}
+        <LandingHero language={language} />
+        <FlightPath />
+        <section
+          id={benefits.id}
+          tabIndex={-1}
+          className="hero-destination"
+          aria-labelledby="manfaat-judul"
+        >
+          <div className="benefits-heading">
+            <div>
+              <p className="benefits-tab">{benefits.label}</p>
+              <h2 id="manfaat-judul">
+                {language === "en" ? "One report," : "Satu laporan,"}{" "}
+                <span>
+                  {language === "en" ? "three sessions." : "tiga sesi."}
+                  <MarkerStroke />
+                </span>
+              </h2>
+            </div>
+            <p className="benefits-caption">
+              {language === "en"
+                ? "Say your report takes six hours. Here’s how you could spread that work across the days before Friday."
+                : "Misalnya, laporanmu butuh enam jam. Begini caranya membagi waktu sebelum dikumpulkan Jumat."}
+            </p>
+          </div>
+          <BenefitsBento language={language} />
+          <a
+            href="#beranda"
+            className="mt-5 inline-block font-semibold text-primary underline underline-offset-4"
+          >
+            {language === "en" ? "Back to home" : "Kembali ke Beranda"}
+          </a>
+        </section>
       </main>
     </div>
   );

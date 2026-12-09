@@ -31,3 +31,31 @@ Keputusan terbuka meliputi definisi kontributor per minggu, kapasitas lintas rua
 PHASE 00 disetujui. Build, pemeriksaan format, uji halaman produksi di Edge, dan pemeriksaan contoh kontrak lulus. ESLint melaporkan tiga peringatan gambar. Rincian dan batas cakupan tersedia pada [catatan pengujian](TESTING.md).
 
 Milestone berikutnya adalah 01.1, navbar landing page berbasis komponen CardNav.
+
+## PHASE 01 · Landing page
+
+### 01.1 · Navbar awal
+
+Navbar memakai CardNav lokal, logo CitiCho, dan CTA Masuk / Daftar berwarna First Colors of Spring. Logo kembali ke Beranda. Menu membuka tiga kartu untuk Cara Kerja, Fitur, dan FAQ. Setiap pilihan mengarah ke ringkasan singkat yang juga dapat dibuka lewat URL dengan fragmen. CTA membuka keterangan ketersediaan akun selama fase pratinjau.
+
+Konten navigasi tersimpan di `features/landing/navigation.ts`, sedangkan integrasi dan gaya khusus landing berada di direktori yang sama. Milestone menunggu review visual sebelum 01.2, Hero Section.
+
+Build produksi dan TypeScript lulus. Pada Edge di lebar 360 dan 1280 px, menu terbuka, Escape menutup panel dan mengembalikan fokus, empat tujuan navigasi menampilkan ringkasan yang sesuai, dan logo kembali ke Beranda. Tidak ada overflow horizontal pada kedua ukuran. Lint menghasilkan 0 error dan tiga peringatan gambar yang tercatat sejak PHASE 00.
+
+Navbar kini memuat menu Manfaat dari Product Owner, tombol tema terang/gelap, serta pilihan bahasa Indonesia/Inggris. Pergantian bahasa mempertahankan tujuan navigasi aktif.
+
+### 01.2 · Hero untuk review
+
+Hero memperkenalkan jadwal cicil pribadi, tautan akses akun, dan pratinjau peta beban empat minggu berlabel Data simulasi. CTA Coba Ruang Demo membuka simulasi kapasitas pribadi tanpa login. Saat kapasitas digeser, status dihitung dari jam contoh setiap minggu. Demo ruang bersama tetap dijadwalkan pada fase aplikasi.
+
+Build produksi dan TypeScript lulus. Edge menguji menu dan tujuan navigasi termasuk Manfaat pada 360 dan 1280 px, pergantian tema dan bahasa dua arah, pemulihan preferensi setelah reload, dan simulasi kapasitas melalui keyboard. Lint repository masih menemukan penulisan ref saat render pada ShapeGrid lokal serta tiga peringatan gambar.
+
+Revisi hero memakai ShapeGrid, TechText, dan Crosshair lokal. Peta beban kini berupa lembar mingguan dengan tanggal, status, dan jam. Jalur pesawat kertas SVG menghubungkan hero ke ringkasan Manfaat yang tersedia langsung saat halaman digulir. Verifikasi Edge mencakup scroll maju/mundur, reduced motion, demo kapasitas, kedua bahasa dan tema, serta navigasi pada 360 dan 1280 px. Build dan TypeScript lulus. Perbaikan sinkronisasi ref ShapeGrid membuat lint repository lulus dengan tiga peringatan gambar yang sudah tercatat.
+
+### 01.3 · Manfaat untuk review
+
+Hero menggunakan ShapeGrid kotak dan AnimatedContent untuk urutan masuk judul, aksi, dan lembar mingguan. Tujuan jalur pesawat kini memuat MagicBento dengan tiga ilustrasi SVG: kalender cicilan, penunjuk kapasitas, dan catatan yang berpindah tanggal. Pengguna dengan preferensi reduced motion memperoleh ilustrasi statis.
+
+Build produksi dan TypeScript lulus. Di Edge, ketiga kartu terlihat tanpa teks terpotong pada lebar 360, 768, dan 1280 px. Tema gelap, teks bahasa Inggris, alur demo, serta reduced motion juga diperiksa. ESLint mencatat 0 error dan tiga peringatan gambar yang sudah ada. Perubahan menunggu review sebelum commit.
+
+Revisi visual memakai Archivo Black untuk judul, garis spidol SVG, dan Shuffle pada kata terakhir hero. Copy hero dan Manfaat mengikuti satu contoh laporan yang dikumpulkan Jumat, dengan tiga sesi dua jam pada kalender. Pratinjau desktop dan mobile diperiksa di Edge. Build produksi lulus dan ESLint mencatat 0 error serta tiga peringatan gambar.

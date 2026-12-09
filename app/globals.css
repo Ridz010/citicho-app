@@ -2,8 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Dark variants follow an explicit theme when a dark palette is approved. */
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
   color-scheme: light;
@@ -42,6 +41,21 @@
   --muted: var(--empty);
   --destructive: var(--midnight-mirage);
   --ring: var(--nuit-blanche);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: var(--midnight-mirage);
+  --surface: #123453;
+  --foreground: var(--praxeti-white);
+  --primary: var(--mantis);
+  --primary-foreground: var(--midnight-mirage);
+  --secondary-foreground: var(--midnight-mirage);
+  --accent-foreground: var(--midnight-mirage);
+  --comfortable-foreground: var(--midnight-mirage);
+  --busy-foreground: var(--midnight-mirage);
+  --ring: var(--first-colors-of-spring);
+  --destructive: var(--praxeti-white);
 }
 
 @theme inline {

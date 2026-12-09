@@ -2,7 +2,15 @@
 
 Milestone 00.2 menerapkan NeoBrutalism pada kontrol dengan tema terang dan palet referensi MP076. Logo dan simbol memakai aset merek di `public/`.
 
+Pada landing page, tema awal adalah terang dengan bahasa Indonesia. Tombol bulan/matahari mengganti tema dan tombol EN/ID menawarkan bahasa tujuan. Pilihan disimpan di browser. Tema gelap memakai Midnight Mirage sebagai latar, Praxeti White untuk teks, dan mempertahankan teks gelap pada CTA kuning. Navigasi kedua bahasa memakai fragmen URL yang sama.
+
 ## Kontrol dan ikon
+
+Judul hero dan Manfaat memakai Archivo Black untuk huruf lebar seperti referensi visual. Plus Jakarta Sans tetap dipakai untuk paragraf, navigasi, dan data jadwal. Coretan SVG menggarisbawahi bagian penting dari judul; panah melengkung menunjuk ke CTA demo. Shuffle memunculkan satu kata pada hero dan menghormati preferensi reduced motion.
+
+Hero mengambil bentuk lembar rencana mingguan. ShapeGrid memakai kotak 40 px seperti kertas grafik. AnimatedContent memunculkan judul dan aksi lebih dulu, disusul lembar mingguan. TechText menyusun judul bulan dan Crosshair membantu mengikuti baris. Pesawat kertas SVG mengikuti scroll menuju Manfaat. Dalam mode reduced motion, bulan tampil sebagai teks biasa dan pesawat diam di tujuan.
+
+MagicBento menempatkan jadwal harian sebagai kartu utama di bagian Manfaat. Kalender, jarum kapasitas, dan pergeseran catatan memakai SVG dengan animasi singkat ketika kartu terlihat. Keterangan teks membawa makna yang sama pada tampilan statis. Pada layar sempit, ketiga manfaat tersusun dalam satu kolom.
 
 Tombol berisi warna memakai garis Midnight Mirage 2 px, label tebal, dan bayangan padat 2 px untuk memperjelas area tekan. Saat ditekan, bayangan hilang. Pergeseran posisi hanya aktif jika preferensi gerak pengguna mengizinkannya. Outline Nuit Blanche dengan jarak 4 px menandai fokus keyboard.
 

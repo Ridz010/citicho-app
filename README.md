@@ -1,6 +1,6 @@
 # CitiCho
 
-CitiCho membantu siswa, mahasiswa, dan tim merencanakan beban kerja berdasarkan tenggat, estimasi jam, dan kapasitas mingguan. Proyek saat ini berada di PHASE 00. Halaman utama masih menggunakan starter Next.js.
+CitiCho membantu siswa, mahasiswa, dan tim merencanakan beban kerja berdasarkan tenggat, estimasi jam, dan kapasitas mingguan. PHASE 01 dimulai dengan navbar landing page di `/`. Gunakan Menu untuk membuka kartu navigasi.
 
 ## Menjalankan proyek
 

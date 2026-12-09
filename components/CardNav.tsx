@@ -12,8 +12,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode
 } from 'react';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
+import { PiArrowUpRightBold } from 'react-icons/pi';
 import './CardNav.css';
 
 export interface CardNavLink {
@@ -53,6 +52,9 @@ export interface CardNavProps {
   maxWidth?: number;
   accentColor?: string;
   menuLabel?: boolean;
+  closeLabel?: string;
+  controls?: ReactNode;
+  currentHref?: string;
   intro?: boolean;
   defaultOpen?: boolean;
   open?: boolean;
@@ -66,6 +68,7 @@ export interface CardNavProps {
 
 interface AnchorProps {
   className: string;
+  'aria-current'?: 'location';
   'aria-label'?: string;
   tabIndex?: number;
   onClick?: (event: ReactMouseEvent<HTMLElement>) => void;
@@ -208,6 +211,9 @@ const CardNav = ({
   maxWidth = 800,
   accentColor,
   menuLabel = true,
+  closeLabel = 'Close',
+  controls,
+  currentHref,
   intro = true,
   defaultOpen = false,
   open: openProp,
@@ -478,10 +484,11 @@ const CardNav = ({
       target,
       {
         className: wide ? CTA_WIDE : CTA,
+        'aria-current': target.href && currentHref === target.href ? 'location' : undefined,
         tabIndex: wide && !open ? -1 : undefined,
         onClick: event => {
           target.onClick?.(event);
-          if (wide) setOpen(false);
+          setOpen(false);
         }
       },
       target.label
@@ -520,19 +527,24 @@ const CardNav = ({
                   Menu
                 </span>
                 <span className={WORD_CLOSE} aria-hidden={!open}>
-                  Close
+                  {closeLabel}
                 </span>
               </span>
             )}
           </button>
 
           {logo && (
-            <LinkComponent href={logoHref} className={LOGO} aria-label={logoAlt}>
+            <LinkComponent href={logoHref} className={LOGO} aria-label={logoAlt} aria-current={currentHref === logoHref ? 'location' : undefined} onClick={() => setOpen(false)}>
               {typeof logo === 'string' ? <img src={logo} alt="" draggable={false} /> : logo}
             </LinkComponent>
           )}
 
-          {cta && !narrow && ctaButton(cta, false)}
+          {controls ? (
+            <div className="card-nav__controls">
+              {controls}
+              {cta && !narrow && ctaButton(cta, false)}
+            </div>
+          ) : cta && !narrow && ctaButton(cta, false)}
         </div>
 
         <div ref={contentRef} id={contentId} className={CONTENT} aria-hidden={!open}>
@@ -558,6 +570,7 @@ const CardNav = ({
                         link,
                         {
                           className: LINK,
+                          'aria-current': link.href && currentHref === link.href ? 'location' : undefined,
                           'aria-label': link.ariaLabel,
                           tabIndex: open ? undefined : -1,
                           onClick: event => {
@@ -567,8 +580,8 @@ const CardNav = ({
                         },
                         <>
                           <span className={ARROW} aria-hidden="true">
-                            <HugeiconsIcon className={ARROW_OUT} icon={ArrowUpRight01Icon} size={14} strokeWidth={2} />
-                            <HugeiconsIcon className={ARROW_IN} icon={ArrowUpRight01Icon} size={14} strokeWidth={2} />
+                            <PiArrowUpRightBold className={ARROW_OUT} size={14} />
+                            <PiArrowUpRightBold className={ARROW_IN} size={14} />
                           </span>
                           {link.label}
                         </>
