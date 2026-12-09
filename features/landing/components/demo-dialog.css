@@ -1,0 +1,119 @@
+.demo-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(94vw, 32rem);
+  max-height: 90dvh;
+  margin: auto;
+  overflow: auto;
+  padding: clamp(1.25rem, 4vw, 1.75rem);
+  border: 2px solid var(--foreground);
+  border-radius: 12px;
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: 4px 4px 0 var(--foreground);
+}
+
+.demo-dialog::backdrop {
+  background: color-mix(in srgb, var(--midnight-mirage) 60%, transparent);
+}
+
+.demo-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.demo-dialog-head h2 {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.4rem;
+  letter-spacing: -0.03em;
+}
+
+.demo-dialog-explain {
+  margin-block: 0.75rem 1.25rem;
+  color: var(--muted-foreground);
+  font-size: 0.95rem;
+}
+
+.demo-dialog-capacity {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  font-weight: 700;
+}
+
+.demo-dialog-capacity input {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--primary);
+}
+
+.demo-sheet {
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--foreground);
+  background: var(--paper);
+}
+
+.demo-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--foreground);
+  font-weight: 700;
+}
+
+.demo-sheet-head > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.demo-sheet-sample {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.demo-sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.demo-sheet tr {
+  border-bottom: 1px dashed var(--input);
+}
+
+.demo-sheet :is(th, td) {
+  padding-block: 0.65rem;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-sheet td:last-child {
+  text-align: right;
+}
+
+.demo-status {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--midnight-mirage);
+  font-weight: 700;
+}
+
+.demo-status[data-status="comfortable"] {
+  background: var(--comfortable);
+  color: var(--comfortable-foreground);
+}
+
+.demo-status[data-status="busy"] {
+  background: var(--busy);
+  color: var(--busy-foreground);
+}
+
+.demo-status[data-status="overload"] {
+  background: var(--overload);
+  color: var(--overload-foreground);
+}

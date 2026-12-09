@@ -1,7 +1,11 @@
-export function MarkerStroke() {
+export function MarkerStroke({
+  className = "marker-stroke",
+}: {
+  className?: string;
+}) {
   return (
     <svg
-      className="marker-stroke"
+      className={className}
       viewBox="0 0 200 18"
       preserveAspectRatio="none"
       aria-hidden="true"
@@ -18,11 +22,15 @@ export function MarkerStroke() {
   );
 }
 
-export function DemoArrow() {
+export function HintArrow({
+  className = "hint-arrow",
+}: {
+  className?: string;
+}) {
   return (
-    <svg className="demo-arrow" viewBox="0 0 92 54" aria-hidden="true">
+    <svg className={className} viewBox="0 0 80 56" aria-hidden="true">
       <path
-        d="M85 5C78 36 50 29 55 15C58 5 76 15 64 32C53 49 27 46 8 32M10 46L7 31L23 32"
+        d="M74 6C60 4 44 12 40 26C37 38 26 46 10 47M10 47L20 38M10 47L21 54"
         fill="none"
         stroke="currentColor"
         strokeWidth="3"
