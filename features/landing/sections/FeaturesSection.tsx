@@ -1,8 +1,12 @@
 "use client";
 
 import { useRef, type ComponentType } from "react";
+import ScrollEntrance from "@/components/ui/ScrollEntrance";
+import { useParallax } from "@/hooks/useParallax";
 import { gsap, useGSAP } from "@/lib/gsap";
 import {
+  entranceDistance,
+  entranceTurnDeg,
   motionDuration,
   motionEase,
   motionQuery,
@@ -42,6 +46,37 @@ export default function FeaturesSection() {
     () => {
       const media = gsap.matchMedia();
       media.add(motionQuery.full, () => {
+        gsap.utils
+          .toArray<HTMLElement>(".feature-row")
+          .forEach((row, index) => {
+            const side = index % 2 === 0 ? -1 : 1;
+            gsap
+              .timeline({
+                scrollTrigger: {
+                  trigger: row,
+                  start: scrollStart.enter,
+                  once: true,
+                },
+              })
+              .from(row.querySelectorAll("h3, .feature-description"), {
+                x: side * entranceDistance.far,
+                autoAlpha: 0,
+                duration: motionDuration.entrance,
+                ease: motionEase.settle,
+                stagger: motionStagger.base,
+              })
+              .from(
+                row.querySelector(".feature-preview > *"),
+                {
+                  y: entranceDistance.near,
+                  rotation: -side * entranceTurnDeg.paper,
+                  autoAlpha: 0,
+                  duration: motionDuration.entrance,
+                  ease: motionEase.drop,
+                },
+                "<0.1",
+              );
+          });
         gsap.from(".heat-cell", {
           scaleY: 0,
           transformOrigin: "50% 100%",
@@ -60,6 +95,8 @@ export default function FeaturesSection() {
     { scope: sectionRef, dependencies: [language], revertOnUpdate: true },
   );
 
+  useParallax(sectionRef, [language]);
+
   return (
     <section
       ref={sectionRef}
@@ -69,7 +106,7 @@ export default function FeaturesSection() {
       aria-labelledby="features-title"
     >
       <div className="features-header">
-        <div>
+        <ScrollEntrance entrance="laid">
           <p className="section-tag">{content.label}</p>
           <h2 id="features-title" className="section-title">
             {content.headingLead}{" "}
@@ -78,7 +115,7 @@ export default function FeaturesSection() {
               <MarkerStroke />
             </span>
           </h2>
-        </div>
+        </ScrollEntrance>
         <p className="features-note">{content.buildNote}</p>
       </div>
 
@@ -93,7 +130,7 @@ export default function FeaturesSection() {
             >
               <h3>{entry.name}</h3>
               <p className="feature-description">{entry.description}</p>
-              <div className="feature-preview">
+              <div className="feature-preview" data-depth="near">
                 <Preview content={content} />
               </div>
             </article>
