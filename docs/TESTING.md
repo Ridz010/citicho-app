@@ -5,7 +5,7 @@ Milestone 00.4, 6 Desember 2026. Pemeriksaan memakai halaman starter dari build 
 | Pemeriksaan | Hasil |
 | --- | --- |
 | `npm run build` | Kompilasi, TypeScript, dan pembuatan halaman statis berhasil. |
-| `npm run lint` | 0 error. Tiga peringatan penggunaan `<img>` pada BounceCards, CardNav, dan MagicBento. Tinjau ukuran dan sumber gambar ketika komponen tersebut digunakan. |
+| `npm run lint` | 0 error. Satu peringatan penggunaan `<img>` di dalam CardNav. Landing mengirim logo sebagai elemen `Image`, sehingga cabang `<img>` itu tidak dipakai. |
 | `npm run format:check -- app/page.tsx components/ui/button.tsx` | Kedua file sesuai format Prettier. |
 | Edge, lebar 360 dan 1280 px | Lebar dokumen sama dengan viewport. Plus Jakarta Sans termuat, bahasa dokumen Indonesia, judul tab CitiCho. |
 | CTA dan keyboard | CTA menggunakan latar #DBE64C dan teks #001F3F, berubah warna saat hover, lalu bergeser 2 px saat ditekan. Keempat tautan dapat menerima fokus yang terlihat melalui Tab. |
