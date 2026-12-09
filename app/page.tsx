@@ -4,6 +4,7 @@ import DemoSection from "@/features/landing/sections/DemoSection";
 import FaqSection from "@/features/landing/sections/FaqSection";
 import FeaturesSection from "@/features/landing/sections/FeaturesSection";
 import HowItWorksSection from "@/features/landing/sections/HowItWorksSection";
+import LandingFooter from "@/features/landing/sections/LandingFooter";
 import LandingHero from "@/features/landing/sections/LandingHero";
 import LandingNav from "@/features/landing/sections/LandingNav";
 import ProblemSection from "@/features/landing/sections/ProblemSection";
@@ -22,6 +23,7 @@ export default function Home() {
         <DemoSection />
         <FaqSection />
       </main>
+      <LandingFooter />
     </DemoDialogProvider>
   );
 }
