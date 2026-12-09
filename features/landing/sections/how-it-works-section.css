@@ -1,0 +1,123 @@
+.how-section {
+  padding-block: clamp(4rem, 10vw, 7rem);
+  border-top: 2px solid var(--foreground);
+  scroll-margin-top: 5rem;
+}
+
+.thread-board {
+  position: relative;
+  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.thread-svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.thread-track,
+.thread-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: clamp(6px, 1vw, 10px);
+}
+
+.thread-track {
+  stroke: color-mix(in srgb, var(--primary) 16%, transparent);
+}
+
+.thread-line {
+  stroke: var(--primary);
+}
+
+.work-steps {
+  position: relative;
+  display: grid;
+  gap: clamp(2.75rem, 7vw, 5.5rem);
+}
+
+.work-step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: clamp(0.9rem, 2vw, 1.5rem);
+}
+
+.step-marker {
+  width: clamp(1.25rem, 2.4vw, 1.75rem);
+  aspect-ratio: 1;
+  margin-top: 0.35em;
+  border: 2.5px solid var(--midnight-mirage);
+  border-radius: 6px;
+  background: var(--background);
+  transition: background-color 220ms ease-out, rotate 220ms ease-out;
+}
+
+.work-step.is-reached .step-marker {
+  background: var(--accent);
+  rotate: -8deg;
+}
+
+.step-body h3 {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.9rem, 4.6vw, 3.6rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+
+.step-note {
+  position: relative;
+  max-width: 30rem;
+  margin-top: 0.9rem;
+  padding: 0.9rem 1.1rem;
+  border: 2px solid var(--foreground);
+  border-radius: 14px;
+  background: var(--paper);
+  line-height: 1.55;
+}
+
+.step-example {
+  display: inline-block;
+  margin-top: 0.6rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 4px;
+  background: var(--midnight-mirage);
+  color: var(--praxeti-white);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (min-width: 900px) {
+  .work-step:nth-child(1) {
+    margin-left: 2%;
+  }
+
+  .work-step:nth-child(2) {
+    margin-left: 44%;
+  }
+
+  .work-step:nth-child(3) {
+    margin-left: 12%;
+  }
+
+  .work-step:nth-child(4) {
+    margin-left: 50%;
+  }
+
+  .work-step:nth-child(odd) .step-note {
+    rotate: -1.5deg;
+  }
+
+  .work-step:nth-child(even) .step-note {
+    rotate: 1.5deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-marker {
+    background: var(--accent);
+    transition: none;
+  }
+}
