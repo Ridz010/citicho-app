@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef } from "react";
+import ScrollEntrance from "@/components/ui/ScrollEntrance";
+import { useParallax } from "@/hooks/useParallax";
 import { gsap, useGSAP } from "@/lib/gsap";
 import {
   motionDuration,
@@ -13,6 +15,7 @@ import { benefitsContent, type BenefitNote } from "../content/benefits";
 import { sectionIds } from "../content/localized";
 import { CapacityGauge, MovedSession } from "../illustrations/BenefitDrawings";
 import { MarkerStroke } from "../InkMarks";
+import { flightStopProps, flightStopQuery } from "../model/flight";
 import { useLanguage } from "../preferences";
 import "./benefits-section.css";
 
@@ -37,8 +40,8 @@ export default function BenefitsSection() {
           ease: motionEase.settle,
           stagger: motionStagger.tight,
           scrollTrigger: {
-            trigger: ".schedule-sheet",
-            start: scrollStart.focus,
+            trigger: flightStopQuery("land"),
+            start: scrollStart.land,
             once: true,
           },
         });
@@ -47,6 +50,8 @@ export default function BenefitsSection() {
     },
     { scope: sectionRef, dependencies: [language], revertOnUpdate: true },
   );
+
+  useParallax(sectionRef, [language]);
 
   return (
     <section
@@ -72,6 +77,11 @@ export default function BenefitsSection() {
 
       <div className="benefits-board">
         <article className="schedule-sheet">
+          <span
+            className="sheet-flight-stop"
+            aria-hidden
+            {...flightStopProps("land")}
+          />
           <p className="schedule-week">{content.schedule.week}</p>
           <h3>{content.schedule.title}</h3>
           <p className="schedule-lead">{content.schedule.lead}</p>
@@ -91,16 +101,27 @@ export default function BenefitsSection() {
           </ol>
         </article>
 
-        {content.notes.map((note) => {
+        {content.notes.map((note, index) => {
           const Drawing = noteDrawings[note.id];
           return (
-            <article key={note.id} className="benefit-note" data-note={note.id}>
-              <Drawing />
-              <div>
-                <h3>{note.title}</h3>
-                <p>{note.description}</p>
-              </div>
-            </article>
+            <ScrollEntrance
+              key={note.id}
+              entrance="laid"
+              delay={index * motionStagger.loose}
+              className="benefit-note-slot"
+            >
+              <article
+                className="benefit-note"
+                data-note={note.id}
+                data-depth="near"
+              >
+                <Drawing />
+                <div>
+                  <h3>{note.title}</h3>
+                  <p>{note.description}</p>
+                </div>
+              </article>
+            </ScrollEntrance>
           );
         })}
       </div>

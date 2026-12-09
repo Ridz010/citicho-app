@@ -169,10 +169,28 @@
 
   .benefit-note[data-note="capacity"] {
     margin: 2rem 0 0 -2.5rem;
-    z-index: 1;
   }
 
   .benefit-note[data-note="adjust"] {
     margin: 0 -1rem 0 1.5rem;
+  }
+}
+
+.schedule-sheet {
+  position: relative;
+}
+
+.sheet-flight-stop {
+  position: absolute;
+  top: -0.75rem;
+  right: 14%;
+  width: 1px;
+  height: 1px;
+}
+
+@media (min-width: 900px) {
+  .benefit-note-slot {
+    position: relative;
+    z-index: 1;
   }
 }

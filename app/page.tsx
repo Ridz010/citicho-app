@@ -1,4 +1,5 @@
 import { DemoDialogProvider } from "@/features/landing/components/DemoDialog";
+import PaperPlaneFlight from "@/features/landing/components/PaperPlaneFlight";
 import BenefitsSection from "@/features/landing/sections/BenefitsSection";
 import DemoSection from "@/features/landing/sections/DemoSection";
 import FaqSection from "@/features/landing/sections/FaqSection";
@@ -15,9 +16,11 @@ export default function Home() {
     <DemoDialogProvider>
       <LandingNav />
       <main className="mx-auto w-full max-w-286 px-5 sm:px-8">
-        <LandingHero />
-        <ProblemSection />
-        <BenefitsSection />
+        <PaperPlaneFlight>
+          <LandingHero />
+          <ProblemSection />
+          <BenefitsSection />
+        </PaperPlaneFlight>
         <HowItWorksSection />
         <FeaturesSection />
         <DemoSection />
