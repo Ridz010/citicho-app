@@ -51,7 +51,8 @@ export const howItWorksContent: Localized<HowItWorksContent> = {
     steps: [
       {
         title: "Note the deadline",
-        description: "Add the task, the day it’s due and the hours you expect it to take.",
+        description:
+          "Add the task, the day it’s due and the hours you expect it to take.",
         example: "Database report · Friday · 6 hours",
       },
       {

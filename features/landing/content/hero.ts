@@ -73,7 +73,14 @@ export const heroContent: Localized<HeroContent> = {
         sat: "Sabtu",
       },
       status: { comfortable: "Lega", busy: "Padat", overload: "Overload" },
-      summarize: ({ deadlineDay, dayNames, hoursPerDay, freeHoursPerDay, totalHours, status }) =>
+      summarize: ({
+        deadlineDay,
+        dayNames,
+        hoursPerDay,
+        freeHoursPerDay,
+        totalHours,
+        status,
+      }) =>
         dayNames.length === 1
           ? `Tenggat ${deadlineDay}. ${totalHours} jam menumpuk di ${dayNames[0]}, padahal waktu luangmu ${freeHoursPerDay} jam. ${status}.`
           : `Tenggat ${deadlineDay}. ${totalHours} jam dicicil ke ${listDays(dayNames, "dan")}, ${hoursPerDay} jam per hari. ${status}.`,
@@ -111,8 +118,19 @@ export const heroContent: Localized<HeroContent> = {
         fri: "Friday",
         sat: "Saturday",
       },
-      status: { comfortable: "Comfortable", busy: "Busy", overload: "Overload" },
-      summarize: ({ deadlineDay, dayNames, hoursPerDay, freeHoursPerDay, totalHours, status }) =>
+      status: {
+        comfortable: "Comfortable",
+        busy: "Busy",
+        overload: "Overload",
+      },
+      summarize: ({
+        deadlineDay,
+        dayNames,
+        hoursPerDay,
+        freeHoursPerDay,
+        totalHours,
+        status,
+      }) =>
         dayNames.length === 1
           ? `Due ${deadlineDay}. All ${totalHours} hours land on ${dayNames[0]}, with only ${freeHoursPerDay} free. ${status}.`
           : `Due ${deadlineDay}. ${totalHours} hours spread over ${listDays(dayNames, "and")}, ${hoursPerDay} hours a day. ${status}.`,

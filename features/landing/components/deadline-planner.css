@@ -187,8 +187,8 @@
   place-items: center;
   width: calc(var(--day-width) + 8px);
   height: calc(
-    var(--capacity-slots) / 2 * (var(--slot) + var(--slot-gap)) - var(--slot-gap) +
-      8px
+    var(--capacity-slots) / 2 * (var(--slot) + var(--slot-gap)) -
+      var(--slot-gap) + 8px
   );
   margin-bottom: -4px;
   border: 1.5px dashed var(--input);

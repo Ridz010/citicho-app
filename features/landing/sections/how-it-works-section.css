@@ -51,7 +51,9 @@
   border: 2.5px solid var(--midnight-mirage);
   border-radius: 6px;
   background: var(--background);
-  transition: background-color 220ms ease-out, rotate 220ms ease-out;
+  transition:
+    background-color 220ms ease-out,
+    rotate 220ms ease-out;
 }
 
 .work-step.is-reached .step-marker {

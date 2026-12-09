@@ -77,7 +77,9 @@ export function planInstallments(deadlineIndex: number): DayInstallment[] {
 
 export function summarizePlan(plan: DayInstallment[]) {
   const workingDays = plan.filter((day) => day.slotIds.length > 0);
-  const worstStatus: WorkloadStatus = workingDays.some((day) => day.status === "overload")
+  const worstStatus: WorkloadStatus = workingDays.some(
+    (day) => day.status === "overload",
+  )
     ? "overload"
     : workingDays.some((day) => day.status === "busy")
       ? "busy"

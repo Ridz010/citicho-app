@@ -1,4 +1,8 @@
-export function MarkerStroke({ className = "marker-stroke" }: { className?: string }) {
+export function MarkerStroke({
+  className = "marker-stroke",
+}: {
+  className?: string;
+}) {
   return (
     <svg
       className={className}
@@ -18,7 +22,11 @@ export function MarkerStroke({ className = "marker-stroke" }: { className?: stri
   );
 }
 
-export function HintArrow({ className = "hint-arrow" }: { className?: string }) {
+export function HintArrow({
+  className = "hint-arrow",
+}: {
+  className?: string;
+}) {
   return (
     <svg className={className} viewBox="0 0 80 56" aria-hidden="true">
       <path

@@ -61,7 +61,11 @@ export default function LandingNav() {
   return (
     <header ref={headerRef} className="landing-header">
       <div className="landing-bar">
-        <a href={homeHref} className="brand-link" aria-label={content.homeLabel}>
+        <a
+          href={homeHref}
+          className="brand-link"
+          aria-label={content.homeLabel}
+        >
           <BrandLogo />
         </a>
         <nav aria-label={content.ariaLabel} className="landing-links">
