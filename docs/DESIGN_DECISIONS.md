@@ -1,6 +1,6 @@
 # Catatan keputusan desain landing page
 
-Pembacaan desain: landing page aplikasi perencana tugas untuk mahasiswa, dengan bahasa visual lembar jadwal kertas dan NeoBrutalism ringan. Dial: ENERGY 2, RHYTHM 3, MOTION 2.
+Pembacaan desain: landing page aplikasi perencana tugas untuk mahasiswa, dengan bahasa visual lembar jadwal kertas dan NeoBrutalism ringan. Dial: ENERGY 2, RHYTHM 3, MOTION 3 (naik dari 2 setelah review Product Owner meminta gerak yang lebih hidup).
 
 Setiap keputusan di bawah ditulis dalam satu alasan.
 
@@ -19,16 +19,20 @@ Setiap keputusan di bawah ditulis dalam satu alasan.
 ## Komposisi
 
 - **Masalah dipisah dari Hero.** Hero menunjukkan solusi lewat interaksi; masalah butuh ruang baca sendiri.
-- **Setiap section punya bentuk sendiri.** Lembar jadwal (Manfaat), langkah zigzag dengan benang (Cara Kerja), baris buku besar (Fitur), panel miring (Demo), dan FAQ dengan judul yang menempel saat scroll. Ritme ini sesuai dial RHYTHM 3.
+- **Setiap section punya bentuk sendiri.** Lembar jadwal (Manfaat), langkah zigzag dengan benang (Cara Kerja), baris buku besar (Fitur), kartu miring yang melebar jadi ruangan (Demo), dan FAQ dengan judul yang menempel saat scroll. Ritme ini sesuai dial RHYTHM 3.
 - **Cara Kerja memakai empat langkah.** Jumlahnya mengikuti alur produk yang sebenarnya, bukan pola tiga langkah.
 - **Footer tanpa empat kolom.** Footer hanya memuat tautan ke section yang ada, satu kalimat penutup, dan wordmark dari sel.
 
 ## Gerak
 
 - **Interaksi utama di Hero: geser tenggat.** Pengunjung langsung melihat inti produk, yaitu tugas enam jam dibagi ke hari sebelum tenggat. Hari praktikum tetap kosong.
-- **Satu fokus animasi per section.** Gerak dipakai untuk menuntun bacaan, bukan untuk mengisi halaman.
+- **Satu fokus animasi per section, ditambah gerak pendukung.** Efek masuk dan parallax membuat halaman terasa bergerak tanpa merebut perhatian dari fokus utama.
+- **Pesawat kertas menghubungkan Hero ke Manfaat.** Tugas dari hero "dikirim" melewati Masalah dan mendarat di jadwal, sehingga tiga section pertama terbaca sebagai satu cerita.
+- **Kartu demo melebar menjadi ruangan.** Scroll terasa seperti masuk ke Ruang Demo. Isinya peta beban berlabel Data simulasi, bukan screenshot palsu.
+- **Efek masuk dibedakan menurut bendanya.** Kertas diletakkan sambil berputar lurus, stiker jatuh, dan baris masuk dari sisi kolomnya. Ini menghindari pola fade-up yang sama di semua elemen.
+- **Judul hero naik dengan animasi CSS.** AnimatedContent menyembunyikan konten sampai JavaScript berjalan, jadi tidak dipakai di hero agar judul tetap tampil secepatnya.
 - **Wordmark footer terisi dari tengah sel.** Sel hijau yang mengembang meniru slot 30 menit yang terisi, dan hanya memakai `transform`.
-- **Reduced motion menampilkan keadaan akhir.** Rencana cicilan, benang, dan heatmap langsung lengkap. Pita moto diam dan tombol jedanya disembunyikan.
+- **Reduced motion menampilkan keadaan akhir.** Rencana cicilan, benang, dan heatmap langsung lengkap. Pita moto diam dan tombol jedanya disembunyikan. Pesawat langsung berada di tempat mendarat, panel demo langsung penuh, dan efek masuk serta parallax mati.
 
 ## Konten
 
@@ -38,5 +42,6 @@ Setiap keputusan di bawah ditulis dalam satu alasan.
 
 ## Penyimpangan dari rencana awal
 
+- ScrollExpand menganimasikan `clip-path`, bukan hanya transform dan opacity.
 - Shuffle ikut dihapus bersama komponen React Bits lain yang tidak lagi dipakai.
 - Baris demo di section Fitur dihapus karena section Demo sudah membawa CTA yang sama.
