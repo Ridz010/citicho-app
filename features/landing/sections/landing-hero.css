@@ -69,8 +69,7 @@
   padding-top: 2.5rem;
 }
 
-.hero-planner::before {
-  content: "";
+.hero-paper {
   position: absolute;
   inset: calc(2.5rem + 10px) -8px -12px 14px;
   border: 2px solid var(--foreground);
@@ -116,4 +115,46 @@
     justify-self: end;
     width: 100%;
   }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--hero-rise-distance));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-hero {
+    --hero-rise-distance: 0.6em;
+    --hero-rise-duration: 0.8s;
+    --hero-rise-step: 0.12s;
+    --hero-rise-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hero-line,
+  .hero-body,
+  .hero-actions {
+    animation: hero-rise var(--hero-rise-duration) var(--hero-rise-ease) both;
+  }
+
+  .hero-line + .hero-line {
+    animation-delay: var(--hero-rise-step);
+  }
+
+  .hero-body {
+    animation-delay: calc(var(--hero-rise-step) * 2);
+  }
+
+  .hero-actions {
+    animation-delay: calc(var(--hero-rise-step) * 3);
+  }
+}
+
+.hero-flight-stop {
+  position: absolute;
+  top: 1.4rem;
+  left: 1.5rem;
+  width: 1px;
+  height: 1px;
 }
