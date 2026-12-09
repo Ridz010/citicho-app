@@ -1,7 +1,7 @@
 import type { WorkloadStatus } from "@/lib/workload";
 import type { Localized } from "./localized";
 
-export type FeatureId = "plan" | "map" | "simulator" | "demo";
+export type FeatureId = "plan" | "map" | "simulator";
 
 export interface FeatureEntry {
   id: FeatureId;
@@ -36,16 +36,15 @@ export interface FeaturesContent {
     week: string;
     proposal: string;
   };
-  demoAction: string;
 }
 
 export const featuresContent: Localized<FeaturesContent> = {
   id: {
     label: "Fitur",
-    headingLead: "Empat halaman yang akan kamu",
+    headingLead: "Tiga halaman yang akan kamu",
     headingEmphasis: "buka.",
     buildNote:
-      "Aplikasi CitiCho masih dibangun. Pratinjau di bawah memakai data simulasi; Ruang Demo sudah bisa dicoba.",
+      "Aplikasi CitiCho masih dibangun. Pratinjau di bawah memakai data simulasi. Ruang Demo di bagian berikutnya sudah bisa dicoba.",
     sampleLabel: "Data simulasi",
     entries: [
       {
@@ -65,12 +64,6 @@ export const featuresContent: Localized<FeaturesContent> = {
         name: "Simulator Tanggal",
         description:
           "Pengelola ruang mencoba tanggal baru dan membandingkan minggu sebelum dan sesudahnya. Hasilnya disimpan sebagai usulan; tenggat asli tetap berlaku.",
-      },
-      {
-        id: "demo",
-        name: "Ruang Demo",
-        description:
-          "Coba hitungan beban tanpa membuat akun. Semua angka di dalamnya berlabel data simulasi.",
       },
     ],
     status: { comfortable: "Lega", busy: "Padat", overload: "Overload" },
@@ -99,14 +92,13 @@ export const featuresContent: Localized<FeaturesContent> = {
       week: "Minggu 3",
       proposal: "Usulan menunggu",
     },
-    demoAction: "Coba Ruang Demo",
   },
   en: {
     label: "Features",
-    headingLead: "Four pages you’ll actually",
+    headingLead: "Three pages you’ll actually",
     headingEmphasis: "open.",
     buildNote:
-      "The CitiCho app is still being built. The previews below use simulated data; the demo room already works.",
+      "The CitiCho app is still being built. The previews below use simulated data. The demo room further down already works.",
     sampleLabel: "Simulated data",
     entries: [
       {
@@ -126,12 +118,6 @@ export const featuresContent: Localized<FeaturesContent> = {
         name: "Date simulator",
         description:
           "Room managers try a new date and compare the weeks before and after. The result is saved as a proposal; the original deadline still stands.",
-      },
-      {
-        id: "demo",
-        name: "Demo room",
-        description:
-          "Try the workload maths without an account. Every number inside is labelled as simulated.",
       },
     ],
     status: { comfortable: "Comfortable", busy: "Busy", overload: "Overload" },
@@ -160,6 +146,5 @@ export const featuresContent: Localized<FeaturesContent> = {
       week: "Week 3",
       proposal: "Proposal pending",
     },
-    demoAction: "Try the demo room",
   },
 };

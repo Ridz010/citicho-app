@@ -1,8 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import type { FeaturesContent } from "../content/features";
-import { useDemoDialog } from "./DemoDialog";
 
 type PreviewProps = { content: FeaturesContent };
 
@@ -78,22 +76,6 @@ export function SimulatorPreview({ content }: PreviewProps) {
         </div>
       </dl>
       <p className="sim-proposal">{simulator.proposal}</p>
-    </div>
-  );
-}
-
-export function DemoPreview({ content }: PreviewProps) {
-  const { openDemo } = useDemoDialog();
-  return (
-    <div className="demo-preview">
-      <Button
-        variant="secondary"
-        size="lg"
-        className="min-h-11"
-        onClick={openDemo}
-      >
-        {content.demoAction}
-      </Button>
     </div>
   );
 }

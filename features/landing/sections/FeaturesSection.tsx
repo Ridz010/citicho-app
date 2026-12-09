@@ -10,7 +10,6 @@ import {
   scrollStart,
 } from "@/lib/motion";
 import {
-  DemoPreview,
   MapPreview,
   PlanPreview,
   SimulatorPreview,
@@ -32,7 +31,6 @@ const previews: Record<
   plan: PlanPreview,
   map: MapPreview,
   simulator: SimulatorPreview,
-  demo: DemoPreview,
 };
 
 export default function FeaturesSection() {
