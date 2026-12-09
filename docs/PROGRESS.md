@@ -73,3 +73,22 @@ Pemeriksaan:
 - Klik satu per satu: empat tautan navbar, tombol tema dan bahasa, menu mobile (buka, pilih Fitur, tertutup), dialog demo (terbuka, fokus di dalam, Escape menutup), tautan Lihat cara kerjanya, penjadwal dengan tombol panah, jeda dan putar pita moto, CTA demo, enam pertanyaan FAQ, CTA Masuk / Daftar ke jawaban akun, dan enam tautan footer. Semua bekerja tanpa error di console.
 - Reduced motion: rencana cicilan langsung terbagi, pita moto diam tanpa tombol jeda, wordmark footer tidak bereaksi, dan tidak ada konten yang tertahan tersembunyi.
 - JavaScript yang dimuat pertama di `/`: 820 KB mentah, 266 KB gzip, termasuk React DOM sekitar 71 KB gzip dan GSAP beserta kode halaman sekitar 93 KB gzip. CSS: 54 KB mentah, 12 KB gzip. Ukuran sebelum desain ulang tidak diukur.
+
+### 01.5 · Gerak yang lebih hidup
+
+Setelah review, landing page mendapat gerak tambahan tanpa dependensi baru:
+- AnimatedContent (lewat `ScrollEntrance`) untuk efek masuk.
+- Parallax pada lapisan dekoratif.
+- Pesawat kertas yang terbang dari hero ke Manfaat dengan MotionPathPlugin.
+- ScrollExpand (lewat `ExpandingStage`) yang melebarkan kartu demo menjadi ruang penuh.
+
+Judul hero naik dengan animasi CSS agar tidak menunggu JavaScript.
+
+Pemeriksaan:
+
+- `npm run typecheck` dan `npm run build` lulus. ESLint: 0 error, satu peringatan `<img>` di CardNav.
+- Edge headless pada 16 kombinasi lebar (1280, 768, 375, 320 px), tema, dan bahasa: tidak ada overflow, tidak ada konten yang tertinggal tersembunyi setelah halaman di-scroll habis, semua tautan dan kontrol lulus seperti pada 01.4.
+- Pesawat mendarat tepat di titik `land` pada 1280 dan 375 px, dan sel sesi muncul saat itu juga.
+- Kartu demo melebar dari kartu miring ke layar penuh. Overlay tidak bisa diklik sebelum terlihat, fokus keyboard pada CTA menggulir ke panel penuh, dan CTA membuka dialog demo.
+- Reduced motion: pesawat diam di tempat mendarat, jejak tersembunyi, judul hero tanpa animasi, panel demo langsung penuh, dan tidak ada konten tersembunyi.
+- JavaScript yang dimuat pertama di `/`: 277 KB gzip (sebelumnya 266 KB). CSS: 12,6 KB gzip (sebelumnya 11,8 KB).
