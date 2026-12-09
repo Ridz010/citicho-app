@@ -13,8 +13,9 @@
   --picture-book-green: #00804c;
   --nuit-blanche: #1e488f;
 
-  --background: var(--praxeti-white);
+  --background: #ffffff;
   --surface: #ffffff;
+  --paper: var(--praxeti-white);
   --foreground: var(--midnight-mirage);
   --muted-foreground: color-mix(in srgb, var(--foreground) 76%, var(--background));
   --primary: var(--picture-book-green);
@@ -47,6 +48,7 @@
   color-scheme: dark;
   --background: var(--midnight-mirage);
   --surface: #123453;
+  --paper: #0a2a4a;
   --foreground: var(--praxeti-white);
   --primary: var(--mantis);
   --primary-foreground: var(--midnight-mirage);
@@ -69,6 +71,7 @@
 
   --color-background: var(--background);
   --color-surface: var(--surface);
+  --color-paper: var(--paper);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -103,6 +106,14 @@
 
   body {
     @apply bg-background font-sans text-foreground;
+  }
+
+  :where(a[href], button:not(:disabled), summary, select, label[for], input[type="range"]) {
+    cursor: pointer;
+  }
+
+  :where(button:disabled) {
+    cursor: not-allowed;
   }
 
   :focus-visible {
