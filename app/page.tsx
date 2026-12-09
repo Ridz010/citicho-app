@@ -6,6 +6,7 @@ import ProblemSection from "@/features/landing/sections/ProblemSection";
 import BenefitsSection from "@/features/landing/sections/BenefitsSection";
 import HowItWorksSection from "@/features/landing/sections/HowItWorksSection";
 import FeaturesSection from "@/features/landing/sections/FeaturesSection";
+import DemoSection from "@/features/landing/sections/DemoSection";
 import { DemoDialogProvider } from "@/features/landing/components/DemoDialog";
 import { getNavigation } from "@/features/landing/navigation";
 import { usePreferences } from "@/features/landing/preferences";
@@ -39,6 +40,7 @@ export default function Home() {
         <BenefitsSection />
         <HowItWorksSection />
         <FeaturesSection />
+        <DemoSection />
       </main>
     </DemoDialogProvider>
   );
