@@ -1,15 +1,19 @@
 "use client";
 
+import ExpandingStage from "@/components/ui/ExpandingStage";
 import { Button } from "@/components/ui/button";
 import MottoRibbon from "@/components/ui/MottoRibbon";
+import DemoBackdrop from "../components/DemoBackdrop";
 import { useDemoDialog } from "../components/DemoDialog";
+import { demoContent } from "../content/demo";
 import { demoBandContent } from "../content/demoBand";
 import { sectionIds } from "../content/localized";
 import { useLanguage } from "../preferences";
 import "./demo-section.css";
 
 export default function DemoSection() {
-  const content = demoBandContent[useLanguage()];
+  const language = useLanguage();
+  const content = demoBandContent[language];
   const { openDemo } = useDemoDialog();
 
   return (
@@ -24,9 +28,12 @@ export default function DemoSection() {
         pauseLabel={content.pauseLabel}
         playLabel={content.playLabel}
       />
-      <div className="demo-panel">
-        <h2 id="demo-title">{content.heading}</h2>
-        <div className="demo-panel-body">
+      <ExpandingStage
+        className="demo-stage"
+        media={<DemoBackdrop content={demoContent[language]} />}
+      >
+        <div className="demo-panel">
+          <h2 id="demo-title">{content.heading}</h2>
           <p>{content.body}</p>
           <Button
             variant="secondary"
@@ -38,7 +45,7 @@ export default function DemoSection() {
           </Button>
           <p className="demo-panel-note">{content.note}</p>
         </div>
-      </div>
+      </ExpandingStage>
     </section>
   );
 }

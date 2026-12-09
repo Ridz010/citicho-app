@@ -1,21 +1,19 @@
 .demo-section {
-  padding-block: clamp(1rem, 3vw, 2rem) clamp(3rem, 8vw, 6rem);
+  padding-block: clamp(1rem, 3vw, 2rem) 0;
 }
 
-.demo-ribbon {
+.demo-ribbon,
+.demo-stage {
   margin-inline: calc(50% - 50vw);
+  width: 100vw;
 }
 
 .demo-panel {
   display: grid;
-  gap: 1.5rem 3rem;
-  margin-top: clamp(1.5rem, 4vw, 3rem);
-  padding: clamp(1.5rem, 4vw, 2.75rem);
-  border: 2px solid var(--midnight-mirage);
-  background: var(--midnight-mirage);
-  color: var(--praxeti-white);
-  box-shadow: 5px 5px 0 var(--accent);
-  rotate: -0.8deg;
+  justify-items: center;
+  gap: 1.25rem;
+  max-width: 38rem;
+  line-height: 1.6;
 }
 
 .demo-panel h2 {
@@ -26,14 +24,6 @@
   letter-spacing: -0.055em;
 }
 
-.demo-panel-body {
-  display: grid;
-  justify-items: start;
-  gap: 1.25rem;
-  max-width: 34rem;
-  line-height: 1.6;
-}
-
 .demo-panel-note {
   font-size: 0.85rem;
   color: color-mix(in srgb, var(--praxeti-white) 82%, var(--midnight-mirage));
@@ -42,16 +32,4 @@
 .demo-panel [data-slot="button"] {
   border-color: var(--praxeti-white);
   box-shadow: 2px 2px 0 var(--praxeti-white);
-}
-
-[data-theme="dark"] .demo-panel {
-  border-color: var(--praxeti-white);
-}
-
-@media (min-width: 900px) {
-  .demo-panel {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    margin-inline: 4% -2%;
-  }
 }
