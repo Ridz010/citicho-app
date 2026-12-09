@@ -1,10 +1,10 @@
 "use client";
 
 import LandingNav from "@/features/landing/sections/LandingNav";
+import LandingHero from "@/features/landing/sections/LandingHero";
+import { DemoDialogProvider } from "@/features/landing/components/DemoDialog";
 import { getNavigation } from "@/features/landing/navigation";
 import { usePreferences } from "@/features/landing/preferences";
-import LandingHero from "@/features/landing/LandingHero";
-import FlightPath from "@/features/landing/FlightPath";
 import BenefitsBento from "@/features/landing/BenefitsBento";
 import { MarkerStroke } from "@/features/landing/InkMarks";
 
@@ -13,7 +13,7 @@ export default function Home() {
   const { topics, account } = getNavigation(language);
   const benefits = topics.find((topic) => topic.id === "manfaat")!;
   return (
-    <div id="beranda" className="min-h-screen">
+    <DemoDialogProvider>
       <LandingNav />
       <main className="mx-auto w-full max-w-[1144px] px-5 pb-14 sm:px-8">
         {[...topics.filter((topic) => topic.id !== benefits.id), account].map(
@@ -29,17 +29,10 @@ export default function Home() {
                 {topic.label}
               </h2>
               <p className="mt-3 leading-relaxed">{topic.description}</p>
-              <a
-                href="#beranda"
-                className="mt-5 inline-block font-semibold text-primary underline underline-offset-4"
-              >
-                {language === "en" ? "Back to home" : "Kembali ke Beranda"}
-              </a>
             </section>
           ),
         )}
-        <LandingHero language={language} />
-        <FlightPath />
+        <LandingHero />
         <section
           id={benefits.id}
           tabIndex={-1}
@@ -64,14 +57,8 @@ export default function Home() {
             </p>
           </div>
           <BenefitsBento language={language} />
-          <a
-            href="#beranda"
-            className="mt-5 inline-block font-semibold text-primary underline underline-offset-4"
-          >
-            {language === "en" ? "Back to home" : "Kembali ke Beranda"}
-          </a>
         </section>
       </main>
-    </div>
+    </DemoDialogProvider>
   );
 }
