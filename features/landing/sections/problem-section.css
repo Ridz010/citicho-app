@@ -74,3 +74,17 @@
     translate: -2.5rem 0;
   }
 }
+
+.problem-flight-stop {
+  position: absolute;
+  top: 38%;
+  left: 6%;
+  width: 1px;
+  height: 1px;
+}
+
+@media (max-width: 899px) {
+  .problem-flight-stop {
+    left: 88%;
+  }
+}
