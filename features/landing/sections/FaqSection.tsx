@@ -1,5 +1,6 @@
 "use client";
 
+import ScrollEntrance from "@/components/ui/ScrollEntrance";
 import { useOpenDetailsOnHash } from "@/hooks/useOpenDetailsOnHash";
 import { faqContent } from "../content/faq";
 import { sectionIds } from "../content/localized";
@@ -19,15 +20,17 @@ export default function FaqSection() {
       aria-labelledby="faq-title"
     >
       <div className="faq-aside">
-        <p className="section-tag">{content.label}</p>
-        <h2 id="faq-title" className="section-title">
-          {content.headingLead}{" "}
-          <span className="title-emphasis">
-            {content.headingEmphasis}
-            <MarkerStroke />
-          </span>
-        </h2>
-        <p className="faq-intro">{content.intro}</p>
+        <ScrollEntrance entrance="laid">
+          <p className="section-tag">{content.label}</p>
+          <h2 id="faq-title" className="section-title">
+            {content.headingLead}{" "}
+            <span className="title-emphasis">
+              {content.headingEmphasis}
+              <MarkerStroke />
+            </span>
+          </h2>
+          <p className="faq-intro">{content.intro}</p>
+        </ScrollEntrance>
       </div>
 
       <div className="faq-list">
