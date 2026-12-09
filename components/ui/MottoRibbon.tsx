@@ -14,7 +14,7 @@ interface MottoRibbonProps {
 }
 
 const ribbonSpeed = 0.9;
-const ribbonCurve = 220;
+const ribbonCurve = 150;
 const ribbonFontSize = 92;
 const ribbonEdgeFade = 0.1;
 const ribbonScrollBoost = 0.5;

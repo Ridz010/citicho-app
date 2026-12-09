@@ -64,6 +64,7 @@ const MAX_FLING = 4000;
 const WAVE_LENGTH = 960;
 const RING_RADIUS = 2.2;
 const TAU = Math.PI * 2;
+const REST_VELOCITY = 0.5;
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
@@ -284,6 +285,7 @@ const CurvedLoop: FC<CurvedLoopProps> = ({
         const target = halted ? 0 : sign * base * 60;
         const extra = halted ? 0 : sign * scroll.level * boost * 0.3;
         velocityRef.current += (target - velocityRef.current) * (1 - Math.exp(-dt * 3));
+        if (halted && Math.abs(velocityRef.current) < REST_VELOCITY) velocityRef.current = 0;
         const step = (velocityRef.current + extra) * dt;
         if (Math.abs(step) > 0.0001) {
           offsetRef.current = wrapOffset(offsetRef.current + step, spacingRef.current);
