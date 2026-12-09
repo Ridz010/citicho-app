@@ -1,0 +1,129 @@
+.faq-section {
+  display: grid;
+  gap: clamp(2rem, 5vw, 3rem) clamp(2rem, 6vw, 5rem);
+  padding-block: clamp(4rem, 10vw, 7rem);
+  border-top: 2px solid var(--foreground);
+  scroll-margin-top: 5rem;
+}
+
+.faq-intro {
+  max-width: 34ch;
+  margin-top: 1.25rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+
+.faq-list {
+  border-top: 2px solid var(--foreground);
+}
+
+.faq-item {
+  border-bottom: 2px solid var(--foreground);
+  scroll-margin-top: 6rem;
+}
+
+.faq-item summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 44px;
+  padding-block: 1.15rem;
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  font-weight: 800;
+  line-height: 1.35;
+  list-style: none;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary:hover > span:first-child {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.faq-toggle {
+  position: relative;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--midnight-mirage);
+  border-radius: 6px;
+  background: var(--background);
+  transition: background-color 180ms ease-out, rotate 220ms ease-out;
+}
+
+.faq-toggle::before,
+.faq-toggle::after {
+  content: "";
+  position: absolute;
+  inset: 50% 22%;
+  height: 2.5px;
+  margin-top: -1.25px;
+  border-radius: 2px;
+  background: var(--foreground);
+}
+
+.faq-toggle::after {
+  rotate: 90deg;
+  transition: rotate 220ms ease-out;
+}
+
+.faq-item[open] .faq-toggle {
+  background: var(--accent);
+  rotate: -8deg;
+}
+
+.faq-item[open] .faq-toggle::before,
+.faq-item[open] .faq-toggle::after {
+  background: var(--midnight-mirage);
+}
+
+.faq-item[open] .faq-toggle::after {
+  rotate: 0deg;
+}
+
+.faq-answer {
+  display: grid;
+  justify-items: start;
+  gap: 0.85rem;
+  max-width: 60ch;
+  padding-bottom: 1.4rem;
+  line-height: 1.65;
+}
+
+.faq-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 800;
+  color: var(--primary);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.faq-link:hover {
+  color: var(--foreground);
+}
+
+@media (min-width: 900px) {
+  .faq-section {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
+  }
+
+  .faq-aside {
+    position: sticky;
+    top: 6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-toggle,
+  .faq-toggle::after {
+    transition: none;
+  }
+}
