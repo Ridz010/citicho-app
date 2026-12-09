@@ -62,7 +62,7 @@ export default function BenefitsSection() {
       aria-labelledby="benefits-title"
     >
       <div className="benefits-header">
-        <div>
+        <ScrollEntrance entrance="laid">
           <p className="section-tag">{content.label}</p>
           <h2 id="benefits-title" className="section-title">
             {content.headingLead}{" "}
@@ -71,7 +71,7 @@ export default function BenefitsSection() {
               <MarkerStroke />
             </span>
           </h2>
-        </div>
+        </ScrollEntrance>
         <p className="benefits-caption">{content.caption}</p>
       </div>
 
