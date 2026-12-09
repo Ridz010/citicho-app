@@ -59,3 +59,17 @@ Hero menggunakan ShapeGrid kotak dan AnimatedContent untuk urutan masuk judul, a
 Build produksi dan TypeScript lulus. Di Edge, ketiga kartu terlihat tanpa teks terpotong pada lebar 360, 768, dan 1280 px. Tema gelap, teks bahasa Inggris, alur demo, serta reduced motion juga diperiksa. ESLint mencatat 0 error dan tiga peringatan gambar yang sudah ada. Perubahan menunggu review sebelum commit.
 
 Revisi visual memakai Archivo Black untuk judul, garis spidol SVG, dan Shuffle pada kata terakhir hero. Copy hero dan Manfaat mengikuti satu contoh laporan yang dikumpulkan Jumat, dengan tiga sesi dua jam pada kalender. Pratinjau desktop dan mobile diperiksa di Edge. Build produksi lulus dan ESLint mencatat 0 error serta tiga peringatan gambar.
+
+### 01.4 · Desain ulang landing page
+
+Landing page disusun ulang di branch `feat/landing-redesign` dengan urutan Navbar, Hero, Masalah, Manfaat, Cara Kerja, Fitur, Demo, FAQ, dan Footer. Latar halaman menjadi putih dan Praxeti White pindah ke token `paper`. Interaksi utama ada di hero: pengunjung menggeser tenggat dan melihat tugas enam jam terbagi ke hari sebelumnya. Footer menutup halaman dengan wordmark dari sel yang terisi di sekitar kursor atau jari.
+
+Komponen React Bits yang tidak dipakai lagi dihapus bersama dependensinya: matter-js, lucide-react, dan paket Hugeicons. Tiga komponen yang tersisa (CardNav, ScrollReveal, CurvedLoop) dipakai lewat wrapper di `components/ui/`. Alasan desain dicatat di [catatan keputusan desain](DESIGN_DECISIONS.md).
+
+Pemeriksaan:
+
+- `npm run typecheck` dan `npm run build` lulus. ESLint: 0 error, satu peringatan `<img>` di CardNav.
+- Edge headless pada lebar 1280, 768, 375, dan 320 px, tema terang dan gelap, bahasa Indonesia dan Inggris: tidak ada overflow horizontal, semua tautan fragmen punya tujuan, semua kontrol punya nama aksesibel, urutan heading tidak melompat, dan tidak ada em dash.
+- Klik satu per satu: empat tautan navbar, tombol tema dan bahasa, menu mobile (buka, pilih Fitur, tertutup), dialog demo (terbuka, fokus di dalam, Escape menutup), tautan Lihat cara kerjanya, penjadwal dengan tombol panah, jeda dan putar pita moto, CTA demo, enam pertanyaan FAQ, CTA Masuk / Daftar ke jawaban akun, dan enam tautan footer. Semua bekerja tanpa error di console.
+- Reduced motion: rencana cicilan langsung terbagi, pita moto diam tanpa tombol jeda, wordmark footer tidak bereaksi, dan tidak ada konten yang tertahan tersembunyi.
+- JavaScript yang dimuat pertama di `/`: 820 KB mentah, 266 KB gzip, termasuk React DOM sekitar 71 KB gzip dan GSAP beserta kode halaman sekitar 93 KB gzip. CSS: 54 KB mentah, 12 KB gzip. Ukuran sebelum desain ulang tidak diukur.
