@@ -1,9 +1,17 @@
 "use client";
 
 import { useRef } from "react";
+import ScrollEntrance from "@/components/ui/ScrollEntrance";
 import { useThreadPath } from "@/hooks/useThreadPath";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { motionEase, motionQuery, scrollScrub } from "@/lib/motion";
+import {
+  entranceDistance,
+  entranceTurnDeg,
+  motionDuration,
+  motionEase,
+  motionQuery,
+  scrollScrub,
+} from "@/lib/motion";
 import { howItWorksContent } from "../content/howItWorks";
 import { sectionIds } from "../content/localized";
 import { MarkerStroke } from "../InkMarks";
@@ -38,12 +46,35 @@ export default function HowItWorksSection() {
             },
           },
         );
-        gsap.utils.toArray<HTMLElement>(".work-step").forEach((step) => {
+        gsap.utils.toArray<HTMLElement>(".work-step").forEach((step, index) => {
+          const side = index % 2 === 0 ? -1 : 1;
+          const arrival = gsap.fromTo(
+            step.querySelector(".step-body"),
+            {
+              x: side * entranceDistance.far,
+              rotation: side * entranceTurnDeg.paper,
+              autoAlpha: 0,
+            },
+            {
+              x: 0,
+              rotation: 0,
+              autoAlpha: 1,
+              duration: motionDuration.entrance,
+              ease: motionEase.drop,
+              paused: true,
+            },
+          );
           ScrollTrigger.create({
             trigger: step.querySelector(threadAnchorSelector),
             start: scrollScrub.reach,
-            onEnter: () => step.classList.add(reachedClass),
-            onLeaveBack: () => step.classList.remove(reachedClass),
+            onEnter: () => {
+              step.classList.add(reachedClass);
+              arrival.play();
+            },
+            onLeaveBack: () => {
+              step.classList.remove(reachedClass);
+              arrival.reverse();
+            },
           });
         });
       });
@@ -60,14 +91,16 @@ export default function HowItWorksSection() {
       className="how-section"
       aria-labelledby="how-title"
     >
-      <p className="section-tag">{content.label}</p>
-      <h2 id="how-title" className="section-title">
-        {content.headingLead}{" "}
-        <span className="title-emphasis">
-          {content.headingEmphasis}
-          <MarkerStroke />
-        </span>
-      </h2>
+      <ScrollEntrance entrance="laid">
+        <p className="section-tag">{content.label}</p>
+        <h2 id="how-title" className="section-title">
+          {content.headingLead}{" "}
+          <span className="title-emphasis">
+            {content.headingEmphasis}
+            <MarkerStroke />
+          </span>
+        </h2>
+      </ScrollEntrance>
 
       <div ref={boardRef} className="thread-board">
         <svg
