@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
+import { ScrollTrigger } from '@/lib/gsap';
 import './ScrollExpand.css';
 
 const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v);
@@ -158,7 +159,11 @@ const ScrollExpand: React.FC<ScrollExpandProps> = ({
       stageH = c.useWindowScroll ? window.innerHeight : root.clientHeight;
       if (stageH <= 0) return;
       stage.style.height = `${stageH}px`;
-      track.style.height = `${stageH * (1 + Math.max(0, c.scrollDistance) + Math.max(0, c.holdDistance))}px`;
+      const trackHeight = `${stageH * (1 + Math.max(0, c.scrollDistance) + Math.max(0, c.holdDistance))}px`;
+      if (track.style.height !== trackHeight) {
+        track.style.height = trackHeight;
+        ScrollTrigger.refresh();
+      }
 
       const w = root.clientWidth || stageH;
       stage.style.setProperty('--se-title-size', `${clamp(w * 0.075, 20, 84)}px`);
@@ -224,7 +229,7 @@ const ScrollExpand: React.FC<ScrollExpandProps> = ({
     const revealOnFocus = () => {
       if (!propsRef.current.useWindowScroll || readProgress() >= 1) return;
       const expandedTop = window.scrollY + track.getBoundingClientRect().top + stageH * propsRef.current.scrollDistance;
-      window.scrollTo({ top: expandedTop });
+      requestAnimationFrame(() => window.scrollTo({ top: expandedTop }));
     };
     stage.addEventListener('focusin', revealOnFocus);
 

@@ -182,7 +182,7 @@ const AnimatedContent = ({
         return;
       }
 
-      const start = `top ${(1 - threshold) * 100}%`;
+      const start = `clamp(top ${(1 - threshold) * 100}%)`;
 
       if (scrub) {
         ScrollTrigger.create({
