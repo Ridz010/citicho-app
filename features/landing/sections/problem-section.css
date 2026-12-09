@@ -1,0 +1,76 @@
+.problem-section {
+  position: relative;
+  padding-block: clamp(4rem, 10vw, 8rem);
+  border-top: 2px solid var(--foreground);
+}
+
+.problem-statement.ink-reveal {
+  max-width: 22ch;
+  margin: 1.25rem 0 0;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(2rem, 4.6vw, 3.9rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.05em;
+}
+
+.problem-statement .ink-reveal-text {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.problem-pileup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+}
+
+.problem-pileup li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.6rem 0.45rem 0.9rem;
+  border: 2px solid var(--midnight-mirage);
+  border-radius: 999px;
+  background: var(--midnight-mirage);
+  color: var(--praxeti-white);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.problem-pileup li span {
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--midnight-mirage);
+  font-size: 0.8rem;
+}
+
+.problem-pileup li:nth-child(1) {
+  rotate: -4deg;
+}
+
+.problem-pileup li:nth-child(2) {
+  rotate: 3deg;
+  translate: 0 0.4rem;
+}
+
+.problem-pileup li:nth-child(3) {
+  rotate: -2deg;
+}
+
+@media (min-width: 900px) {
+  .problem-pileup {
+    position: absolute;
+    right: 0;
+    bottom: clamp(5rem, 11vw, 9rem);
+    flex-direction: column;
+    align-items: flex-end;
+    margin: 0;
+  }
+
+  .problem-pileup li:nth-child(2) {
+    translate: -2.5rem 0;
+  }
+}

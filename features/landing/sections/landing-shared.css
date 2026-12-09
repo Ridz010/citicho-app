@@ -1,0 +1,24 @@
+.section-tag {
+  display: inline-block;
+  padding: 0.15rem 0.7rem;
+  border: 1.5px solid var(--midnight-mirage);
+  background: var(--accent);
+  color: var(--midnight-mirage);
+  font-weight: 800;
+  rotate: -3deg;
+}
+
+.section-title {
+  margin-top: 1rem;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(2.25rem, 4.8vw, 4.2rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.06em;
+}
+
+.title-emphasis {
+  position: relative;
+  display: inline-block;
+  color: var(--primary);
+}
