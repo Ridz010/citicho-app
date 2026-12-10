@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { addDays, isIsoDate, isoWeekdays, type IsoWeekday } from "./dates";
 import { slotMinutes } from "./schedule";
+import { defaultDifficulty, isDifficulty, type Difficulty } from "./tasks";
 
 /**
  * Input rules shared by forms and Server Actions. Error messages are codes;
@@ -12,6 +13,7 @@ export const deadlineLimits = {
   minHours: 0.5,
   maxHours: 100,
   maxDaysAhead: 365,
+  descriptionMaxLength: 1000,
 } as const;
 
 export const capacityLimits = {
@@ -46,6 +48,22 @@ export const deadlineInputSchema = z.object({
     .max(deadlineLimits.titleMaxLength, { error: "too_long" }),
   dueDate: isoDateField,
   estimatedHours: hoursField(deadlineLimits.minHours, deadlineLimits.maxHours),
+  difficulty: z.coerce
+    .number({ error: "invalid_number" })
+    .int({ error: "invalid_number" })
+    .refine(isDifficulty, { error: "invalid_number" })
+    .default(defaultDifficulty)
+    .transform((value) => value as Difficulty),
+  description: z
+    .string()
+    .trim()
+    .max(deadlineLimits.descriptionMaxLength, { error: "too_long" })
+    .default(""),
+});
+
+export const taskStatusInputSchema = z.object({
+  deadlineId: z.uuid(),
+  status: z.enum(["todo", "doing", "done"]),
 });
 
 export type DeadlineInput = z.infer<typeof deadlineInputSchema>;

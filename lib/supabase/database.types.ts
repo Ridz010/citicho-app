@@ -39,6 +39,10 @@ export interface Database {
           due_date: string;
           estimated_minutes: number;
           completed_minutes: number;
+          difficulty: number;
+          description: string;
+          status: "todo" | "doing" | "done";
+          completed_at: string | null;
           version: number;
           created_at: string;
           updated_at: string;
@@ -50,12 +54,45 @@ export interface Database {
           due_date: string;
           estimated_minutes: number;
           completed_minutes?: number;
+          difficulty?: number;
+          description?: string;
+          status?: "todo" | "doing" | "done";
+          completed_at?: string | null;
         };
         Update: {
           title?: string;
           due_date?: string;
           estimated_minutes?: number;
           completed_minutes?: number;
+          difficulty?: number;
+          description?: string;
+          status?: "todo" | "doing" | "done";
+          completed_at?: string | null;
+        };
+        Relationships: [];
+      };
+      progress_logs: {
+        Row: {
+          id: string;
+          owner_id: string;
+          deadline_id: string | null;
+          minutes: number;
+          difficulty: number;
+          effort_rating: number | null;
+          logged_on: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          owner_id?: string;
+          deadline_id: string | null;
+          minutes: number;
+          difficulty: number;
+          effort_rating?: number | null;
+          logged_on: string;
+        };
+        Update: {
+          effort_rating?: number | null;
         };
         Relationships: [];
       };

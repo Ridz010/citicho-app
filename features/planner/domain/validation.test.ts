@@ -26,7 +26,15 @@ describe("deadlineInputSchema", () => {
       title: "Laporan Basis Data",
       dueDate: "2026-12-12",
       estimatedHours: 6,
+      difficulty: 3,
+      description: "",
     });
+  });
+
+  it("accepts a difficulty and rejects one out of range", () => {
+    const base = { title: "Esai", dueDate: "2026-12-12", estimatedHours: "2" };
+    expect(deadlineInputSchema.safeParse({ ...base, difficulty: "5" }).data?.difficulty).toBe(5);
+    expect(deadlineInputSchema.safeParse({ ...base, difficulty: "6" }).success).toBe(false);
   });
 
   it("returns error codes for bad input", () => {

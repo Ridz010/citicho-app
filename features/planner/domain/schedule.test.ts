@@ -30,6 +30,8 @@ function deadline(overrides: Partial<PlannerDeadline>): PlannerDeadline {
     dueDate: "2026-12-12",
     estimatedMinutes: 360,
     completedMinutes: 0,
+    difficulty: 3,
+    status: "todo",
     ...overrides,
   };
 }
@@ -195,5 +197,66 @@ describe("buildSchedule", () => {
       "2026-12-28",
     ]);
     expect(schedule.days[0].date).toBe("2026-12-10");
+  });
+});
+
+describe("difficulty and board status in the schedule", () => {
+  it("plans the harder task first when two are due the same day", () => {
+    // 180 min a week over six work days: 30 min a day, five days before Saturday.
+    const tight = { ...settings, defaultWeeklyMinutes: 180 };
+    const schedule = buildSchedule({
+      today: monday,
+      deadlines: [
+        deadline({ id: "a-easy", difficulty: 1, estimatedMinutes: 120 }),
+        deadline({ id: "b-hard", difficulty: 5, estimatedMinutes: 120 }),
+      ],
+      settings: tight,
+    });
+
+    expect(minutesOn(schedule, "b-hard")).toBe(120);
+    expect(minutesOn(schedule, "a-easy")).toBe(30);
+    expect(schedule.unallocated).toEqual([
+      { deadlineId: "a-easy", minutes: 90, reason: "not_enough_time" },
+    ]);
+  });
+
+  it("leaves tasks on the Done column out of the plan", () => {
+    const schedule = buildSchedule({
+      today: monday,
+      deadlines: [deadline({ status: "done", completedMinutes: 60 })],
+      settings,
+    });
+    expect(minutesOn(schedule, "d1")).toBe(0);
+    expect(schedule.unallocated).toEqual([]);
+  });
+
+  it("weighs hard work heavier in the score but never plans past free time", () => {
+    const easy = buildSchedule({
+      today: monday,
+      deadlines: [deadline({ estimatedMinutes: 480, difficulty: 1 })],
+      settings,
+    });
+    const hard = buildSchedule({
+      today: monday,
+      deadlines: [deadline({ estimatedMinutes: 480, difficulty: 5 })],
+      settings,
+    });
+
+    expect(easy.weeks[0].scheduledMinutes).toBe(hard.weeks[0].scheduledMinutes);
+    expect(easy.weeks[0].score).toBe(40); // 480 x 0.8 / 960
+    expect(hard.weeks[0].score).toBe(70); // 480 x 1.4 / 960
+    for (const day of hard.days) {
+      expect(day.scheduledMinutes).toBeLessThanOrEqual(day.capacityMinutes);
+    }
+  });
+
+  it("has no score without free time", () => {
+    const schedule = buildSchedule({
+      today: monday,
+      deadlines: [deadline({})],
+      settings: { ...settings, defaultWeeklyMinutes: null },
+    });
+    expect(schedule.weeks[0].score).toBeNull();
+    expect(schedule.weeks[0].status).toBeNull();
   });
 });

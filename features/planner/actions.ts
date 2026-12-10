@@ -18,7 +18,9 @@ import {
   dueDateProblem,
   hoursToMinutes,
   profileInputSchema,
+  taskStatusInputSchema,
 } from "./domain/validation";
+import { defaultDifficulty, isDifficulty, type Difficulty, type TaskStatus } from "./domain/tasks";
 import { seedDemoData } from "./server/demo";
 import {
   RepositoryError,
@@ -26,6 +28,7 @@ import {
   getDeadline,
   getProfile,
   insertDeadline,
+  logProgress,
   setWeeklyOverride,
   updateDeadline as patchDeadline,
   updateProfile,
@@ -67,6 +70,8 @@ function readDeadlineForm(formData: FormData) {
     title: formData.get("title"),
     dueDate: formData.get("dueDate"),
     estimatedHours: formData.get("estimatedHours"),
+    difficulty: formData.get("difficulty") ?? undefined,
+    description: formData.get("description") ?? undefined,
   });
 }
 
@@ -84,8 +89,10 @@ export async function createDeadline(
 
     await insertDeadline(supabase, {
       title: parsed.data.title,
+      description: parsed.data.description,
       dueDate: parsed.data.dueDate,
       estimatedMinutes: hoursToMinutes(parsed.data.estimatedHours),
+      difficulty: parsed.data.difficulty,
     });
     refreshApp();
     return { status: "success", code: "deadline_created" };
@@ -122,12 +129,17 @@ export async function updateDeadline(
     if (problem) return errorState("invalid_input", { dueDate: problem });
 
     const estimatedMinutes = hoursToMinutes(parsed.data.estimatedHours);
+    // Lowering the estimate below the work already done finishes the task.
+    const completedMinutes = Math.min(current.completedMinutes, estimatedMinutes);
+    const finishes = completedMinutes >= estimatedMinutes && current.status !== "done";
     await patchDeadline(supabase, user.id, identity.data.id, identity.data.version, {
       title: parsed.data.title,
+      description: parsed.data.description,
       dueDate: parsed.data.dueDate,
       estimatedMinutes,
-      // Lowering the estimate below the work already done finishes the task.
-      completedMinutes: Math.min(current.completedMinutes, estimatedMinutes),
+      completedMinutes,
+      difficulty: parsed.data.difficulty,
+      status: finishes ? "done" : undefined,
     });
     refreshApp();
     return { status: "success", code: "deadline_updated" };
@@ -138,9 +150,12 @@ export async function updateDeadline(
 
 export interface DeletedDeadline {
   title: string;
+  description: string;
   dueDate: string;
   estimatedMinutes: number;
   completedMinutes: number;
+  difficulty: Difficulty;
+  status: TaskStatus;
 }
 
 export async function deleteDeadline(input: {
@@ -158,9 +173,12 @@ export async function deleteDeadline(input: {
       ok: true,
       data: {
         title: current.title,
+        description: current.description,
         dueDate: current.dueDate,
         estimatedMinutes: current.estimatedMinutes,
         completedMinutes: current.completedMinutes,
+        difficulty: current.difficulty,
+        status: current.status,
       },
     };
   } catch (error) {
@@ -173,6 +191,9 @@ const restoreSchema = z.object({
   dueDate: z.string().refine(isIsoDate),
   estimatedMinutes: z.number().int().min(30).max(deadlineLimits.maxHours * 60).multipleOf(30),
   completedMinutes: z.number().int().min(0).multipleOf(30),
+  description: z.string().max(deadlineLimits.descriptionMaxLength).default(""),
+  difficulty: z.number().refine(isDifficulty).default(defaultDifficulty),
+  status: z.enum(["todo", "doing", "done"]).default("todo"),
 });
 
 /** Undo for a delete: puts the deadline back as it was, progress included. */
@@ -184,10 +205,14 @@ export async function restoreDeadline(input: DeletedDeadline): Promise<MutationR
 
   const { user, supabase } = await context();
   try {
-    const created = await insertDeadline(supabase, parsed.data);
-    if (parsed.data.completedMinutes > 0) {
+    const created = await insertDeadline(supabase, {
+      ...parsed.data,
+      difficulty: parsed.data.difficulty as Difficulty,
+    });
+    if (parsed.data.completedMinutes > 0 || parsed.data.status !== "todo") {
       await patchDeadline(supabase, user.id, created.id, created.version, {
         completedMinutes: parsed.data.completedMinutes,
+        status: parsed.data.status,
       });
     }
     refreshApp();
@@ -208,7 +233,9 @@ const progressSchema = z.object({
 
 /**
  * "Selesai dicicil": adds (or, for undo, removes) worked minutes. The total
- * is clamped between zero and the estimate.
+ * is clamped between zero and the estimate. The card follows the work: the
+ * first installment moves it to Doing, the last one to Done, and undoing the
+ * last one moves it back. Every change is written to the progress history.
  */
 export async function adjustProgress(input: {
   deadlineId: string;
@@ -224,12 +251,54 @@ export async function adjustProgress(input: {
       current.estimatedMinutes,
       Math.max(0, current.completedMinutes + parsed.data.deltaMinutes),
     );
-    await patchDeadline(supabase, user.id, current.id, current.version, { completedMinutes });
+    const applied = completedMinutes - current.completedMinutes;
+    if (applied === 0) return { ok: true, data: { completedMinutes, finished: completedMinutes >= current.estimatedMinutes } };
+
+    const finished = completedMinutes >= current.estimatedMinutes;
+    const status: TaskStatus = finished
+      ? "done"
+      : current.status === "done" || (current.status === "todo" && completedMinutes > 0)
+        ? "doing"
+        : current.status;
+    await patchDeadline(supabase, user.id, current.id, current.version, {
+      completedMinutes,
+      status: status === current.status ? undefined : status,
+    });
+    await logProgress(supabase, {
+      deadlineId: current.id,
+      minutes: applied,
+      difficulty: current.difficulty,
+      loggedOn: await todayFor(supabase, user.id),
+    });
     refreshApp();
-    return {
-      ok: true,
-      data: { completedMinutes, finished: completedMinutes >= current.estimatedMinutes },
-    };
+    return { ok: true, data: { completedMinutes, finished } };
+  } catch (error) {
+    return { ok: false, code: codeOf(error) };
+  }
+}
+
+/**
+ * Moves a card to another board column. Done takes the task out of the plan
+ * even if hours remain (the work turned out smaller than estimated); moving
+ * it back puts the remaining hours into the plan again.
+ */
+export async function setTaskStatus(input: {
+  deadlineId: string;
+  status: TaskStatus;
+}): Promise<MutationResult<{ previous: TaskStatus }>> {
+  const parsed = taskStatusInputSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, code: "invalid_input" };
+
+  const { user, supabase } = await context();
+  try {
+    const current = await getDeadline(supabase, user.id, parsed.data.deadlineId);
+    if (current.status !== parsed.data.status) {
+      await patchDeadline(supabase, user.id, current.id, current.version, {
+        status: parsed.data.status,
+      });
+      refreshApp();
+    }
+    return { ok: true, data: { previous: current.status } };
   } catch (error) {
     return { ok: false, code: codeOf(error) };
   }

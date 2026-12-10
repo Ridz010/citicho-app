@@ -3,6 +3,7 @@ import type { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { IsoDate, IsoWeekday } from "../domain/dates";
 import type { DemoSeed } from "../domain/demo-seed";
 import type { PlannerDeadline } from "../domain/schedule";
+import { isDifficulty, isTaskStatus, defaultDifficulty, type Difficulty, type TaskStatus } from "../domain/tasks";
 
 /**
  * Every planner query lives here. The client passed in is bound to the
@@ -28,26 +29,36 @@ export interface PlannerProfile {
 }
 
 export interface StoredDeadline extends PlannerDeadline {
+  description: string;
+  completedAt: string | null;
   version: number;
 }
 
 const deadlineColumns =
-  "id, title, due_date, estimated_minutes, completed_minutes, version";
+  "id, title, description, due_date, estimated_minutes, completed_minutes, difficulty, status, completed_at, version";
 
 function toDeadline(row: {
   id: string;
   title: string;
+  description: string;
   due_date: string;
   estimated_minutes: number;
   completed_minutes: number;
+  difficulty: number;
+  status: string;
+  completed_at: string | null;
   version: number;
 }): StoredDeadline {
   return {
     id: row.id,
     title: row.title,
+    description: row.description,
     dueDate: row.due_date,
     estimatedMinutes: row.estimated_minutes,
     completedMinutes: row.completed_minutes,
+    difficulty: isDifficulty(row.difficulty) ? row.difficulty : defaultDifficulty,
+    status: isTaskStatus(row.status) ? row.status : "todo",
+    completedAt: row.completed_at,
     version: row.version,
   };
 }
@@ -137,14 +148,22 @@ export async function getDeadline(
 
 export async function insertDeadline(
   client: Client,
-  input: { title: string; dueDate: IsoDate; estimatedMinutes: number },
+  input: {
+    title: string;
+    description: string;
+    dueDate: IsoDate;
+    estimatedMinutes: number;
+    difficulty: Difficulty;
+  },
 ): Promise<StoredDeadline> {
   const { data, error } = await client
     .from("deadlines")
     .insert({
       title: input.title,
+      description: input.description,
       due_date: input.dueDate,
       estimated_minutes: input.estimatedMinutes,
+      difficulty: input.difficulty,
     })
     .select(deadlineColumns)
     .single();
@@ -166,15 +185,24 @@ export async function updateDeadline(
     dueDate?: IsoDate;
     estimatedMinutes?: number;
     completedMinutes?: number;
+    difficulty?: Difficulty;
+    description?: string;
+    status?: TaskStatus;
   },
 ): Promise<StoredDeadline> {
   const { data, error } = await client
     .from("deadlines")
     .update({
       title: patch.title,
+      description: patch.description,
       due_date: patch.dueDate,
       estimated_minutes: patch.estimatedMinutes,
       completed_minutes: patch.completedMinutes,
+      difficulty: patch.difficulty,
+      status: patch.status,
+      // Done gets a timestamp for weekly statistics; leaving Done clears it.
+      completed_at:
+        patch.status === undefined ? undefined : patch.status === "done" ? new Date().toISOString() : null,
     })
     .eq("owner_id", userId)
     .eq("id", id)
@@ -198,6 +226,20 @@ export async function deleteDeadline(
     .eq("id", id);
   if (error) throw new RepositoryError("save_failed", error);
   if (count === 0) throw new RepositoryError("not_found");
+}
+
+/** One row per installment marked done (positive) or undone (negative). */
+export async function logProgress(
+  client: Client,
+  entry: { deadlineId: string; minutes: number; difficulty: Difficulty; loggedOn: IsoDate },
+): Promise<void> {
+  const { error } = await client.from("progress_logs").insert({
+    deadline_id: entry.deadlineId,
+    minutes: entry.minutes,
+    difficulty: entry.difficulty,
+    logged_on: entry.loggedOn,
+  });
+  if (error) throw new RepositoryError("save_failed", error);
 }
 
 export async function listWeeklyOverrides(
@@ -257,6 +299,7 @@ export async function replaceWithSeed(
   seed: DemoSeed,
 ): Promise<void> {
   const steps = [
+    () => client.from("progress_logs").delete().eq("owner_id", userId),
     () => client.from("deadlines").delete().eq("owner_id", userId),
     () => client.from("weekly_capacities").delete().eq("owner_id", userId),
     () =>
@@ -272,9 +315,13 @@ export async function replaceWithSeed(
       client.from("deadlines").insert(
         seed.deadlines.map((deadline) => ({
           title: deadline.title,
+          description: deadline.description,
           due_date: deadline.dueDate,
           estimated_minutes: deadline.estimatedMinutes,
           completed_minutes: deadline.completedMinutes,
+          difficulty: deadline.difficulty,
+          status: deadline.status,
+          completed_at: deadline.status === "done" ? new Date().toISOString() : null,
         })),
       ),
     () =>
