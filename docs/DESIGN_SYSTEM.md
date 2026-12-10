@@ -10,13 +10,15 @@ Judul memakai Archivo Black dan teks memakai Plus Jakarta Sans. Coretan spidol S
 
 Motif identitas adalah sel persegi membulat dari logo. Satu sel mewakili 30 menit. Motif ini dipakai di penjadwal hero, lembar jadwal Manfaat, penanda langkah Cara Kerja, heatmap Fitur, indikator navbar, dan wordmark footer.
 
-Halaman berlatar putih. Benda yang mewakili kertas (lembar jadwal, catatan tempel, panel) memakai token `paper` dengan garis 2 px dan bayangan padat. Blok footer memakai First Colors of Spring di kedua tema.
+Halaman berlatar putih. Benda yang mewakili kertas (lembar jadwal, catatan tempel, panel) memakai token `paper` dengan garis 2 px dan bayangan padat. Blok footer memakai First Colors of Spring di tema terang dan warna `paper` di tema gelap. Label dan pil yang duduk di halaman memakai pasangan `foreground`/`background` agar tetap punya pelat di kedua tema; isian kuning dan hijau tetap bergaris navy.
 
 Tombol berisi warna memakai garis Midnight Mirage 2 px, label tebal, dan bayangan padat 2 px untuk memperjelas area tekan. Saat ditekan, bayangan hilang. Pergeseran posisi hanya aktif jika preferensi gerak pengguna mengizinkannya. Outline Nuit Blanche dengan jarak 4 px menandai fokus keyboard.
 
 Gunakan `Button` dari `components/ui/button.tsx` untuk aksi. Untuk navigasi, gunakan `asChild` dengan elemen tautan agar perilaku keyboard dan menu konteks browser tetap tersedia. Ikon produk memakai keluarga Phosphor dari `react-icons/pi`. Ikon yang mendampingi label diberi `aria-hidden`; kontrol yang hanya berisi ikon memerlukan nama aksesibel.
 
-Komponen React Bits dipilih per interaksi dan selalu dipakai melalui wrapper di `components/ui/` (CardMenu, InkReveal, MottoRibbon). Daftar dan alasannya ada di README.
+Komponen React Bits dipakai melalui wrapper di `components/ui/`; saat ini hanya CardMenu (menu mobile). Daftar dan alasannya ada di README.
+
+Logo dipasang lewat `components/BrandLogo.tsx`, yang memuat `citicho-logo.svg` dan `citicho-logo-dark.svg` lalu menampilkan salah satunya menurut tema. Jangan memberi logo pelat putih.
 
 | Warna referensi | Hex | Peran di CitiCho |
 | --- | --- | --- |

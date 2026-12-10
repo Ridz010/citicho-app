@@ -24,6 +24,8 @@ Misalnya pengguna menyimpan “Basis Data”, tenggat 12 Desember, estimasi 6 ja
 
 #### 2. Dari peta beban ke usulan pengelola
 
+> **Status 2026-12-11: belum dibangun.** Peta Beban, ruang kelas, dan Simulator Tanggal masih rancangan. Landing page tidak lagi menyebutnya (audit antislop 001, temuan 1 sampai 5).
+
 Alur ini dimulai jika pengguna memilih bergabung ke ruang, misalnya lewat undangan kelas dengan nama panggilan. Ambang kontributor hanya mengatur kapan beban gabungan ruang dapat ditampilkan.
 
 ```mermaid
@@ -41,9 +43,9 @@ flowchart TD
 
 Contoh layar untuk lima kontributor menampilkan **12 jam beban / 16 jam kapasitas · 75% · Padat**. Dengan empat kontributor, layar hanya menampilkan pesan ambang privasi. Pemeriksaan yang sama berlaku untuk laporan serta setiap minggu sebelum dan sesudah simulasi. Selisih hanya muncul bila kedua sisi lolos ambang. Bila tenggat sudah diedit orang lain sebelum usulan disimpan, pengelola perlu membuka pratinjau baru.
 
-#### 3. Mencoba alur lengkap lewat Ruang Demo
+#### 3. Mencoba aplikasi lewat akun demo
 
-Dari landing page, pengunjung memilih **Coba Ruang Demo** dan masuk sebagai pengelola simulasi tanpa login. Beranda menampilkan **Data simulasi**. Pengunjung dapat menambah tenggat, melihat Jadwal Cicil, mencoba perubahan tanggal di Peta Beban, lalu membuka Laporan. Label simulasi menyertai seluruh alur. **Reset demo** mengembalikan dataset awal untuk sesi pengunjung itu saja.
+Dari landing page (tombol **Coba akun demo** di hero atau **Masuk dengan akun demo** di bagian demo) atau dari halaman Masuk, pengunjung masuk ke satu akun demo bersama. Isinya lima tenggat contoh, satu roadmap, dan riwayat sesi fokus, semuanya berlabel **Data simulasi**. Pengunjung dapat memakai semua halaman aplikasi. **Reset** di pita kuning mengembalikan data awal untuk semua pengunjung akun itu (lihat bagian akun demo di bawah).
 
 **Fokus review pribadi.** Uji apakah pengguna bisa menemukan cicilan hari ini setelah memasukkan satu tugas, memahami bagian yang belum muat, dan menyesuaikan jadwal ketika waktu tersedia berkurang. Pembagian kapasitas bagi pengguna yang bergabung di beberapa ruang dibahas saat mereview fitur kolaborasi.
 
@@ -56,7 +58,7 @@ Halaman App Router menyusun fitur. Komponen presentasi menerima data tampilan da
 | Tenggat pribadi | Layanan memvalidasi pemilik, estimasi, dan tanggal. Perubahan tenggat atau kapasitas memicu penghitungan ulang jadwal pemilik. |
 | Heatmap dan laporan | Layanan agregasi memilih kontributor per ruang dan minggu, memeriksa ambang privasi, lalu menghasilkan respons yang aman untuk disajikan. |
 | Simulator | Layanan memverifikasi peran pengelola dan menghitung dua skenario dari satu versi data. Tombol simpan membuat usulan terpisah dari tenggat. |
-| Demo | Sesi demo memilih salinan seed tersendiri. Semua operasi, termasuk reset, terikat ke penyimpanan demo milik sesi tersebut. |
+| Demo | Rancangan awal: salinan seed per sesi. Yang dibangun: satu akun demo bersama di Supabase, reset mengisi ulang seed untuk akun itu. |
 
 Session, room membership, dan mode demo ditentukan di sisi server sebelum akses data. Respons pribadi dan kolektif menggunakan cache privat atau `no-store`. Cache lintas sesi berisiko menampilkan data lama setelah izin anggota berubah. Pada tahap mock, gunakan fixture simulasi saja.
 

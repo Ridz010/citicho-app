@@ -151,3 +151,18 @@ Yang ditambahkan:
 Migrasi ketiga `20261212000000_roadmap_focus_and_assistant.sql` sudah dijalankan Product Owner dan diverifikasi.
 
 Pemeriksaan: `npm test` 70 lulus, typecheck, lint (0 error), build lulus. Uji browser tercatat di [catatan pengujian](TESTING.md).
+
+## 11 Desember 2026 · Tahap 3: landing, auth, dan mode gelap
+
+Audit antislop 001 (`anti-slop/audit-001-2026-12-11.md`) mencatat 20 temuan di landing, halaman Masuk/Daftar, dan tema gelap. Product Owner menyetujui semuanya. Rincian per nomor ada di laporan lanjutan `anti-slop/audit-001-2026-12-11-followup.md`.
+
+Ringkasnya:
+
+- Isi landing hanya menyebut fitur yang sudah ada. Peta Beban, Simulator Tanggal, dan "aplikasi masih dibangun" dihapus dari Fitur, FAQ, Demo, dan navigasi.
+- Tombol demo di hero dan section Demo masuk langsung ke akun demo asli.
+- Gerak landing dipangkas menjadi judul hero, coretan spidol, penjadwal hero, dan benang Cara Kerja.
+- Jarak antarsection dirapatkan. Tinggi halaman desktop turun dari 7744 px ke 5358 px.
+- Tema gelap: logo versi gelap, pil dan chip memakai token tema, kartu pratinjau dan footer tidak lagi menjadi blok terang.
+- Masuk/Daftar menjadi satu kolom tanpa pratinjau penjadwal.
+
+Pemeriksaan: `npm test` 70 lulus, typecheck, lint (0 error), build lulus. Uji klik tercatat di laporan lanjutan.

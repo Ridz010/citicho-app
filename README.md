@@ -99,25 +99,18 @@ Tipografi memakai Archivo Black (`--font-display`) untuk judul dan Plus Jakarta 
 
 GSAP 3 dan `@gsap/react` diregistrasi sekali di `lib/gsap.ts` (ScrollTrigger, Flip, DrawSVGPlugin, MotionPathPlugin). Durasi, easing, stagger, dan titik mulai scroll ada di `lib/motion.ts`. Jangan menulis angka waktu langsung di komponen.
 
-- Setiap section memiliki satu fokus animasi. Efek masuk (`ScrollEntrance`) dan parallax (`useParallax`) adalah gerak pendukung.
-- Arah efek masuk mengikuti benda yang diwakilinya: `laid` untuk kertas yang diletakkan, `dropped` untuk stiker yang jatuh, `fromStart` dan `fromEnd` untuk benda di sisi kolom, `rise` untuk wordmark.
-- Parallax hanya untuk lapisan dekoratif. Tandai elemennya dengan `data-depth="near"` atau `data-depth="far"`. Jangan pasang parallax dan efek masuk pada elemen yang sama, dan jangan beri parallax pada elemen yang menjadi titik lintasan pesawat.
+- Landing memakai dial MOTION 2: tiga gerakan, masing-masing menjelaskan konsep "dicicil". Bagian lain diam. Audit antislop 001 (`anti-slop/audit-001-2026-12-11.md`) mencatat alasan pemangkasannya.
 - Animasi hanya mengubah `transform` dan `opacity`.
 - Pakai `useGSAP` dengan `scope`, lalu bungkus animasi dengan `gsap.matchMedia()` dan `motionQuery.full`. Pengguna dengan `prefers-reduced-motion: reduce` langsung melihat keadaan akhir.
 - Gunakan `revertOnUpdate: true` jika animasi `from()` bergantung pada bahasa atau data yang bisa berubah.
 - Gerak yang berjalan lebih dari lima detik wajib punya tombol jeda.
 
-| Section | Fokus animasi | Tujuan |
+| Section | Gerak | Tujuan |
 | --- | --- | --- |
-| Hero | Penjadwal tenggat (interaksi utama) | Menunjukkan tugas enam jam terbagi ke hari sebelum tenggat. Geser tenggat dengan mouse, sentuhan, atau tombol panah. |
-| Masalah | Kata menyala satu per satu mengikuti scroll | Membaca masalah sebaris demi sebaris |
-| Manfaat | Sel sesi muncul sekali | Menunjukkan tiga sesi pada lembar jadwal |
-| Cara Kerja | Benang yang tergambar saat scroll | Menghubungkan empat langkah |
-| Fitur | Batang heatmap tumbuh sekali | Memperlihatkan arti Peta Beban |
-| Demo | Kartu demo melebar menjadi ruang penuh (ScrollExpand), didahului pita moto | Mengajak masuk ke Ruang Demo sebelum CTA |
-| Footer | Sel wordmark terisi di sekitar kursor atau jari | Penutup yang bisa dimainkan |
-
-Pesawat kertas (`features/landing/components/PaperPlaneFlight.tsx`) terbang mengikuti scroll dari sudut penjadwal hero, melewati Masalah, lalu mendarat di lembar jadwal Manfaat. Jalurnya dihitung dari elemen bertanda `data-flight-stop` (`start`, `via`, `land`). Sel sesi di Manfaat muncul tepat saat pesawat mendarat karena keduanya memakai `scrollStart.land`.
+| Hero | Judul naik sekali saat halaman dibuka, coretan spidol di bawah "cicil" | Urutan baca pertama |
+| Hero | Penjadwal tenggat (Flip) | Menunjukkan tugas enam jam terbagi ke hari sebelum tenggat. Geser tenggat dengan mouse, sentuhan, atau tombol panah. |
+| Cara Kerja | Benang yang tergambar saat scroll | Menghubungkan empat langkah menjadi satu jalur |
+| Masalah, Manfaat, Fitur, Demo, FAQ, Footer | Diam | Isi dibaca tanpa gangguan |
 
 ## Komponen React Bits
 
@@ -126,10 +119,8 @@ Komponen dipasang per komponen dengan `npx shadcn add @react-bits/<Nama>-TS-CSS`
 | Sumber | Wrapper | Lokasi pakai | Alasan dan kustomisasi |
 | --- | --- | --- | --- |
 | `components/CardNav.tsx` | `components/ui/CardMenu.tsx` | Navbar di bawah 900 px | Menu kartu memberi tiap tujuan ruang untuk petunjuk singkat. Warna diganti token, panah dihapus, target sentuh 44 px, tinggi kartu tetap. |
-| `components/ScrollReveal.tsx` | `components/ui/InkReveal.tsx` | Section Masalah | Kalimat masalah terbaca bertahap. Rotasi dan blur dimatikan, kata tersorot memakai `primary`. State `mounted` dihapus agar lolos lint. |
-| `components/CurvedLoop.tsx` | `components/ui/MottoRibbon.tsx` | Section Demo | Pita moto menjadi jeda sebelum CTA. Ditambah prop `paused`, tombol jeda/putar, dan berhenti total saat jeda. Tampil diam pada reduced motion. |
-| `components/AnimatedContent.tsx` | `components/ui/ScrollEntrance.tsx` | Judul Manfaat, Cara Kerja, Fitur, FAQ; catatan Manfaat; wordmark footer | Efek masuk saat scroll. Lima gaya dengan arah dan putaran berbeda, tanpa blur. Pemicu memakai `clamp()` agar elemen di dasar halaman tetap muncul, dan pembaruan ref dipindah ke effect agar lolos lint. |
-| `components/ScrollExpand.tsx` | `components/ui/ExpandingStage.tsx` | Section Demo | Kartu demo melebar penuh saat di-scroll. Menerima ilustrasi alih-alih gambar, mulai miring lalu lurus, overlay baru bisa diklik setelah terlihat, fokus keyboard langsung membuka panel penuh, dan memanggil `ScrollTrigger.refresh()` saat tinggi track berubah. Panel langsung penuh pada reduced motion. Komponen ini menganimasikan `clip-path`, pengecualian yang disengaja dari aturan transform dan opacity. |
+
+ScrollReveal, CurvedLoop, AnimatedContent, dan ScrollExpand pernah dipakai di landing (kalimat Masalah, pita moto, efek masuk judul, kartu demo yang melebar). Keempatnya dilepas setelah audit 001 karena menambah gerak tanpa menjelaskan produk; riwayatnya ada di git.
 
 ## Gerak di aplikasi
 
@@ -137,7 +128,7 @@ Aplikasi memakai token dan aturan yang sama dengan landing (`useGSAP` + `gsap.ma
 
 | Tempat | Gerak | Tujuan |
 | --- | --- | --- |
-| Masuk / Daftar | Lembar form diletakkan, catatan demo jatuh, coretan spidol tergambar | Kosakata masuk yang sama dengan landing; penjadwal hero bisa dimainkan di kolom kanan |
+| Masuk / Daftar | Diam | Satu kolom form di tengah; tidak ada pratinjau penjadwal, supaya halaman ini terasa berbeda dari landing |
 | Hari ini | Sel cicilan terisi satu per satu; sel berubah tercoret saat ditandai selesai | Rencana terbaca sebagai waktu yang disisihkan |
 | Empat minggu | Sel beban muncul saat kartu minggu terlihat | Membaca beban dari kiri ke kanan seperti kalender |
 | Tenggat | Baris masuk dari sisi kolom | Seperti entri yang ditulis di buku besar |
