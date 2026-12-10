@@ -97,7 +97,7 @@ Tipografi memakai Archivo Black (`--font-display`) untuk judul dan Plus Jakarta 
 
 ## Panduan animasi
 
-GSAP 3 dan `@gsap/react` diregistrasi sekali di `lib/gsap.ts` (ScrollTrigger, Flip, DrawSVGPlugin, MotionPathPlugin). Durasi, easing, stagger, dan titik mulai scroll ada di `lib/motion.ts`. Jangan menulis angka waktu langsung di komponen.
+GSAP 3 dan `@gsap/react` diregistrasi sekali di `lib/gsap.ts` (ScrollTrigger, Flip, DrawSVGPlugin, MotionPathPlugin, SplitText). Durasi, easing, stagger, dan titik mulai scroll ada di `lib/motion.ts`. Jangan menulis angka waktu langsung di komponen.
 
 - Landing memakai dial MOTION 3. Setiap section punya satu fokus animasi; efek masuk (`ScrollEntrance`) dan parallax (`useParallax`) adalah gerak pendukung.
 - Arah efek masuk mengikuti benda yang diwakilinya: `laid` untuk kertas yang diletakkan, `dropped` untuk stiker yang jatuh, `fromStart` dan `fromEnd` untuk benda di sisi kolom, `rise` untuk wordmark.
@@ -106,16 +106,19 @@ GSAP 3 dan `@gsap/react` diregistrasi sekali di `lib/gsap.ts` (ScrollTrigger, Fl
 - Pakai `useGSAP` dengan `scope`, lalu bungkus animasi dengan `gsap.matchMedia()` dan `motionQuery.full`. Pengguna dengan `prefers-reduced-motion: reduce` langsung melihat keadaan akhir.
 - Gunakan `revertOnUpdate: true` jika animasi `from()` bergantung pada bahasa atau data yang bisa berubah.
 - Gerak yang berjalan lebih dari lima detik wajib punya tombol jeda.
+- Judul section memakai `features/landing/components/SectionHeading.tsx`: stiker kuning ditempel (`motionEase.slap`), kata judul naik satu per satu lewat SplitText, coretan spidol tergambar, lalu pengantar muncul. Semua sekali jalan.
+- Doodle SVG ada di `features/landing/illustrations/Doodles.tsx`. Path yang digambar GSAP diberi `data-draw` dan memakai `currentColor` agar mengikuti tema.
 
 | Section | Fokus animasi | Tujuan |
 | --- | --- | --- |
-| Hero | Penjadwal tenggat (Flip), coretan spidol, lembar kuning ber-parallax | Menunjukkan tugas enam jam terbagi ke hari sebelum tenggat. Geser tenggat dengan mouse, sentuhan, atau tombol panah. |
-| Masalah | Kalimat menyala per kata; tiga tenggat jatuh dan menumpuk di Kamis dan Jumat pada lembar "Minggu ini" | Memperlihatkan masalahnya sebagai kalender, bukan hanya kalimat |
-| Manfaat | Sel sesi muncul saat pesawat mendarat | Tugas dari hero tiba sebagai tiga sesi |
-| Cara Kerja | Benang yang tergambar saat scroll, catatan masuk dari sisinya | Menghubungkan empat langkah |
-| Fitur | Baris masuk berselang kiri-kanan; sel cicilan terisi, berkas jatuh dan langkah roadmap tercentang, batang minggu tumbuh, jam fokus menghitung mundur tiga detik | Setiap pratinjau memeragakan fiturnya sekali |
+| Hero | Penjadwal tenggat (Flip), coretan spidol, lembar kuning ber-parallax; jam weker di samping "kumpul." tergambar, jarum berputar satu jam lalu jam bergoyang; petunjuk "Geser tenggatnya" ditempel dan panahnya tergambar | Menunjukkan tugas enam jam terbagi ke hari sebelum tenggat. Jam memberi wajah pada tenggat. Geser tenggat dengan mouse, sentuhan, atau tombol panah. |
+| Masalah | Kalimat menyala per kata; tiga tenggat jatuh dan menumpuk di Kamis dan Jumat pada lembar "Minggu ini", lalu lingkaran coretan melingkari dua hari itu dan bulan dengan "z" muncul di Jumat | Memperlihatkan masalahnya sebagai kalender: dua malam terakhir yang penuh |
+| Manfaat | Sel sesi muncul saat pesawat mendarat; label "Minggu ini" ditempel; panah tangan dari lembar jadwal ke tiap catatan tergambar (desktop) | Tugas dari hero tiba sebagai tiga sesi, dan catatan terbaca sebagai lanjutan jadwal |
+| Cara Kerja | Benang yang tergambar saat scroll, catatan masuk dari sisinya, ikon langkah (pensil, jam, kalender, panah tukar) tergambar saat benang tiba | Menghubungkan empat langkah |
+| Fitur | Baris masuk berselang kiri-kanan, panah tangan dari teks ke pratinjaunya tergambar (desktop); sel cicilan terisi, berkas jatuh dan langkah roadmap tercentang, batang minggu tumbuh, jam fokus menghitung mundur tiga detik | Setiap pratinjau memeragakan fiturnya sekali |
 | Demo | Pita moto (dengan tombol jeda), lalu kartu miring melebar menjadi panggung berisi pratinjau Hari ini dari akun demo | Mengajak masuk ke akun demo asli |
-| Footer | Sel wordmark terisi di sekitar kursor atau jari | Penutup yang bisa dimainkan |
+| FAQ | Tanda tanya ditulis lalu titiknya jatuh; pertanyaan masuk berurutan | Mengisi kolom kiri yang kosong di bawah pengantar |
+| Footer | Kalimat penutup naik per kata (SplitText); sel wordmark terisi di sekitar kursor atau jari | Penutup yang bisa dimainkan |
 
 Pesawat kertas (`features/landing/components/PaperPlaneFlight.tsx`) terbang mengikuti scroll dari sudut penjadwal hero, melewati Masalah, lalu mendarat di lembar jadwal Manfaat. Jalurnya dihitung dari elemen bertanda `data-flight-stop` (`start`, `via`, `land`).
 
@@ -128,8 +131,9 @@ Komponen dipasang per komponen dengan `npx shadcn add @react-bits/<Nama>-TS-CSS`
 | `components/CardNav.tsx` | `components/ui/CardMenu.tsx` | Navbar di bawah 900 px | Menu kartu memberi tiap tujuan ruang untuk petunjuk singkat. Warna diganti token, panah dihapus, target sentuh 44 px, tinggi kartu tetap. |
 | `components/ScrollReveal.tsx` | `components/ui/InkReveal.tsx` | Section Masalah | Kalimat masalah terbaca bertahap. Rotasi dan blur dimatikan, kata tersorot memakai `primary`. |
 | `components/CurvedLoop.tsx` | `components/ui/MottoRibbon.tsx` | Section Demo | Pita moto menjadi jeda sebelum CTA, dengan tombol jeda/putar. Diam pada reduced motion. |
-| `components/AnimatedContent.tsx` | `components/ui/ScrollEntrance.tsx` | Judul Manfaat, Cara Kerja, Fitur, FAQ; catatan Manfaat; wordmark footer | Efek masuk saat scroll dengan arah dan putaran berbeda, tanpa blur. |
+| `components/AnimatedContent.tsx` | `components/ui/ScrollEntrance.tsx` | Catatan Manfaat; wordmark footer | Efek masuk saat scroll dengan arah dan putaran berbeda, tanpa blur. |
 | `components/ScrollExpand.tsx` | `components/ui/ExpandingStage.tsx` | Section Demo | Kartu miring melebar penuh saat di-scroll. Isinya pratinjau Hari ini akun demo; scrim diturunkan ke 0,3 agar pratinjau tetap terlihat di sekitar panel kertas. Panel langsung penuh pada reduced motion. |
+| `components/Magnet.tsx` | `components/ui/MagneticAction.tsx` | Tombol "Coba akun demo" di Hero dan Demo | Tombol condong beberapa piksel ke arah kursor yang mendekat, menandai aksi utama. Diam saat disentuh, saat reduced motion, dan saat sedang memproses. Penulisan ref saat render dipindah ke `useLayoutEffect`. |
 
 ## Gerak di aplikasi
 

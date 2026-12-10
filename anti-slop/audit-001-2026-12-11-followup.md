@@ -16,6 +16,12 @@ Product Owner menjelaskan bahwa animasi pesawat dan efek React Bits sudah sesuai
 | 15 | Dikerjakan ulang | Ruang kosong diisi komponen: lembar "Minggu ini" di kolom kanan Masalah dan pratinjau aplikasi di panggung demo. Padding section tetap dirapatkan. Tinggi desktop 7744 ke 6715 px. |
 | 20 | Dibatalkan | Wordmark sel di footer dikembalikan, warnanya mengikuti tema. |
 
+## Revisi kedua: stiker dan doodle
+
+Product Owner meminta stiker kuning di atas judul dikembalikan. Ini bertabrakan dengan R-09 (temuan 13); sesuai R-37 keputusan pemilik dicatat: **stiker dipertahankan sebagai motif identitas**. Stiker menamai section untuk pembaca yang melompat lewat navigasi, dan kini dianimasikan sekali saat ditempel.
+
+Ditambahkan pada putaran ini: komponen `SectionHeading` (stiker, SplitText, coretan spidol), doodle SVG di setiap section (jam, lingkaran, bulan, panah tangan, ikon langkah, tanda tanya) yang digambar dengan DrawSVG, tombol demo bermagnet (React Bits Magnet), dan SplitText di footer. Semua gerak sekali jalan dan berada di `motionQuery.full`.
+
 Halaman Masuk/Daftar tetap satu kolom tanpa pratinjau penjadwal (temuan 12), dan efek masuknya dikembalikan.
 
 ## Perbaikan awal
@@ -78,9 +84,10 @@ File yang tidak dipakai lagi ikut dihapus: DemoDialog, DemoBackdrop, PaperPlaneF
 ### Purpose-Gate
 
 - R-04 PASS: ikon baru hanya `PiFilePdfBold` (berkas soal) dan `PiCheckBold` (langkah selesai).
-- R-09 PASS: label stiker dihapus; tag "Akun demo" di auth tetap karena menamai kartunya.
+- R-09 PASS (keputusan pemilik): stiker judul dikembalikan atas permintaan Product Owner dan dicatat sebagai motif; tanpa kapital berjarak lebar, tanpa glow. Tag "Akun demo" di auth tetap karena menamai kartunya.
 - R-12 PASS: bayangan padat hanya pada lembar fokus (planner, form auth, kartu pratinjau).
-- R-19 PASS: alasan setiap gerak ditulis di README (tabel Panduan animasi) dan komentar komponen.
+- R-19 PASS: alasan setiap gerak ditulis di README (tabel Panduan animasi) dan komentar komponen. Doodle dan magnet ikut tercatat.
+- R-22 PASS: doodle digambar khusus untuk isi section (jam untuk tenggat, bulan untuk malam terakhir, ikon per langkah), bukan ilustrasi generik.
 
 ### Liveliness
 

@@ -167,3 +167,12 @@ Ringkasnya:
 - Masuk/Daftar menjadi satu kolom tanpa pratinjau penjadwal.
 
 Pemeriksaan: `npm test` 70 lulus, typecheck, lint (0 error), build lulus. Uji klik tercatat di laporan lanjutan.
+
+### Lanjutan: stiker, doodle, dan GSAP
+
+- Stiker kuning di atas judul dikembalikan atas permintaan Product Owner, lewat komponen `SectionHeading` (stiker ditempel, judul naik per kata dengan SplitText, coretan spidol tergambar).
+- Doodle SVG baru: jam weker di hero, lingkaran dan bulan di lembar Masalah, panah tangan di Manfaat dan Fitur, ikon langkah di Cara Kerja, tanda tanya di FAQ. Semua digambar dengan DrawSVG.
+- Komponen React Bits Magnet dipasang pada tombol "Coba akun demo".
+- Kalimat penutup footer dan petunjuk hero ikut dianimasikan.
+
+Pemeriksaan: `npm test` 70 lulus, typecheck, lint (0 error), build lulus, tanpa overflow di 1280/375/320 px pada kedua tema.

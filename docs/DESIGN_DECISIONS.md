@@ -19,7 +19,7 @@ Setiap keputusan di bawah ditulis dalam satu alasan.
 ## Komposisi
 
 - **Masalah dipisah dari Hero.** Hero menunjukkan solusi lewat interaksi; masalah cukup satu kalimat dengan tiga tenggat contoh di sampingnya.
-- **Tanpa label stiker di atas judul.** Judul section sudah menyebut isinya. Paragraf pengantar diletakkan langsung di bawah judul, bukan di kolom kanan yang jauh.
+- **Stiker kuning di atas judul dikembalikan.** Product Owner memintanya kembali sebagai motif identitas (keputusan pemilik, lihat laporan lanjutan audit 001). Stiker ditempel dengan gerak sekali jalan. Paragraf pengantar tetap langsung di bawah judul.
 - **Bentuk section berbeda secukupnya.** Lembar jadwal (Manfaat), langkah zigzag dengan benang (Cara Kerja), baris buku besar yang berselang kiri-kanan (Fitur), satu panel terbalik (Demo), dan daftar lipat (FAQ).
 - **Cara Kerja memakai empat langkah.** Jumlahnya mengikuti alur produk yang sebenarnya, bukan pola tiga langkah.
 - **Jarak antarsection 2,5 sampai 4,5 rem.** Sebelumnya sampai 8 rem ditambah hero setinggi layar; tinggi halaman desktop turun dari 7744 px ke 5358 px.
@@ -33,8 +33,10 @@ Setiap keputusan di bawah ditulis dalam satu alasan.
 - **Pratinjau Fitur memeragakan fiturnya sekali.** Sel cicilan terisi, berkas jatuh dan langkah roadmap tercentang, batang minggu tumbuh, jam fokus menghitung mundur tiga detik lalu berhenti.
 - **Kartu demo melebar menjadi panggung.** Isinya pratinjau Hari ini dari akun demo (menggantikan grafik Peta Beban yang hampir tak terlihat). Panel ajakan berupa lembar kertas di tengah, dan pratinjau tetap terlihat di kedua sisinya.
 - **Efek masuk dibedakan menurut bendanya.** Kertas diletakkan sambil berputar lurus, stiker jatuh, dan baris masuk dari sisi kolomnya.
+- **Doodle pena yang sama di setiap section.** Jam weker di judul hero, lingkaran dan bulan di minggu Masalah, panah tangan di Manfaat dan Fitur, ikon langkah di Cara Kerja, tanda tanya di FAQ. Semuanya tergambar sekali dengan DrawSVG dan memakai warna tema, menggantikan ruang kosong tanpa menambah warna baru.
+- **Tombol demo bermagnet.** Komponen Magnet dari React Bits membuat aksi utama condong ke kursor; tidak aktif di layar sentuh dan reduced motion.
 - **Wordmark footer terisi dari tengah sel.** Sel yang mengembang meniru slot 30 menit yang terisi.
-- **Reduced motion menampilkan keadaan akhir.** Rencana cicilan, benang, tumpukan tenggat, dan pratinjau langsung lengkap. Pita moto diam, pesawat langsung di tempat mendarat, panel demo langsung penuh, efek masuk dan parallax mati.
+- **Reduced motion menampilkan keadaan akhir.** Rencana cicilan, benang, tumpukan tenggat, doodle, dan pratinjau langsung lengkap. Pita moto diam, pesawat langsung di tempat mendarat, panel demo langsung penuh, efek masuk dan parallax mati.
 
 ## Konten
 
