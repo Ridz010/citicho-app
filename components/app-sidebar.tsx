@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import BrandLogo from "@/components/BrandLogo";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { NavMain } from "@/components/nav-main";
@@ -25,7 +25,7 @@ export function AppSidebar({ account }: { account: ReactNode }) {
           className="app-brand inline-flex min-h-11 w-fit items-center rounded-sm"
           aria-label={`CitiCho · ${content.today}`}
         >
-          <Image src="/citicho-logo.svg" alt="" width={108} height={36} />
+          <BrandLogo width={108} height={36} />
         </Link>
       </SidebarHeader>
       <SidebarContent className="px-2">

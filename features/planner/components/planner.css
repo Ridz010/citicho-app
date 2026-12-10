@@ -276,12 +276,6 @@
 
 /* --- Sidebar ------------------------------------------------------------ */
 
-/* Logo plate in dark mode, the same treatment as the landing navbar. */
-[data-theme="dark"] .app-brand {
-  padding-inline: 0.4rem;
-  background: var(--praxeti-white);
-}
-
 .app-nav-link {
   position: relative;
   min-height: 44px;

@@ -158,3 +158,17 @@
     @apply outline-2 outline-offset-2 outline-ring;
   }
 }
+
+/* BrandLogo renders both logo files; the theme decides which one shows. The
+   doubled class outranks container rules such as `.card-nav__logo img`. */
+.brand-logo.brand-logo-dark {
+  display: none;
+}
+
+[data-theme="dark"] .brand-logo.brand-logo-light {
+  display: none;
+}
+
+[data-theme="dark"] .brand-logo.brand-logo-dark {
+  display: block;
+}
