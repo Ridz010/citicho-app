@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { FormAlert } from "@/components/FormFields";
 import { Button } from "@/components/ui/button";
+import MagneticAction from "@/components/ui/MagneticAction";
 import { signInAsDemo } from "@/features/auth/actions";
 import { authContent } from "@/features/auth/content";
 import { idleState } from "@/lib/action-state";
@@ -29,15 +30,17 @@ export default function DemoSignIn({
   return (
     <form action={formAction} className="demo-sign-in">
       <input type="hidden" name="language" value={language} />
-      <Button
-        type="submit"
-        variant={variant}
-        size="lg"
-        className="min-h-11"
-        disabled={pending}
-      >
-        {pending ? pendingLabel : label}
-      </Button>
+      <MagneticAction disabled={pending}>
+        <Button
+          type="submit"
+          variant={variant}
+          size="lg"
+          className="min-h-11"
+          disabled={pending}
+        >
+          {pending ? pendingLabel : label}
+        </Button>
+      </MagneticAction>
       {state.status === "error" && (
         <FormAlert>{errors[state.code] ?? errors.demo_unavailable}</FormAlert>
       )}

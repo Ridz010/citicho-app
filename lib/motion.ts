@@ -10,6 +10,7 @@ export const motionEase = {
   settle: "power3.out",
   shift: "expo.inOut",
   drop: "back.out(1.5)",
+  slap: "back.out(2.6)",
   glide: "power2.inOut",
   linear: "none",
 } as const;
