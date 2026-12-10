@@ -13,7 +13,7 @@ import { extractJson } from "./json";
  *                               empty for the free defaults, "none" for no fallback
  */
 const endpoint = "https://openrouter.ai/api/v1/chat/completions";
-const requestTimeoutMs = 30_000;
+const requestTimeoutMs = 45_000;
 
 const defaultModel = "nvidia/nemotron-3.5-super-vl:free";
 const defaultFallbacks = ["google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free"];
@@ -47,9 +47,16 @@ export class AssistantError extends Error {
   }
 }
 
+/** Text, or text plus images (data URLs) for the vision model. */
+export type UserContent =
+  | string
+  | ({ type: "text"; text: string } | { type: "image_url"; image_url: { url: string } })[];
+
 interface JsonCompletionRequest {
   system: string;
-  user: string;
+  user: UserContent;
+  /** Earlier turns of a conversation, oldest first. */
+  history?: { role: "user" | "assistant"; content: string }[];
   schemaName: string;
   schema: Record<string, unknown>;
   maxTokens: number;
@@ -64,7 +71,8 @@ export interface JsonCompletion {
 function errorCodeFor(status: number): AssistantErrorCode {
   if (status === 401 || status === 403) return "not_configured";
   if (status === 402) return "quota";
-  if (status === 429 || status === 503) return "busy";
+  // 502 and 504 come back when a free provider times out under load.
+  if (status === 429 || status === 502 || status === 503 || status === 504) return "busy";
   return "upstream";
 }
 
@@ -93,6 +101,7 @@ export async function completeJson(request: JsonCompletionRequest): Promise<Json
         reasoning: { enabled: false },
         messages: [
           { role: "system", content: `${request.system}\nReply with one JSON object only.` },
+          ...(request.history ?? []),
           { role: "user", content: request.user },
         ],
         response_format: {

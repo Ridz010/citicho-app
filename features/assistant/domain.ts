@@ -13,6 +13,10 @@ import type { Language } from "@/lib/preferences";
 export const assistantFeature = {
   parseDeadline: "parse_deadline",
   weeklyBrief: "weekly_brief",
+  parseMany: "parse_many",
+  analyzeFile: "analyze_file",
+  roadmap: "roadmap",
+  consult: "consult",
 } as const;
 
 export type AssistantFeature = (typeof assistantFeature)[keyof typeof assistantFeature];

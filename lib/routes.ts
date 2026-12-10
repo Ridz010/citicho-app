@@ -7,6 +7,9 @@ export const routes = {
   deadlines: "/dashboard/deadlines",
   schedule: "/dashboard/schedule",
   settings: "/dashboard/settings",
+  stats: "/dashboard/stats",
+  assistant: "/dashboard/assistant",
+  guide: "/dashboard/guide",
 } as const;
 
 export const authRoutes: readonly string[] = [routes.login, routes.signup];
