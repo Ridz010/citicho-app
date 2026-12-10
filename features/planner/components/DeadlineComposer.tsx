@@ -17,14 +17,18 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import BatchComposer from "@/features/assistant/components/BatchComposer";
 import { assistantContent } from "@/features/assistant/content";
+import { toolsContent } from "@/features/assistant/tools-content";
 import { useLanguage } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 import { plannerContent } from "../content";
 import { defaultTimeZone, todayIn } from "../domain/dates";
 import DeadlineForm from "./DeadlineForm";
 
-const ComposerContext = createContext<{ open: () => void } | null>(null);
+type ComposerMode = "single" | "batch";
+
+const ComposerContext = createContext<{ open: (mode?: ComposerMode) => void } | null>(null);
 
 /**
  * Owns the "new deadline" sheet so any screen (sidebar, empty states) can
@@ -35,10 +39,13 @@ export function DeadlineComposerProvider({ children }: { children: ReactNode }) 
   const content = plannerContent[language];
   const [isOpen, setIsOpen] = useState(false);
   const [today, setToday] = useState("");
+  const [mode, setMode] = useState<ComposerMode>("single");
+  const tools = toolsContent[language].composer;
 
-  const open = useCallback(() => {
+  const open = useCallback((nextMode: ComposerMode = "single") => {
     // Read the clock when the sheet opens, not during render.
     setToday(todayIn(defaultTimeZone));
+    setMode(nextMode);
     setIsOpen(true);
   }, []);
   const value = useMemo(() => ({ open }), [open]);
@@ -47,13 +54,37 @@ export function DeadlineComposerProvider({ children }: { children: ReactNode }) 
     <ComposerContext value={value}>
       {children}
       <Sheet open={isOpen} onOpenChange={setIsOpen}>
-        <SheetContent closeLabel={content.form.close} className="overflow-y-auto">
+        <SheetContent
+          closeLabel={content.form.close}
+          className={cn("overflow-y-auto", mode === "batch" && "sm:max-w-2xl")}
+        >
           <SheetHeader className="pr-14">
             <SheetTitle className="sheet-title">{content.form.createTitle}</SheetTitle>
-            <SheetDescription>{assistantContent[language].quickAdd.hint}</SheetDescription>
+            <SheetDescription>
+              {mode === "single"
+                ? assistantContent[language].quickAdd.hint
+                : toolsContent[language].batch.intro}
+            </SheetDescription>
           </SheetHeader>
-          <div className="px-4 pb-8">
-            {today && (
+          <div className="grid gap-6 px-4 pb-8">
+            {/* Two ways in; a radio group so arrow keys switch between them. */}
+            <fieldset className="mode-switch">
+              <legend className="sr-only">{tools.label}</legend>
+              {(["single", "batch"] as const).map((value) => (
+                <label key={value} data-checked={mode === value ? "" : undefined}>
+                  <input
+                    type="radio"
+                    name="composer-mode"
+                    value={value}
+                    checked={mode === value}
+                    onChange={() => setMode(value)}
+                    className="sr-only"
+                  />
+                  {tools[value]}
+                </label>
+              ))}
+            </fieldset>
+            {today && mode === "single" && (
               <DeadlineForm
                 today={today}
                 withAssistant
@@ -61,6 +92,7 @@ export function DeadlineComposerProvider({ children }: { children: ReactNode }) 
                 onCancel={() => setIsOpen(false)}
               />
             )}
+            {today && mode === "batch" && <BatchComposer today={today} onSaved={() => setIsOpen(false)} />}
           </div>
         </SheetContent>
       </Sheet>
@@ -78,10 +110,12 @@ export function AddDeadlineButton({
   label,
   className,
   variant = "secondary",
+  mode = "single",
 }: {
   label?: string;
   className?: string;
   variant?: "secondary" | "default" | "outline";
+  mode?: ComposerMode;
 }) {
   const { open } = useDeadlineComposer();
   const content = plannerContent[useLanguage()];
@@ -91,7 +125,7 @@ export function AddDeadlineButton({
       variant={variant}
       size="lg"
       className={cn("h-11", className)}
-      onClick={open}
+      onClick={() => open(mode)}
     >
       <PiPlusBold aria-hidden />
       {label ?? content.nav.addDeadline}

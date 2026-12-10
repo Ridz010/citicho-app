@@ -2,9 +2,16 @@
 
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
-import { PiCheckBold } from "react-icons/pi";
+import { PiCheckBold, PiTimerBold } from "react-icons/pi";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { motionDuration, motionEase, motionQuery, motionStagger } from "@/lib/motion";
 import type { Language } from "@/lib/preferences";
@@ -12,10 +19,14 @@ import { routes } from "@/lib/routes";
 import { adjustProgress } from "../actions";
 import { formatDate, formatHours, plannerContent, relativeDue } from "../content";
 import { daysBetween } from "../domain/dates";
+import { focusContent } from "../focus-content";
+import { nextStep, type DatedStep } from "../domain/roadmap";
 import { remainingMinutes } from "../domain/schedule";
 import type { PlannerSnapshot } from "../server/queries";
 import { AddDeadlineButton } from "./DeadlineComposer";
+import FocusSession from "./FocusSession";
 import { CellRow, DueFlag, EmptyNote, minutesToCells } from "./primitives";
+import { NextStepLine } from "./Roadmap";
 
 const urgentWithinDays = 2;
 
@@ -33,7 +44,9 @@ export default function TodayPlan({
 }) {
   const content = plannerContent[language];
   const rootRef = useRef<HTMLElement>(null);
-  const { schedule, deadlines, today } = snapshot;
+  const { schedule, deadlines, today, profile } = snapshot;
+  const [focusOn, setFocusOn] = useState<{ deadlineId: string; title: string; minutes: number } | null>(null);
+  const focus = focusContent[language];
   const todayPlan = schedule.days[0];
   const byId = new Map(deadlines.map((deadline) => [deadline.id, deadline]));
   const items = (todayPlan?.allocations ?? [])
@@ -84,7 +97,11 @@ export default function TodayPlan({
                 remaining={remainingMinutes(deadline!)}
                 dueLabel={relativeDue(deadline!.dueDate, today, language)}
                 urgent={daysBetween(today, deadline!.dueDate) <= urgentWithinDays}
+                steps={snapshot.steps[allocation.deadlineId]}
                 language={language}
+                onFocus={() =>
+                  setFocusOn({ deadlineId: allocation.deadlineId, title: deadline!.title, minutes: allocation.minutes })
+                }
               />
             ))}
           </ul>
@@ -92,6 +109,32 @@ export default function TodayPlan({
           <TodayEmpty snapshot={snapshot} language={language} />
         )}
       </div>
+
+      <Sheet open={focusOn !== null} onOpenChange={(open) => !open && setFocusOn(null)}>
+        <SheetContent closeLabel={content.form.close} className="overflow-y-auto">
+          <SheetHeader className="pr-14">
+            <SheetTitle className="sheet-title">{focus.title}</SheetTitle>
+            <SheetDescription>
+              {focusOn && `${focusOn.title} · ${formatHours(focusOn.minutes, language)}`}
+            </SheetDescription>
+          </SheetHeader>
+          <div className="px-4 pb-8">
+            {focusOn && (
+              <FocusSession
+                key={focusOn.deadlineId}
+                deadlineId={focusOn.deadlineId}
+                title={focusOn.title}
+                minutes={focusOn.minutes}
+                focusMinutes={profile.focusMinutes}
+                breakMinutes={profile.breakMinutes}
+                nextStep={nextStep(snapshot.steps[focusOn.deadlineId] ?? [])?.title ?? null}
+                language={language}
+                onClose={() => setFocusOn(null)}
+              />
+            )}
+          </div>
+        </SheetContent>
+      </Sheet>
     </section>
   );
 }
@@ -103,7 +146,9 @@ function TodayRow({
   remaining,
   dueLabel,
   urgent,
+  steps,
   language,
+  onFocus,
 }: {
   deadlineId: string;
   title: string;
@@ -111,7 +156,9 @@ function TodayRow({
   remaining: number;
   dueLabel: string;
   urgent: boolean;
+  steps: DatedStep[] | undefined;
   language: Language;
+  onFocus: () => void;
 }) {
   const content = plannerContent[language];
   const [pending, startTransition] = useTransition();
@@ -162,18 +209,33 @@ function TodayRow({
             </span>
           </span>
         </div>
+        <div className="mt-2 empty:hidden">
+          <NextStepLine steps={steps} language={language} />
+        </div>
       </div>
-      <Button
-        type="button"
-        variant="outline"
-        className="h-11 justify-self-start"
-        disabled={pending || stamped}
-        onClick={markDone}
-        aria-label={`${content.today.markDone}: ${title}, ${hoursToday}`}
-      >
-        <PiCheckBold aria-hidden />
-        {pending ? content.today.marking : content.today.markDone}
-      </Button>
+      <div className="flex flex-wrap gap-2 justify-self-start">
+        <Button
+          type="button"
+          className="h-11"
+          disabled={pending || stamped}
+          onClick={onFocus}
+          aria-label={focusContent[language].startLabel(title)}
+        >
+          <PiTimerBold aria-hidden />
+          {focusContent[language].start}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11"
+          disabled={pending || stamped}
+          onClick={markDone}
+          aria-label={`${content.today.markDone}: ${title}, ${hoursToday}`}
+        >
+          <PiCheckBold aria-hidden />
+          {pending ? content.today.marking : content.today.markDone}
+        </Button>
+      </div>
     </li>
   );
 }

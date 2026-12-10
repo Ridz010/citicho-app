@@ -5,6 +5,7 @@ import { useLanguage } from "@/lib/preferences";
 import { plannerContent } from "../content";
 import { isFinished } from "../domain/tasks";
 import type { PlannerSnapshot } from "../server/queries";
+import CareNotes from "./CareNotes";
 import { DemoTape, UnplannedList, UpcomingList } from "./PlanSide";
 import { PageHeading } from "./primitives";
 import TodayPlan from "./TodayPlan";
@@ -35,6 +36,7 @@ export default function TodayView({ snapshot }: { snapshot: PlannerSnapshot }) {
           <WorkloadScoreCard snapshot={snapshot} language={language} />
         </div>
         <div className="grid gap-6">
+          <CareNotes snapshot={snapshot} language={language} />
           <PlanCoach language={language} hasActiveDeadlines={hasActive} />
           <UpcomingList deadlines={snapshot.deadlines} today={snapshot.today} language={language} />
         </div>

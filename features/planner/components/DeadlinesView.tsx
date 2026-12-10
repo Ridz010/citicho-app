@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore, useTransition, type DragEvent } from "react";
+import { createContext, use, useRef, useState, useSyncExternalStore, useTransition, type DragEvent } from "react";
 import {
   PiArrowCounterClockwiseBold,
+  PiMapTrifoldBold,
   PiCheckBold,
   PiPencilSimpleBold,
   PiPlayBold,
@@ -10,6 +11,7 @@ import {
 } from "react-icons/pi";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { toolsContent } from "@/features/assistant/tools-content";
 import {
   Sheet,
   SheetContent,
@@ -37,10 +39,34 @@ import { taskContent } from "../task-content";
 import { AddDeadlineButton } from "./DeadlineComposer";
 import DeadlineForm from "./DeadlineForm";
 import { DemoTape } from "./PlanSide";
+import { NextStepLine, RoadmapPanel } from "./Roadmap";
 import { DifficultyMeter, PriorityTag } from "./TaskMarks";
 import { CellRow, DueFlag, EmptyNote, PageHeading, minutesToCells } from "./primitives";
 
 type View = "board" | "list";
+
+/** Cards read their roadmap and open the roadmap sheet through this. */
+const RoadmapContext = createContext<{ steps: PlannerSnapshot["steps"]; open: (id: string) => void }>({
+  steps: {},
+  open: () => {},
+});
+
+function RoadmapButton({ task, language }: { task: StoredDeadline; language: Language }) {
+  const { steps, open } = use(RoadmapContext);
+  const count = steps[task.id]?.length ?? 0;
+  return (
+    <Button type="button" variant="outline" size="sm" className="h-11" onClick={() => open(task.id)}>
+      <PiMapTrifoldBold aria-hidden />
+      {toolsContent[language].roadmap.open}
+      {count > 0 && <span className="tabular-nums">({count})</span>}
+    </Button>
+  );
+}
+
+function TaskNextStep({ task, language }: { task: StoredDeadline; language: Language }) {
+  const { steps } = use(RoadmapContext);
+  return <NextStepLine steps={steps[task.id]} language={language} />;
+}
 
 const viewStorageKey = "citicho-task-view";
 const viewChangeEvent = "citicho-task-view-change";
@@ -83,6 +109,9 @@ export default function DeadlinesView({ snapshot }: { snapshot: PlannerSnapshot 
   const tasks = taskContent[language];
   const [view, chooseView] = useStoredView();
   const [editing, setEditing] = useState<StoredDeadline | null>(null);
+  const [roadmapId, setRoadmapId] = useState<string | null>(null);
+  // Read from the snapshot each render, so a new roadmap shows up after the refresh.
+  const roadmapTask = snapshot.deadlines.find((task) => task.id === roadmapId) ?? null;
 
   const byColumn = Object.fromEntries(
     taskStatuses.map((status) => [
@@ -95,6 +124,7 @@ export default function DeadlinesView({ snapshot }: { snapshot: PlannerSnapshot 
   ) as Record<TaskStatus, StoredDeadline[]>;
 
   return (
+    <RoadmapContext value={{ steps: snapshot.steps, open: setRoadmapId }}>
     <div className="app-page">
       {snapshot.account.isDemo && <DemoTape language={language} />}
       <PageHeading lead={tasks.board.title} emphasis={tasks.board.emphasis} intro={tasks.board.intro}>
@@ -154,7 +184,27 @@ export default function DeadlinesView({ snapshot }: { snapshot: PlannerSnapshot 
           </div>
         </SheetContent>
       </Sheet>
+
+      <Sheet open={roadmapTask !== null} onOpenChange={(open) => !open && setRoadmapId(null)}>
+        <SheetContent closeLabel={content.form.close} className="overflow-y-auto">
+          <SheetHeader className="pr-14">
+            <SheetTitle className="sheet-title">{toolsContent[language].roadmap.title}</SheetTitle>
+            <SheetDescription>{roadmapTask?.title}</SheetDescription>
+          </SheetHeader>
+          <div className="px-4 pb-8">
+            {roadmapTask && (
+              <RoadmapPanel
+                key={roadmapTask.id}
+                task={roadmapTask}
+                steps={snapshot.steps[roadmapTask.id] ?? []}
+                language={language}
+              />
+            )}
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
+    </RoadmapContext>
   );
 }
 
@@ -410,6 +460,7 @@ function TaskCard({
       </div>
 
       {column !== "done" && <PriorityTag task={task} today={today} />}
+      {column !== "done" && <TaskNextStep task={task} language={language} />}
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <DifficultyMeter value={task.difficulty} />
@@ -446,6 +497,7 @@ function TaskCard({
             {tasks.move.toDone}
           </Button>
         )}
+        {column !== "done" && <RoadmapButton task={task} language={language} />}
         {column === "done" && (
           <Button
             type="button"
@@ -564,6 +616,7 @@ function TaskRow({
           {column !== "done" && ` · ${relativeDue(task.dueDate, today, language)}`}
         </p>
         {column !== "done" && <PriorityTag task={task} today={today} />}
+        {column !== "done" && <TaskNextStep task={task} language={language} />}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <DifficultyMeter value={task.difficulty} />
           <CellRow
@@ -593,6 +646,7 @@ function TaskRow({
             {tasks.move.toDone}
           </Button>
         )}
+        {column !== "done" && <RoadmapButton task={task} language={language} />}
         <Button type="button" variant="ghost" size="icon" className="size-11" aria-label={content.deadlines.edit(task.title)} onClick={onEdit} disabled={pending}>
           <PiPencilSimpleBold aria-hidden className="size-5" />
         </Button>

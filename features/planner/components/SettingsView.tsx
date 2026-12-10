@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { PiSignOutBold } from "react-icons/pi";
 import { toast } from "sonner";
 import { FieldErrorText, FormAlert, TextField } from "@/components/FormFields";
@@ -10,7 +10,9 @@ import { signOut } from "@/features/auth/actions";
 import { idleState, type ActionState } from "@/lib/action-state";
 import { useLanguage } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
-import { saveProfile } from "../actions";
+import { saveFocusSettings, saveProfile } from "../actions";
+import { focusContent } from "../focus-content";
+import { focusLimits } from "../domain/wellbeing";
 import { formatHours, plannerContent } from "../content";
 import { isoWeekdays, type IsoWeekday } from "../domain/dates";
 import { dailyCapacities } from "../domain/schedule";
@@ -165,6 +167,7 @@ export default function SettingsView({ snapshot }: { snapshot: PlannerSnapshot }
         </section>
 
         <div className="grid gap-6">
+          <FocusSettings snapshot={snapshot} />
           <section className="paper-plain" aria-labelledby="account-title">
             <h2 id="account-title" className="sheet-title">
               {content.settings.accountTitle}
@@ -182,5 +185,66 @@ export default function SettingsView({ snapshot }: { snapshot: PlannerSnapshot }
         </div>
       </div>
     </div>
+  );
+}
+
+const range = (limits: { min: number; max: number; step: number }) =>
+  Array.from({ length: (limits.max - limits.min) / limits.step + 1 }, (_, i) => limits.min + i * limits.step);
+
+/** Length of one focus block and the break after it. */
+function FocusSettings({ snapshot }: { snapshot: PlannerSnapshot }) {
+  const language = useLanguage();
+  const content = focusContent[language].settings;
+  const errors = plannerContent[language].errors;
+  const [focus, setFocus] = useState(snapshot.profile.focusMinutes);
+  const [pause, setPause] = useState(snapshot.profile.breakMinutes);
+  const [pending, startTransition] = useTransition();
+  const selectClass =
+    "h-11 w-full rounded-sm border-2 border-input bg-surface px-2 text-base hover:border-foreground focus-visible:border-foreground md:text-sm";
+
+  function save() {
+    startTransition(async () => {
+      const result = await saveFocusSettings({ focusMinutes: focus, breakMinutes: pause });
+      if (result.ok) toast.success(content.saved);
+      else toast.error(errors[result.code] ?? errors.save_failed);
+    });
+  }
+
+  return (
+    <section className="paper-plain" aria-labelledby="focus-settings-title">
+      <h2 id="focus-settings-title" className="sheet-title">
+        {content.title}
+      </h2>
+      <p className="sheet-intro">{content.intro}</p>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-2">
+          <label htmlFor="focus-minutes" className="text-sm font-bold">
+            {content.focusLabel}
+          </label>
+          <select id="focus-minutes" value={focus} onChange={(event) => setFocus(Number(event.target.value))} className={selectClass}>
+            {range(focusLimits.focusMinutes).map((value) => (
+              <option key={value} value={value}>
+                {content.minutes(value)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="grid gap-2">
+          <label htmlFor="break-minutes" className="text-sm font-bold">
+            {content.breakLabel}
+          </label>
+          <select id="break-minutes" value={pause} onChange={(event) => setPause(Number(event.target.value))} className={selectClass}>
+            {range(focusLimits.breakMinutes).map((value) => (
+              <option key={value} value={value}>
+                {content.minutes(value)}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <Button type="button" variant="outline" size="lg" className="mt-4 h-11" disabled={pending} onClick={save}>
+        {content.save}
+      </Button>
+    </section>
   );
 }
