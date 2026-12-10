@@ -7,10 +7,16 @@ import { plannerContent } from "@/features/planner/content";
 import { useLanguage } from "@/lib/preferences";
 import { routes } from "@/lib/routes";
 
-const sectionByPath: Record<string, "today" | "deadlines" | "schedule" | "settings"> = {
+const sectionByPath: Record<
+  string,
+  "today" | "deadlines" | "schedule" | "stats" | "assistant" | "guide" | "settings"
+> = {
   [routes.dashboard]: "today",
   [routes.deadlines]: "deadlines",
   [routes.schedule]: "schedule",
+  [routes.stats]: "stats",
+  [routes.assistant]: "assistant",
+  [routes.guide]: "guide",
   [routes.settings]: "settings",
 };
 

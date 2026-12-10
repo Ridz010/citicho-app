@@ -4,7 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { IconType } from "react-icons";
 import {
+  PiBookOpenTextBold,
   PiCalendarCheckBold,
+  PiChartBarBold,
+  PiChatsCircleBold,
   PiFlagPennantBold,
   PiSlidersHorizontalBold,
   PiSquaresFourBold,
@@ -22,17 +25,21 @@ import { AddDeadlineButton } from "@/features/planner/components/DeadlineCompose
 import { useLanguage } from "@/lib/preferences";
 import { routes } from "@/lib/routes";
 
-type NavKey = "today" | "deadlines" | "schedule" | "settings";
+type NavKey = "today" | "deadlines" | "schedule" | "stats" | "assistant" | "guide" | "settings";
 
 /**
  * Icon choices: a checked calendar for today's plan, a pennant for deadlines
  * (the flag on the landing planner), a grid of cells for the slot schedule,
- * and sliders for capacity settings.
+ * bars for the weekly statistics, speech bubbles for the consultation, an
+ * open book for the guide, and sliders for capacity settings.
  */
 const items: { key: NavKey; href: string; icon: IconType }[] = [
   { key: "today", href: routes.dashboard, icon: PiCalendarCheckBold },
   { key: "deadlines", href: routes.deadlines, icon: PiFlagPennantBold },
   { key: "schedule", href: routes.schedule, icon: PiSquaresFourBold },
+  { key: "stats", href: routes.stats, icon: PiChartBarBold },
+  { key: "assistant", href: routes.assistant, icon: PiChatsCircleBold },
+  { key: "guide", href: routes.guide, icon: PiBookOpenTextBold },
   { key: "settings", href: routes.settings, icon: PiSlidersHorizontalBold },
 ];
 

@@ -11,6 +11,9 @@ export interface PlannerContent {
     today: string;
     deadlines: string;
     schedule: string;
+    stats: string;
+    assistant: string;
+    guide: string;
     settings: string;
     addDeadline: string;
     landing: string;
@@ -135,6 +138,9 @@ export const plannerContent: Localized<PlannerContent> = {
       today: "Hari ini",
       deadlines: "Tugas",
       schedule: "Jadwal Cicil",
+      stats: "Statistik",
+      assistant: "Tanya asisten",
+      guide: "Panduan",
       settings: "Pengaturan",
       addDeadline: "Tambah tugas",
       landing: "Halaman utama",
@@ -316,6 +322,9 @@ export const plannerContent: Localized<PlannerContent> = {
       today: "Today",
       deadlines: "Tasks",
       schedule: "Installment plan",
+      stats: "Statistics",
+      assistant: "Ask the assistant",
+      guide: "Guide",
       settings: "Settings",
       addDeadline: "Add task",
       landing: "Home page",
