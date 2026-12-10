@@ -92,3 +92,22 @@ Pemeriksaan:
 - Kartu demo melebar dari kartu miring ke layar penuh. Overlay tidak bisa diklik sebelum terlihat, fokus keyboard pada CTA menggulir ke panel penuh, dan CTA membuka dialog demo.
 - Reduced motion: pesawat diam di tempat mendarat, jejak tersembunyi, judul hero tanpa animasi, panel demo langsung penuh, dan tidak ada konten tersembunyi.
 - JavaScript yang dimuat pertama di `/`: 277 KB gzip (sebelumnya 266 KB). CSS: 12,6 KB gzip (sebelumnya 11,8 KB).
+
+## 10 Desember 2026 · PHASE 02 sampai 04
+
+Fase autentikasi, kerangka aplikasi, dan ruang pribadi dikerjakan dalam satu putaran karena ketiganya saling bergantung. Supabase dipilih sebagai backend (bagian penyimpanan dan otorisasi dari PHASE 06), dan asisten memakai GPT-4o mini lewat OpenRouter. Ruang kolektif (PHASE 05) belum dikerjakan.
+
+Yang tersedia:
+
+- Masuk, daftar dengan konfirmasi email, keluar, dan akun demo bersama yang bisa dipakai satu klik. Data demo bisa direset dari strip kuning di dashboard.
+- Dashboard dengan empat halaman: Hari ini, Tenggat, Jadwal Cicil, dan Pengaturan. Tenggat bisa ditambah, diubah, dihapus dengan opsi urungkan, dan dicicil per 30 menit.
+- Jadwal dibagi dari tenggat terdekat ke hari kerja sebelum tanggalnya. Waktu luang bisa diubah khusus untuk satu minggu.
+- Asisten mengisi formulir tenggat dari satu kalimat dan membaca rencana untuk memberi paling banyak tiga langkah. Asisten tidak pernah menyimpan apa pun sendiri, dan pemakaiannya dibatasi 20 permintaan per jam per akun.
+
+Struktur kode, keamanan, dan skema basis data dijelaskan di [arsitektur](ARCHITECTURE.md), [basis data](DATABASE.md), dan [kontrak Server Action](API.md).
+
+Pemeriksaan:
+
+- `npm test` (29 uji unit untuk penjadwalan, validasi, dan normalisasi jawaban asisten), `npm run typecheck`, dan `npm run build` lulus. ESLint: 0 error, satu peringatan `<img>` di CardNav.
+- Edge headless dengan basis data Supabase yang sudah dimigrasi: 20 langkah klik dari masuk demo sampai keluar lulus tanpa error di console. Rinciannya ada di [catatan pengujian](TESTING.md).
+- Uji ini menemukan dan memperbaiki dua masalah: formulir tenggat baru di halaman dan di panel samping memakai `id` yang sama sehingga label menunjuk ke input yang salah, dan tombol tutup panel bernama sama dengan tombol Batal. Catatan "Perlu dicek" dari asisten juga dipersempit agar hanya menjelaskan cara kalimat ditafsirkan.

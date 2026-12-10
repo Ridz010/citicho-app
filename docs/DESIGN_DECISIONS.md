@@ -45,3 +45,49 @@ Setiap keputusan di bawah ditulis dalam satu alasan.
 - ScrollExpand menganimasikan `clip-path`, bukan hanya transform dan opacity.
 - Shuffle ikut dihapus bersama komponen React Bits lain yang tidak lagi dipakai.
 - Baris demo di section Fitur dihapus karena section Demo sudah membawa CTA yang sama.
+
+# Catatan keputusan desain aplikasi (PHASE 02 sampai 04)
+
+Pembacaan desain: aplikasi perencana harian untuk mahasiswa, dengan bahasa visual lembar jadwal kertas dan NeoBrutalism ringan yang sama dengan landing. Dial: ENERGY 2, RHYTHM 2, MOTION 2. Energi dan gerak diturunkan satu tingkat dari landing karena aplikasi dibuka setiap hari dan dipakai untuk bekerja, bukan untuk diperkenalkan.
+
+## Komposisi
+
+- **Satu lembar fokus per layar.** Lembar dengan bayangan 6 px adalah hal terpenting: Cicilan hari ini, form Tenggat baru, minggu di Jadwal Cicil, dan form kapasitas di Pengaturan. Lembar pendamping memakai latar `surface` tanpa bayangan.
+- **Hari ini dibagi tidak simetris (1,5 : 1).** Daftar cicilan butuh ruang untuk sel dan tombol; saran asisten dan tenggat terdekat cukup di kolom sempit.
+- **Empat minggu melebar penuh di bawah.** Beban dibaca dari kiri ke kanan seperti kalender, jadi tidak dijepit di kolom samping.
+- **Belum muat di jadwal tampil hanya bila ada isinya.** Bagian ini adalah peringatan, bukan section tetap.
+- **Login berupa lembar form, catatan tempel demo, dan penjadwal hero.** Juri langsung melihat cara masuk tanpa daftar, dan inti produk bisa dicoba sebelum masuk.
+
+## Warna dan motif
+
+- **Kuning tetap satu aksen.** Dipakai untuk tombol Tambah tenggat, item navigasi aktif, catatan akun demo, pita Data simulasi, dan coretan spidol judul. Tombol aksi lain memakai hijau `primary` atau outline.
+- **Sel 30 menit menjadi satuan semua grafik.** Cicilan hari ini, progres tenggat, beban minggu, sisa waktu luang harian, dan pratinjau hari kerja di Pengaturan memakai sel yang sama. Tidak ada grafik garis atau donat.
+- **Sel selesai diberi coretan, bukan hanya warna.** Hijau Mantis dengan garis diagonal tetap terbaca tanpa membedakan warna.
+- **Beban di atas kapasitas tumpah sebagai sel Nuit Blanche.** Status selalu ditulis sebagai label (Lega, Padat, Overload) di samping sel.
+- **Avatar memakai inisial.** CitiCho tidak meminta foto profil, jadi tidak ada gambar orang yang dibuat-buat.
+
+## Ikon
+
+- **Phosphor bold dari `react-icons/pi`, mengikuti landing.** Kalender bercentang untuk Hari ini, bendera untuk Tenggat (sama dengan bendera di penjadwal hero), grid sel untuk Jadwal Cicil, slider untuk Pengaturan, pensil untuk asisten tulis-kalimat. Ikon Lucide dan Tabler dari blok shadcn diganti.
+
+## Interaksi
+
+- **Selesai dicicil menyertakan Urungkan.** Menandai progres dan menghapus tenggat langsung dijalankan, lalu toast menawarkan pembatalan. Tidak ada dialog konfirmasi yang memperlambat kerja harian.
+- **Asisten hanya mengisi formulir.** Draf dari kalimat tidak pernah disimpan otomatis; catatan asumsi ("Jumat dianggap 11 Desember") ditampilkan untuk diperiksa.
+- **Saran asisten diminta, bukan dimuat otomatis.** Setiap permintaan memakai kuota dan biaya model, jadi pengguna yang memutuskan kapan meminta. Sumbernya ditulis di bawah saran.
+- **Kapasitas khusus per minggu diubah di tempat.** Minggu ujian bisa diberi jam lebih sedikit langsung dari Jadwal Cicil, tanpa pindah ke Pengaturan.
+- **Pengaturan menampilkan pratinjau pembagian harian.** Saat jam per minggu atau hari kerja diubah, sel di tiap hari ikut berubah memakai fungsi yang sama dengan jadwal.
+
+## Gerak
+
+- **Sel terisi satu per satu di Hari ini.** Gerak yang sama dengan penjadwal hero, sehingga rencana terbaca sebagai waktu yang disisihkan.
+- **Hari di Jadwal Cicil bergeser dari arah minggu tujuan.** Maju ke kanan, mundur ke kiri.
+- **Baris tenggat masuk dari sisi kolom, catatan demo jatuh, lembar form diletakkan.** Kosakata masuk mengikuti benda, sama dengan landing.
+- **Reduced motion menampilkan keadaan akhir.** Semua animasi berada di `gsap.matchMedia()` dengan `motionQuery.full`; Sheet dan overlay memakai `motion-reduce:animate-none`.
+
+## Penyesuaian komponen shadcn
+
+- **Button kembali ke varian NeoBrutalism proyek.** Instalasi blok shadcn menimpa `button.tsx` dengan gaya bawaan.
+- **Input, Sheet, dan tombol sidebar dinaikkan ke target 44 px** dan memakai outline fokus global; tombol tutup Sheet bawaan menyembunyikan outline dan berlabel bahasa Inggris.
+- **Token sidebar merujuk ke palet CitiCho** sehingga tema gelap ikut benar, menggantikan nilai abu-abu dan biru bawaan.
+- **Header tanpa blur.** Latar solid cukup untuk header yang menempel di atas konten.

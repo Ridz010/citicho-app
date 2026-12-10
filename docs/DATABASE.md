@@ -1,4 +1,21 @@
-# Model data awal
+# Model data
+
+## Skema yang sudah diimplementasikan
+
+Migrasi [`20261210000000_personal_planner.sql`](../supabase/migrations/20261210000000_personal_planner.sql) membuat tabel ruang pribadi di Supabase. Semua durasi adalah menit bulat kelipatan 30, satu sel jadwal.
+
+| Tabel | Kolom penting | Batasan dan perilaku |
+| --- | --- | --- |
+| `profiles` | `id` (= `auth.users.id`), `display_name`, `weekly_capacity_minutes`, `work_days`, `time_zone` | Dibuat trigger `on_auth_user_created` dari metadata pendaftaran. Kapasitas 30 sampai 6.720 menit atau kosong. Hari kerja ISO 1 (Senin) sampai 7. Zona waktu bawaan `Asia/Jakarta`. |
+| `deadlines` | `owner_id`, `title`, `due_date`, `estimated_minutes`, `completed_minutes`, `version` | Judul 1 sampai 120 karakter. Estimasi 30 sampai 6.000 menit. Progres tidak melebihi estimasi. Trigger menaikkan `version` dan `updated_at` pada setiap perubahan. |
+| `weekly_capacities` | `owner_id`, `week_start`, `capacity_minutes` | Kunci `(owner_id, week_start)`. `week_start` wajib hari Senin. Menimpa kapasitas bawaan profil untuk satu minggu. |
+| `ai_requests` | `user_id`, `feature`, `created_at` | Catatan pemakaian asisten untuk kuota per jam. Fitur: `parse_deadline` atau `weekly_brief`. |
+
+Setiap tabel memakai Row Level Security dengan kebijakan pemilik (`auth.uid()`), dan akses peran `anon` dicabut. Penghapusan akun menghapus seluruh baris terkait lewat `on delete cascade`. Tipe TypeScript yang sesuai ada di `lib/supabase/database.types.ts`.
+
+Entitas ruang kolektif di bawah (Room, RoomMember, Invitation, DeadlineAssignment, DeadlineProposal) belum dibuat. Penyimpanan per minggu mengikuti usulan `Capacity`; `WorkSchedule` tidak disimpan karena jadwal dihitung ulang dari tenggat dan kapasitas pada setiap permintaan.
+
+## Rancangan logis awal
 
 Rancangan logis milestone 00.3. Nama berikut menyatakan kepemilikan dan relasi yang diperlukan kontrak, sebelum pemilihan database dan migrasi.
 

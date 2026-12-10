@@ -60,4 +60,70 @@ Halaman App Router menyusun fitur. Komponen presentasi menerima data tampilan da
 
 Session, room membership, dan mode demo ditentukan di sisi server sebelum akses data. Respons pribadi dan kolektif menggunakan cache privat atau `no-store`. Cache lintas sesi berisiko menampilkan data lama setelah izin anggota berubah. Pada tahap mock, gunakan fixture simulasi saja.
 
-Model relasional adalah rancangan logis. Pemilihan backend, database, penyedia autentikasi, dan mekanisme penyimpanan demo menunggu proposal PHASE 06.
+Model relasional adalah rancangan logis. Implementasi ruang pribadi di bawah memakai Supabase; ruang kolektif masih mengikuti rancangan ini.
+
+## Implementasi ruang pribadi (PHASE 02 sampai 04)
+
+Product Owner memilih Supabase (Postgres + Auth) untuk database dan autentikasi, serta OpenRouter dengan model `openai/gpt-4o-mini` untuk asisten. Ruang kolektif (heatmap kelas, simulator, undangan) belum dibangun.
+
+### Lapisan
+
+| Lapisan | Lokasi | Tanggung jawab | Boleh bergantung pada |
+| --- | --- | --- | --- |
+| Domain | `features/*/domain*` | Aturan murni: tanggal, Jadwal Cicil, validasi, prompt dan pembersihan jawaban AI. Tanpa I/O, diuji dengan Vitest. | `lib/workload.ts`, zod |
+| Server | `features/*/server/` | Akses Supabase (repository), sesi (DAL), client OpenRouter, kuota. Setiap file diawali `import "server-only"`. | Domain, `lib/supabase` |
+| Aksi | `features/*/actions.ts` | Server Action: verifikasi sesi, validasi input, panggil server, lalu `revalidatePath`. Satu-satunya pintu masuk dari browser. | Server, domain |
+| Tampilan | `features/*/components/`, `components/` | Komponen React. Menerima data siap pakai dan memanggil aksi. Tidak menghitung jadwal sendiri. | Aksi, domain (hanya tipe dan fungsi murni) |
+| Rute | `app/` | Menyusun fitur. Halaman yang membaca sesi membungkus kontennya dengan `Suspense`. | Semua di atas |
+
+### Alur satu permintaan
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant P as proxy.ts
+    participant R as Halaman /dashboard
+    participant D as DAL (getSessionUser)
+    participant S as Supabase (RLS)
+    B->>P: GET /dashboard
+    P->>S: getClaims() menyegarkan cookie sesi
+    alt tidak ada sesi
+        P-->>B: redirect /login?next=/dashboard
+    else ada sesi
+        P->>R: lanjut
+        R-->>B: shell statis (sidebar, header, skeleton)
+        R->>D: getPlannerSnapshot()
+        D->>S: profil, tenggat, kapasitas (sebagai pengguna itu)
+        D->>D: buildSchedule() di domain
+        R-->>B: stream konten Hari ini
+    end
+```
+
+Mutasi berjalan lewat Server Action: tombol "Selesai dicicil" memanggil `adjustProgress`, aksi membaca ulang sesi, memvalidasi input dengan zod, memperbarui baris dengan pemeriksaan `version`, lalu `revalidatePath("/dashboard", "layout")` membuat semua halaman aplikasi menghitung ulang jadwal.
+
+### Keamanan
+
+- **Sesi diverifikasi di tiga tempat.** `proxy.ts` hanya menyegarkan cookie dan mengalihkan pengunjung tanpa sesi. Setiap halaman dan setiap Server Action memanggil `requireSessionUser()`, yang memakai `getClaims()` untuk memverifikasi tanda tangan JWT. Database menegakkan Row Level Security.
+- **Row Level Security di semua tabel.** Kebijakan `select/insert/update/delete` hanya mengizinkan baris dengan `owner_id = auth.uid()`. Repository tetap menambahkan filter `owner_id` sebagai pagar kedua. Peran `anon` dicabut aksesnya.
+- **Kunci rahasia tidak pernah ke browser.** `SUPABASE_SERVICE_ROLE_KEY` dan `OPEN_ROUTER_API_KEY` hanya dibaca di modul `server-only`. Kunci service role dipakai untuk satu tugas: membuat atau memperbaiki akun demo.
+- **Input divalidasi di server.** Semua aksi memakai skema zod di domain. Database juga memeriksa panjang judul, kelipatan 30 menit, rentang kapasitas, dan hari kerja.
+- **Konflik penyuntingan terdeteksi.** Tenggat punya kolom `version` yang dinaikkan trigger. Pembaruan dengan versi lama ditolak dengan kode `conflict`.
+- **Redirect setelah login tidak bisa dibajak.** `safeNextPath()` hanya menerima jalur di dalam `/dashboard`.
+- **Pesan pendaftaran tidak membocorkan akun.** Email baru dan email terdaftar mendapat jawaban yang sama ("cek kotak masuk").
+- **Asisten diperlakukan sebagai sumber tak tepercaya.** Teks pengguna dikirim sebagai pesan user, bukan bagian aturan. Jawaban dibatasi skema JSON, divalidasi ulang dengan zod, dipangkas, dan tanggal di luar rentang dibuang. Asisten hanya mengisi formulir; penyimpanan tetap butuh tombol Simpan. Kuota 20 permintaan per jam per akun dicatat di tabel `ai_requests` sebelum model dipanggil.
+
+### Akun demo
+
+Ruang Demo pada rancangan awal memakai salinan data per pengunjung. Untuk fase ini dipilih **satu akun demo bersama** karena permintaan Product Owner adalah akun demo yang bisa dipakai juri, dan anonymous sign-in Supabase belum aktif di proyek.
+
+| Aspek | Perilaku |
+| --- | --- |
+| Pembuatan | `signInAsDemo` mencoba masuk; bila gagal, server membuat akun terkonfirmasi lewat Admin API dan memulihkan kata sandinya bila pernah diubah. |
+| Data awal | Diisi hanya bila akun belum punya tenggat, supaya pengunjung yang baru masuk tidak menghapus percobaan pengunjung lain. Tanggal dihitung relatif terhadap hari ini. |
+| Reset | Tombol Reset di pita Data simulasi. Aksi menolak permintaan dari akun selain demo. |
+| Database belum siap | Bila seed gagal, sesi langsung ditutup dan halaman Masuk menampilkan pesan, sehingga pengunjung tidak terjebak di halaman error. |
+| Risiko | Pengunjung bisa melihat dan mengubah data satu sama lain. Isinya hanya data contoh dan selalu bisa direset. Akun terisolasi per pengunjung tetap masuk roadmap. |
+
+### Bahasa dan tema
+
+Server Component hanya mengirim data. Label dipilih di Client Component lewat `useLanguage()`, pola yang sama dengan landing, sehingga shell halaman tetap statis dan pilihan bahasa di landing terbawa ke aplikasi. Teks dari asisten mengikuti bahasa yang dikirim bersama permintaan.

@@ -1,47 +1,70 @@
 # CitiCho
 
-CitiCho membantu pengguna menjawab satu pertanyaan: apa yang bisa saya cicil hari ini dengan waktu yang saya punya? Pengguna mengumpulkan tenggat di satu tempat, melihat jadwal pribadi, dan menyesuaikan rencana ketika waktunya berubah. Repository ini sekarang berisi landing page di `/`.
+CitiCho membantu pengguna menjawab satu pertanyaan: apa yang bisa saya cicil hari ini dengan waktu yang saya punya? Pengguna mengumpulkan tenggat di satu tempat, melihat jadwal pribadi, dan menyesuaikan rencana ketika waktunya berubah.
+
+Repository ini berisi landing page di `/`, autentikasi (`/login`, `/signup`), dan aplikasi pribadi di `/dashboard` yang tersambung ke Supabase serta asisten GPT-4o mini lewat OpenRouter.
 
 ## Menjalankan proyek
 
-Lingkungan pengembangan memakai Node.js 24.9.0 dan npm. Jalankan perintah berikut dari root repository.
+Lingkungan pengembangan memakai Node.js 24.9.0 dan npm.
 
-```sh
-npm ci
-npm run dev
-```
+1. Pasang dependensi: `npm ci`.
+2. Salin `.env.example` menjadi `.env.local`, lalu isi kunci Supabase dan OpenRouter. Keterangan tiap variabel ada di file itu.
+3. Buat tabel database: buka Supabase Dashboard > SQL Editor, tempel isi [`supabase/migrations/20261210000000_personal_planner.sql`](supabase/migrations/20261210000000_personal_planner.sql), lalu jalankan. Dengan Supabase CLI yang sudah ditautkan, cukup `npx supabase db push`.
+4. Tambahkan `http://localhost:3000/auth/callback` (dan alamat produksi) ke Supabase > Authentication > URL Configuration > Redirect URLs agar tautan konfirmasi email bekerja.
+5. Jalankan `npm run dev` dan buka http://localhost:3000.
 
-Buka http://localhost:3000. Next.js mengunduh Plus Jakarta Sans dan Archivo Black saat kompilasi pertama, lalu menyajikan file font dari aplikasi.
+Next.js mengunduh Plus Jakarta Sans dan Archivo Black saat kompilasi pertama, lalu menyajikan file font dari aplikasi.
 
 | Perintah | Fungsi |
 | --- | --- |
 | `npm run build` | Memeriksa TypeScript dan membuat build produksi. |
 | `npm start` | Menjalankan hasil build produksi. |
+| `npm test` | Menjalankan uji unit Vitest (jadwal, validasi, asisten). |
 | `npm run lint` | Memeriksa repository dengan ESLint. |
 | `npm run typecheck` | Menghasilkan tipe route dan memeriksa TypeScript. |
 | `npm run format -- <file>` | Memformat file yang dipilih dengan Prettier. |
 | `npm run format:check -- <file>` | Memeriksa format tanpa menulis file. |
 
+## Akun demo
+
+Halaman Masuk menampilkan akun demo bersama beserta tombol masuk satu klik:
+
+| Email | Kata sandi |
+| --- | --- |
+| `demo@citicho.app` | `cicil-sedikit-2026` |
+
+Akun dibuat otomatis oleh server pada percobaan masuk pertama, lalu diisi lima tenggat contoh yang tanggalnya relatif terhadap hari ini. Semua layar menampilkan pita **Data simulasi** dengan tombol Reset. Akun ini dipakai bersama, jadi pengunjung bisa saling melihat perubahan. Keputusan dan risikonya dicatat di [arsitektur](docs/ARCHITECTURE.md#akun-demo).
+
 ## Struktur folder
 
+Kode mengikuti pembagian lapisan: **domain** (aturan murni, tanpa I/O), **server** (akses data, hanya berjalan di server), **actions** (Server Action sebagai batas masuk dari browser), dan **components** (tampilan). Arah ketergantungan selalu ke dalam: komponen memanggil aksi, aksi memanggil server dan domain, domain tidak bergantung pada apa pun. Rinciannya ada di [arsitektur](docs/ARCHITECTURE.md).
+
 ```text
-app/                      Root layout, token global, dan halaman /
-components/               Sumber React Bits yang dipasang lewat registry shadcn
-components/ui/            Wrapper proyek untuk React Bits dan tombol dasar
-hooks/                    Hook perilaku: media query, reduced motion, parallax, navbar, section aktif, jalur benang
-lib/                      Registrasi GSAP, token gerak, dan aturan status beban
-features/landing/
-  content/                Teks Indonesia dan Inggris, satu file per section
-  model/                  Data contoh dan perhitungan (rencana cicilan, sel wordmark)
-  components/             Komponen interaktif khusus landing
-  illustrations/          Gambar SVG yang dibuat tangan untuk Manfaat
-  sections/               Satu file TSX dan satu file CSS per section
-  InkMarks.tsx            Coretan spidol dan panah petunjuk
-  preferences.ts          Tema dan bahasa yang disimpan di browser
-docs/                     Dokumentasi produk, desain, dan progres
+app/                        Rute App Router; tiap page hanya menyusun fitur
+  login/ signup/            Halaman autentikasi (statis)
+  auth/callback/            Penerima tautan konfirmasi email
+  dashboard/                Shell aplikasi, Hari ini, Tenggat, Jadwal Cicil, Pengaturan
+proxy.ts                    Menyegarkan sesi Supabase dan menjaga rute /dashboard
+components/                 Chrome aplikasi (sidebar, header, menu akun), field form bersama
+components/ui/              Primitif shadcn yang disesuaikan, wrapper React Bits, InkMarks
+features/
+  auth/                     Skema masuk/daftar, akun demo, Server Action, sesi (DAL), UI auth
+  planner/
+    domain/                 Tanggal, algoritma Jadwal Cicil, validasi, seed demo (+ uji)
+    server/                 Repository Supabase, snapshot per request, seed demo
+    actions.ts              Tenggat, progres, kapasitas, profil, reset demo
+    components/             Halaman aplikasi dan primitif sel 30 menit
+    content.ts              Teks Indonesia dan Inggris
+  assistant/                Prompt, skema JSON, client OpenRouter, kuota, UI asisten
+  landing/                  Landing page (lihat bagian berikut)
+hooks/                      Hook perilaku: media query, reduced motion, parallax, navbar
+lib/                        GSAP, token gerak, status beban, preferensi, rute, client Supabase
+supabase/migrations/        Skema database dan Row Level Security
+docs/                       Dokumentasi produk, desain, arsitektur, dan progres
 ```
 
-Urutan halaman: Navbar, Hero, Masalah, Manfaat, Cara Kerja, Fitur, Demo, FAQ, Footer. `app/page.tsx` hanya menyusun section. Teks tidak ditulis langsung di komponen, tetapi diambil dari `features/landing/content/`.
+Landing page tersusun dari Navbar, Hero, Masalah, Manfaat, Cara Kerja, Fitur, Demo, FAQ, Footer. `app/page.tsx` hanya menyusun section dan teksnya diambil dari `features/landing/content/`.
 
 ## Token desain
 
@@ -94,13 +117,27 @@ Komponen dipasang per komponen dengan `npx shadcn add @react-bits/<Nama>-TS-CSS`
 | `components/AnimatedContent.tsx` | `components/ui/ScrollEntrance.tsx` | Judul Manfaat, Cara Kerja, Fitur, FAQ; catatan Manfaat; wordmark footer | Efek masuk saat scroll. Lima gaya dengan arah dan putaran berbeda, tanpa blur. Pemicu memakai `clamp()` agar elemen di dasar halaman tetap muncul, dan pembaruan ref dipindah ke effect agar lolos lint. |
 | `components/ScrollExpand.tsx` | `components/ui/ExpandingStage.tsx` | Section Demo | Kartu demo melebar penuh saat di-scroll. Menerima ilustrasi alih-alih gambar, mulai miring lalu lurus, overlay baru bisa diklik setelah terlihat, fokus keyboard langsung membuka panel penuh, dan memanggil `ScrollTrigger.refresh()` saat tinggi track berubah. Panel langsung penuh pada reduced motion. Komponen ini menganimasikan `clip-path`, pengecualian yang disengaja dari aturan transform dan opacity. |
 
+## Gerak di aplikasi
+
+Aplikasi memakai token dan aturan yang sama dengan landing (`useGSAP` + `gsap.matchMedia()` + `motionQuery.full`), dengan dial lebih tenang karena dipakai setiap hari.
+
+| Tempat | Gerak | Tujuan |
+| --- | --- | --- |
+| Masuk / Daftar | Lembar form diletakkan, catatan demo jatuh, coretan spidol tergambar | Kosakata masuk yang sama dengan landing; penjadwal hero bisa dimainkan di kolom kanan |
+| Hari ini | Sel cicilan terisi satu per satu; sel berubah tercoret saat ditandai selesai | Rencana terbaca sebagai waktu yang disisihkan |
+| Empat minggu | Sel beban muncul saat kartu minggu terlihat | Membaca beban dari kiri ke kanan seperti kalender |
+| Tenggat | Baris masuk dari sisi kolom | Seperti entri yang ditulis di buku besar |
+| Jadwal Cicil | Hari bergeser dari arah minggu yang dituju | Menunjukkan arah waktu saat berpindah minggu |
+| Saran asisten | Langkah muncul berurutan | Memisahkan tiap saran |
+
 ## Dokumentasi
 
 - [Catatan keputusan desain](docs/DESIGN_DECISIONS.md)
 - [Fondasi visual](docs/DESIGN_SYSTEM.md)
 - [Progres dan hasil pemeriksaan](docs/PROGRESS.md)
 - [Roadmap](docs/ROADMAP.md)
-- [Arsitektur dan alur data](docs/ARCHITECTURE.md)
+- [Arsitektur, keamanan, dan alur data](docs/ARCHITECTURE.md)
+- [Catatan pengujian](docs/TESTING.md)
 - [Model data awal](docs/DATABASE.md)
 - [Kontrak API awal](docs/API.md)
 - [Aturan beban dan usulan penjadwalan](docs/BUSINESS_LOGIC.md)

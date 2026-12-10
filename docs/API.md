@@ -1,4 +1,27 @@
-# Kontrak API awal
+# Kontrak API
+
+## Yang sudah diimplementasikan: Server Action
+
+Ruang pribadi memakai Server Action Next.js, bukan endpoint REST. Aksi berjalan di server, membaca sesi dari cookie, dan dipanggil langsung dari komponen. Bentuk masukan dan aturannya mengikuti kontrak di bawah.
+
+| Aksi | Lokasi | Padanan kontrak | Hasil |
+| --- | --- | --- | --- |
+| `signIn`, `signUp`, `signOut` | `features/auth/actions.ts` | Autentikasi | Redirect ke `/dashboard`, atau `ActionState` berisi kode error. `signUp` mengembalikan `check_email` bila konfirmasi email aktif. |
+| `signInAsDemo` | `features/auth/actions.ts` | `POST /demo/sessions` | Masuk ke akun demo bersama dan mengisi data awal bila kosong. |
+| `createDeadline`, `updateDeadline` | `features/planner/actions.ts` | `POST/PATCH /me/deadlines` | Form dengan `title`, `dueDate`, `estimatedHours`. Ubah memerlukan `id` dan `version`. |
+| `deleteDeadline`, `restoreDeadline` | `features/planner/actions.ts` | `DELETE /me/deadlines/{id}` | Hapus mengembalikan salinan tenggat supaya bisa diurungkan. |
+| `adjustProgress` | `features/planner/actions.ts` | Baru | Menambah atau mengurangi menit yang sudah dikerjakan, kelipatan 30, dibatasi 0 sampai estimasi. |
+| `saveProfile` | `features/planner/actions.ts` | `PUT /me/capacity` (bawaan) | Nama, jam luang per minggu, hari kerja. |
+| `saveWeekCapacity` | `features/planner/actions.ts` | `PUT /me/capacity/{weekStart}` | Kapasitas khusus satu minggu; `hours: null` menghapusnya. |
+| `resetDemoData` | `features/planner/actions.ts` | `POST /demo/reset` | Hanya untuk akun demo. |
+| `draftDeadlineFromText` | `features/assistant/actions.ts` | Baru | Kalimat (maks. 300 karakter) menjadi draf `{title, dueDate, estimatedHours, notes}`. Tidak menyimpan apa pun. |
+| `requestWeeklyBrief` | `features/assistant/actions.ts` | Baru | Judul dan paling banyak tiga saran dari angka jadwal pengguna. |
+
+Jadwal tidak punya endpoint terpisah: `getPlannerSnapshot()` di server menghitungnya setiap kali halaman dirender.
+
+Kode error dikembalikan sebagai string dan diterjemahkan di UI: `invalid_input` (beserta `fieldErrors`), `invalid_credentials`, `email_not_confirmed`, `rate_limited`, `not_found`, `conflict`, `save_failed`, `forbidden`, `demo_unavailable`, `database_unavailable`, serta kode asisten `not_configured`, `timeout`, `upstream`, `invalid_output`.
+
+## Rancangan REST awal
 
 Usulan milestone 00.3. Prefix contoh adalah `/api/v1`. ID bersifat opak. Durasi memakai menit bulat, tanggal kalender memakai `YYYY-MM-DD`, dan versi adalah bilangan bulat yang berubah setiap kali sumber diperbarui. Endpoint berikut menjadi acuan bersama untuk mock dan implementasi backend.
 

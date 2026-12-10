@@ -19,4 +19,23 @@ Server memeriksa minimal lima kontributor berbeda per ruang dan minggu. Hasil ya
 | Kapan jadwal dihitung ulang? | Setelah tenggat, estimasi, atau kapasitas berubah, hitung ulang pekerjaan terdampak bersama tenggat yang bersaing untuk hari yang sama. Konfirmasi perlakuan terhadap pekerjaan yang sudah selesai. |
 | Siapa yang memenuhi syarat agregasi? | Usulan awal adalah anggota aktif dengan kapasitas positif dan kontribusi valid dalam minggu tersebut. Konfirmasi apakah nol beban yang dilaporkan eksplisit ikut dihitung, serta porsi kapasitas untuk anggota beberapa ruang. |
 
-Satu tenggat pribadi yang valid dengan kapasitas tersedia sudah cukup untuk memperoleh jadwal. Jumlah anggota ruang tidak menjadi prasyarat. Implementasi algoritma menunggu review atas pilihan di atas.
+Satu tenggat pribadi yang valid dengan kapasitas tersedia sudah cukup untuk memperoleh jadwal. Jumlah anggota ruang tidak menjadi prasyarat.
+
+## Algoritma yang diimplementasikan
+
+`buildSchedule()` di [`features/planner/domain/schedule.ts`](../features/planner/domain/schedule.ts) menerapkan usulan di atas dengan keputusan berikut. Fungsinya murni dan diuji di `schedule.test.ts`.
+
+| Pertanyaan | Keputusan |
+| --- | --- |
+| Satuan | Slot 30 menit. Estimasi dan kapasitas dibulatkan ke slot. |
+| Kapasitas harian | Kapasitas minggu (kapasitas khusus bila ada, selain itu bawaan profil) dibagi rata ke hari kerja minggu itu. Sisa slot diberikan ke hari paling awal. Contoh: 16 jam untuk Senin sampai Sabtu menjadi 3, 3, 2,5, 2,5, 2,5, 2,5 jam. |
+| Hari yang dipakai | Dari hari ini sampai sehari sebelum tenggat. Tanggal tenggat dianggap hari pengumpulan, sama seperti penjadwal di hero landing. |
+| Urutan | Tenggat terdekat dahulu; seri diputus dengan ID. |
+| Penyebaran | Round-robin satu slot per hari di jendela tenggat, sehingga satu tugas tidak menumpuk di satu hari. Hari awal mendapat slot lebih dulu bila tidak habis dibagi. |
+| Pekerjaan selesai | Menit di `completed_minutes` dikurangkan dari estimasi. Tenggat dengan sisa nol tidak dijadwalkan. |
+| Sisa yang tidak muat | Dilaporkan dengan alasan `overdue` (tenggat hari ini atau lewat), `capacity_missing` (kapasitas minggu itu kosong), atau `not_enough_time`. Menit terjadwal ditambah sisa selalu sama dengan sisa estimasi. |
+| Atribusi minggu | Sisa `overdue` masuk minggu berjalan; sisa lain masuk minggu dari hari kerja terakhir sebelum tenggat. Beban minggu = terjadwal + sisa yang diatribusikan, lalu status memakai aturan Lega/Padat/Overload di atas. |
+| Kapan dihitung ulang | Setiap kali halaman aplikasi dirender. Setiap aksi yang mengubah tenggat, progres, atau kapasitas memanggil `revalidatePath`. |
+| Zona waktu | "Hari ini" dihitung di zona waktu profil (bawaan `Asia/Jakarta`). |
+
+Untuk minggu berjalan, kapasitas tetap memakai angka satu minggu penuh walau sebagian hari sudah lewat. Ini disengaja agar status minggu tidak berubah-ubah setiap hari; dapat ditinjau ulang bersama aturan kontributor kolektif.

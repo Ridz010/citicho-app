@@ -14,3 +14,43 @@ Milestone 00.4, 6 Desember 2026. Pemeriksaan memakai halaman starter dari build 
 ## Cakupan tahap berikutnya
 
 Pengujian fitur pribadi dimulai saat pengguna dapat menyimpan tenggat dan kapasitas, membaca cicilan hari ini, lalu mengubah rencana. Ketika API tersedia, uji otorisasi serta privasi dengan permintaan nyata untuk empat dan lima kontributor pada heatmap, laporan, dan kedua sisi simulasi. Pemeriksaan contoh JSON saat ini hanya memverifikasi isi kontrak.
+
+## Akun, dashboard, dan asisten
+
+10 Desember 2026, build produksi di `localhost:3100`, Edge headless, basis data Supabase setelah migrasi `20261210000000_personal_planner.sql`.
+
+### Otomatis
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `npm test` | 29 uji Vitest lulus: pembagian jadwal (urutan tenggat, hari libur, kapasitas habis, alasan tidak muat), validasi formulir, dan normalisasi jawaban asisten. |
+| `npm run typecheck`, `npm run build` | Lulus. `/login` dan `/signup` statis, halaman dashboard Partial Prerender, `/auth/callback` dinamis. |
+| `npm run lint` | 0 error, satu peringatan `<img>` di CardNav (sejak PHASE 00). |
+
+### Tanpa basis data
+
+| Alur | Hasil |
+| --- | --- |
+| Membuka `/dashboard` tanpa sesi | Diarahkan ke `/login?next=/dashboard`. |
+| Halaman masuk dan daftar | Tampil tanpa overflow pada 1280, 375, dan 320 px. Validasi kosong, email atau sandi salah (email tetap terisi), tombol lihat sandi, salin email demo, dan ganti bahasa serta tema bekerja. |
+| `next` ke situs luar, kode callback rusak | `next` diabaikan, callback rusak kembali ke halaman masuk dengan pesan. |
+| Masuk demo saat tabel belum ada | Pesan "Database belum siap" tampil dan pengunjung tidak tertinggal dalam keadaan masuk. |
+| Keyboard | Urutan Tab sesuai tampilan, setiap kontrol memiliki outline 2 px. |
+
+### Dengan basis data
+
+| Alur | Hasil |
+| --- | --- |
+| Masuk demo, reset data demo | Masuk ke `/dashboard`, lima tenggat contoh dan dua cicilan hari ini tampil. |
+| Selesai dicicil, lalu Urungkan | Toast "Cicilan … tercatat." muncul dan progres kembali setelah urungkan. |
+| Minta saran | Saran GPT-4o mini tampil beserta keterangan sumbernya. |
+| Isi formulir dari kalimat | "Makalah sejarah kumpul tanggal 28 bulan ini, kira-kira 5 jam" menjadi judul Makalah sejarah, tanggal 2026-12-28, 5 jam. Tidak ada yang tersimpan sebelum Simpan ditekan. |
+| Tambah, validasi, ubah, hapus, urungkan hapus | Semua bekerja, daftar diperbarui tanpa muat ulang. Nama kosong menampilkan "Wajib diisi.". |
+| Saring Aktif dan Selesai | `aria-pressed` berpindah, daftar Selesai menampilkan catatan kosong. |
+| Jadwal Cicil | Pindah minggu maju dan mundur, waktu luang khusus minggu tersimpan lalu kembali ke bawaan. |
+| Pengaturan | Jam luang tersimpan dan tetap setelah muat ulang. |
+| 375 dan 320 px | Empat halaman dashboard tanpa overflow horizontal. |
+| Tema gelap | Diperiksa lewat tangkapan layar halaman Hari ini. |
+| Keluar | Kembali ke halaman masuk, `/dashboard` tidak bisa dibuka lagi. |
+
+Belum diuji: email konfirmasi pendaftaran sampai tautan diklik (perlu kotak masuk nyata), batas 20 permintaan asisten per jam, dan konflik versi saat dua tab mengubah tenggat yang sama.

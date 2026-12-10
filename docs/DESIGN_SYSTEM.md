@@ -45,3 +45,22 @@ Saat heatmap dibuat, sertakan label status agar makna setiap sel tetap dapat dib
 Archivo Black memberi judul huruf lebar dan berat. Plus Jakarta Sans dipakai untuk teks antarmuka. Root layout memuat subset Latin keduanya melalui `next/font/google`. Browser mengambil font dari aplikasi. Build pertama memerlukan akses ke Google Fonts.
 
 Gunakan satuan spacing Tailwind berbasis 0,25 rem. Radius `rounded-sm`, `rounded-md`, `rounded-lg`, dan `rounded-xl` masing-masing setara 4, 8, 12, dan 16 px pada ukuran root 16 px.
+
+## Komponen aplikasi
+
+Kelas di `features/planner/components/planner.css` menjaga aplikasi tetap satu bahasa dengan landing.
+
+| Kelas atau komponen | Pakai untuk |
+| --- | --- |
+| `paper-sheet` (+ `data-focus`) | Lembar kertas. `data-focus` memberi bayangan 6 px untuk satu lembar terpenting per layar. |
+| `paper-plain` | Lembar pendamping berlatar `surface` tanpa bayangan. |
+| `CellRow` / `.cell[data-state]` | Durasi sebagai sel 30 menit. State: `planned`, `done` (bercoret), `empty` (putus-putus), `over`, serta status `comfortable`, `busy`, `overload`. Selalu dampingi dengan teks jam. |
+| `StatusChip` | Label Lega, Padat, Overload, atau "Isi waktu luang". |
+| `DueFlag` | Sisa hari menuju tenggat; kuning bila dua hari atau kurang. |
+| `ledger` / `ledger-row` | Daftar bergaris putus-putus seperti buku besar. |
+| `EmptyNote` | Keadaan kosong dengan satu aksi yang menyelesaikannya. |
+| `demo-tape` | Pita kuning Data simulasi dengan tombol Reset, tampil di semua layar akun demo. |
+| `PageHeading` | Judul Archivo Black dengan coretan spidol kuning di kata terakhir. |
+| `TextField`, `PasswordField`, `FormAlert` (`components/FormFields.tsx`) | Field berlabel dengan petunjuk dan error yang tersambung lewat `aria-describedby`. |
+
+Setiap layar data punya tiga keadaan: skeleton (`PageSkeleton`) selama data di-stream, keadaan kosong (`EmptyNote`), dan keadaan error (`app/dashboard/error.tsx` dengan tombol Coba muat lagi).
