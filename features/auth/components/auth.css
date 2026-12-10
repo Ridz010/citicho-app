@@ -1,0 +1,245 @@
+/* Auth pages: a sheet of paper laid on the desk, a sticky note beside it, and
+   the landing page's deadline planner on the right as a live preview. */
+
+.auth-page {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+}
+
+.auth-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
+  border-bottom: 2px solid var(--foreground);
+}
+
+.auth-home {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  border-radius: var(--radius-sm);
+}
+
+.auth-home img {
+  width: auto;
+  height: 32px;
+}
+
+/* Same logo plate as the landing navbar: the brand colors stay untouched. */
+[data-theme="dark"] .auth-home {
+  padding-inline: 0.4rem;
+  background: var(--praxeti-white);
+}
+
+.auth-main {
+  display: grid;
+  flex: 1;
+  align-items: start;
+  gap: clamp(2rem, 5vw, 4rem);
+  width: min(100%, 72rem);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2.5rem) 4rem;
+}
+
+@media (min-width: 1024px) {
+  .auth-main {
+    grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+.auth-column {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.auth-sheet {
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 2px solid var(--foreground);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  box-shadow: 5px 5px 0 var(--foreground);
+}
+
+.auth-heading {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+}
+
+.auth-heading-emphasis {
+  position: relative;
+  display: inline-block;
+  color: var(--primary);
+}
+
+.auth-marker {
+  position: absolute;
+  left: -2%;
+  bottom: -0.16em;
+  width: 104%;
+  height: 0.24em;
+  color: var(--accent);
+  pointer-events: none;
+}
+
+.auth-intro {
+  margin-top: 0.75rem;
+  color: var(--muted-foreground);
+  line-height: 1.55;
+}
+
+.auth-switch {
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+}
+
+.auth-switch a {
+  color: var(--primary);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-switch a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Sticky note with the demo account. */
+.demo-note {
+  position: relative;
+  padding: 1.25rem clamp(1rem, 4vw, 1.5rem) 1.4rem;
+  border: 2px solid var(--midnight-mirage);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--midnight-mirage);
+  box-shadow: 4px 4px 0 var(--midnight-mirage);
+  rotate: -1.2deg;
+}
+
+.demo-note-tag {
+  position: absolute;
+  top: -0.85rem;
+  left: 1rem;
+  padding: 0.1rem 0.6rem;
+  border: 1.5px solid var(--midnight-mirage);
+  background: var(--paper);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  font-weight: 800;
+  rotate: 3deg;
+}
+
+.demo-note h2 {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.35rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.demo-note p {
+  margin-top: 0.4rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.demo-credentials {
+  display: grid;
+  gap: 0.35rem;
+  margin-block: 0.9rem 1rem;
+}
+
+.demo-credential {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+  padding-left: 0.6rem;
+  border: 1.5px dashed var(--midnight-mirage);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--praxeti-white) 55%, transparent);
+}
+
+.demo-credential dt {
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.demo-credential dd {
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-copy {
+  display: inline-flex;
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding-inline: 0.6rem;
+  border-left: 1.5px dashed var(--midnight-mirage);
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--midnight-mirage);
+}
+
+.demo-copy:hover {
+  background: color-mix(in srgb, var(--midnight-mirage) 10%, transparent);
+}
+
+.demo-copy:focus-visible {
+  outline-color: var(--midnight-mirage);
+}
+
+.demo-submit {
+  width: 100%;
+  border-color: var(--midnight-mirage);
+  background: var(--midnight-mirage);
+  color: var(--praxeti-white);
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--midnight-mirage) 50%, transparent);
+}
+
+.demo-submit:hover {
+  background: var(--nuit-blanche);
+}
+
+.demo-submit:focus-visible {
+  outline-color: var(--midnight-mirage);
+}
+
+/* Live preview on the right. */
+.auth-board {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .auth-board {
+    display: grid;
+    gap: 1rem;
+    rotate: 1deg;
+  }
+}
+
+.auth-board-caption {
+  max-width: 30rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-note,
+  .auth-board {
+    rotate: 0deg;
+  }
+}

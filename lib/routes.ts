@@ -1,0 +1,25 @@
+export const routes = {
+  home: "/",
+  login: "/login",
+  signup: "/signup",
+  authCallback: "/auth/callback",
+  dashboard: "/dashboard",
+  deadlines: "/dashboard/deadlines",
+  schedule: "/dashboard/schedule",
+  settings: "/dashboard/settings",
+} as const;
+
+export const authRoutes: readonly string[] = [routes.login, routes.signup];
+
+/**
+ * Accepts a post-login destination only when it stays inside the app.
+ * Anything else (absolute URLs, `//host`, other paths) falls back to the
+ * dashboard, which closes the open-redirect hole in `?next=`.
+ */
+export function safeNextPath(value: string | null | undefined): string {
+  if (!value || !value.startsWith(routes.dashboard)) return routes.dashboard;
+  if (value.startsWith("//") || value.includes("\\")) return routes.dashboard;
+  const rest = value.slice(routes.dashboard.length);
+  if (rest !== "" && !/^[/?#]/.test(rest)) return routes.dashboard;
+  return value;
+}
