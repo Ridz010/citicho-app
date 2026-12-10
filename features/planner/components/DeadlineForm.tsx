@@ -11,7 +11,10 @@ import { useLanguage } from "@/lib/preferences";
 import { createDeadline, updateDeadline } from "../actions";
 import { plannerContent } from "../content";
 import { addDays, type IsoDate } from "../domain/dates";
+import { defaultDifficulty, type Difficulty } from "../domain/tasks";
 import { deadlineLimits } from "../domain/validation";
+import { taskContent } from "../task-content";
+import { DifficultyField } from "./TaskMarks";
 
 export interface EditableDeadline {
   id: string;
@@ -19,6 +22,8 @@ export interface EditableDeadline {
   title: string;
   dueDate: IsoDate;
   estimatedMinutes: number;
+  difficulty: Difficulty;
+  description: string;
 }
 
 /**
@@ -38,13 +43,17 @@ export default function DeadlineForm({
   onSaved?: () => void;
   onCancel?: () => void;
 }) {
-  const content = plannerContent[useLanguage()];
+  const language = useLanguage();
+  const content = plannerContent[language];
+  const tasks = taskContent[language];
   const isEdit = Boolean(deadline);
   const [title, setTitle] = useState(deadline?.title ?? "");
   const [dueDate, setDueDate] = useState(deadline?.dueDate ?? "");
   const [hours, setHours] = useState(
     deadline ? String(deadline.estimatedMinutes / 60) : "",
   );
+  const [difficulty, setDifficulty] = useState<Difficulty>(deadline?.difficulty ?? defaultDifficulty);
+  const [description, setDescription] = useState(deadline?.description ?? "");
 
   const [state, formAction, pending] = useActionState(
     async (previous: ActionState, formData: FormData): Promise<ActionState> => {
@@ -57,6 +66,8 @@ export default function DeadlineForm({
           setTitle("");
           setDueDate("");
           setHours("");
+          setDifficulty(defaultDifficulty);
+          setDescription("");
         }
         onSaved?.();
       }
@@ -84,6 +95,8 @@ export default function DeadlineForm({
               setTitle(draft.title);
               if (draft.dueDate) setDueDate(draft.dueDate);
               if (draft.estimatedHours !== null) setHours(String(draft.estimatedHours));
+              if (draft.difficulty !== null) setDifficulty(draft.difficulty);
+              if (draft.description) setDescription(draft.description);
             }}
           />
         )}
@@ -135,6 +148,32 @@ export default function DeadlineForm({
             onChange={(event) => setHours(event.target.value)}
             error={fieldError("estimatedHours")}
           />
+        </div>
+        <DifficultyField
+          name="difficulty"
+          idPrefix={prefix}
+          value={difficulty}
+          onChange={setDifficulty}
+        />
+        <div className="grid gap-2">
+          <label htmlFor={`${prefix}-description`} className="text-sm font-bold">
+            {tasks.description.label}
+          </label>
+          <textarea
+            id={`${prefix}-description`}
+            name="description"
+            rows={2}
+            maxLength={deadlineLimits.descriptionMaxLength}
+            placeholder={tasks.description.placeholder}
+            aria-describedby={`${prefix}-description-hint`}
+            aria-invalid={fieldError("description") ? true : undefined}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            className="min-h-16 w-full resize-y rounded-sm border-2 border-input bg-surface px-3 py-2 text-base placeholder:text-muted-foreground hover:border-foreground focus-visible:border-foreground md:text-sm"
+          />
+          <p id={`${prefix}-description-hint`} className="text-xs leading-relaxed text-muted-foreground">
+            {fieldError("description") ?? tasks.description.hint}
+          </p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Button type="submit" size="lg" className="h-11" disabled={pending}>

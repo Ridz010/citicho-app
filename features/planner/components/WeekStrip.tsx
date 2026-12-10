@@ -7,6 +7,7 @@ import { motionDuration, motionEase, motionQuery, motionStagger, scrollStart } f
 import type { Language } from "@/lib/preferences";
 import { routes } from "@/lib/routes";
 import { formatDayMonth, formatHours, plannerContent } from "../content";
+import { taskContent } from "../task-content";
 import type { WeekSummary } from "../domain/schedule";
 import { CellRow, StatusChip, minutesToCells, type CellState } from "./primitives";
 
@@ -120,6 +121,12 @@ function WeekCard({
               formatHours(week.capacityMinutes, language),
             )}
           </p>
+          {week.score !== null && (
+            <p className="text-sm">
+              {taskContent[language].score.label}{" "}
+              <span className="font-extrabold tabular-nums">{week.score}</span>
+            </p>
+          )}
         </>
       ) : (
         <p className="text-sm text-muted-foreground">{content.weeks.noCapacity}</p>

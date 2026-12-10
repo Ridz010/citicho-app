@@ -331,3 +331,135 @@
     opacity: 0.45;
   }
 }
+
+/* --- Difficulty: the cell square used as a ruler, one to five marks ------ */
+
+.difficulty-meter {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.difficulty-meter > span {
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--foreground);
+  border-radius: 2px;
+}
+
+.difficulty-meter > span[data-on] {
+  background: var(--foreground);
+}
+
+/* --- Priority: ink weight, not a new colour ----------------------------- */
+/* High is a solid ink plate, medium an outline, low a dashed outline: the
+   order reads even in greyscale and keeps the palette to the brand set. */
+
+.priority-tag {
+  display: inline-block;
+  padding: 0.05rem 0.4rem;
+  border: 1.5px solid var(--foreground);
+  border-radius: 3px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.priority-tag[data-level="high"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.priority-tag[data-level="low"] {
+  border-style: dashed;
+  color: var(--muted-foreground);
+  border-color: var(--input);
+}
+
+/* --- Board -------------------------------------------------------------- */
+
+.board {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 64rem) {
+  .board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.board-column {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  min-height: 10rem;
+  padding: 0.85rem;
+  border: 2px solid var(--foreground);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+/* While a card is dragged over it, the column turns into a dashed drop slot. */
+.board-column[data-drop-target] {
+  border-style: dashed;
+  background: var(--paper);
+}
+
+.task-card {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.85rem;
+  border: 2px solid var(--foreground);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  box-shadow: var(--shadow-control);
+}
+
+/* The one card that needs attention first gets the deeper paper shadow. */
+.task-card[data-first] {
+  box-shadow: 4px 4px 0 var(--foreground);
+}
+
+.task-card[draggable="true"] {
+  cursor: grab;
+}
+
+.task-card[data-dragging] {
+  opacity: 0.45;
+}
+
+
+/* --- Workload score ----------------------------------------------------- */
+
+.score-figure {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(2.5rem, 6vw, 3.5rem);
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A ruler of 10 ticks; ticks past 100 are drawn in the overload colour. */
+.score-ruler {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.score-ruler > span {
+  height: 10px;
+  border: 1.5px solid var(--foreground);
+  border-radius: 2px;
+}
+
+.score-ruler > span[data-on="comfortable"] {
+  background: var(--comfortable);
+}
+
+.score-ruler > span[data-on="busy"] {
+  background: var(--busy);
+}
+
+.score-ruler > span[data-on="overload"] {
+  background: var(--overload);
+}

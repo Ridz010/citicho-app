@@ -1,7 +1,13 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
-import { PiPencilSimpleBold, PiTrashBold } from "react-icons/pi";
+import { useRef, useState, useSyncExternalStore, useTransition, type DragEvent } from "react";
+import {
+  PiArrowCounterClockwiseBold,
+  PiCheckBold,
+  PiPencilSimpleBold,
+  PiPlayBold,
+  PiTrashBold,
+} from "react-icons/pi";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,80 +27,113 @@ import {
 } from "@/lib/motion";
 import { useLanguage, type Language } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
-import { deleteDeadline, restoreDeadline } from "../actions";
+import { deleteDeadline, restoreDeadline, setTaskStatus } from "../actions";
 import { formatDate, formatHours, plannerContent, relativeDue } from "../content";
 import { daysBetween } from "../domain/dates";
-import { remainingMinutes } from "../domain/schedule";
+import { compareTasks, taskStatuses, type TaskStatus } from "../domain/tasks";
 import type { PlannerSnapshot } from "../server/queries";
 import type { StoredDeadline } from "../server/repository";
+import { taskContent } from "../task-content";
+import { AddDeadlineButton } from "./DeadlineComposer";
 import DeadlineForm from "./DeadlineForm";
 import { DemoTape } from "./PlanSide";
+import { DifficultyMeter, PriorityTag } from "./TaskMarks";
 import { CellRow, DueFlag, EmptyNote, PageHeading, minutesToCells } from "./primitives";
 
-type Filter = "active" | "done";
+type View = "board" | "list";
+
+const viewStorageKey = "citicho-task-view";
+const viewChangeEvent = "citicho-task-view-change";
+
+/** The chosen view survives reloads; the server always renders the board. */
+function useStoredView(): [View, (next: View) => void] {
+  const view = useSyncExternalStore(
+    (onChange) => {
+      window.addEventListener(viewChangeEvent, onChange);
+      window.addEventListener("storage", onChange);
+      return () => {
+        window.removeEventListener(viewChangeEvent, onChange);
+        window.removeEventListener("storage", onChange);
+      };
+    },
+    (): View => (window.localStorage.getItem(viewStorageKey) === "list" ? "list" : "board"),
+    (): View => "board",
+  );
+  const choose = (next: View) => {
+    window.localStorage.setItem(viewStorageKey, next);
+    window.dispatchEvent(new Event(viewChangeEvent));
+  };
+  return [view, choose];
+}
+
+/** Done cards show the latest first; open cards follow the plan's order. */
+function sortColumn(status: TaskStatus, tasks: StoredDeadline[]) {
+  if (status !== "done") return [...tasks].sort(compareTasks);
+  return [...tasks].sort((a, b) => (b.completedAt ?? "").localeCompare(a.completedAt ?? ""));
+}
+
+/** A task whose hours are all worked counts as done even before it is moved. */
+function columnOf(task: StoredDeadline): TaskStatus {
+  return task.completedMinutes >= task.estimatedMinutes ? "done" : task.status;
+}
 
 export default function DeadlinesView({ snapshot }: { snapshot: PlannerSnapshot }) {
   const language = useLanguage();
   const content = plannerContent[language];
-  const [filter, setFilter] = useState<Filter>("active");
+  const tasks = taskContent[language];
+  const [view, chooseView] = useStoredView();
   const [editing, setEditing] = useState<StoredDeadline | null>(null);
 
-  const active = snapshot.deadlines.filter((deadline) => remainingMinutes(deadline) > 0);
-  const done = snapshot.deadlines.filter((deadline) => remainingMinutes(deadline) === 0);
-  const shown = filter === "active" ? active : done;
-  const empty = filter === "active" ? content.deadlines.emptyActive : content.deadlines.emptyDone;
+  const byColumn = Object.fromEntries(
+    taskStatuses.map((status) => [
+      status,
+      sortColumn(
+        status,
+        snapshot.deadlines.filter((task) => columnOf(task) === status),
+      ),
+    ]),
+  ) as Record<TaskStatus, StoredDeadline[]>;
 
   return (
     <div className="app-page">
       {snapshot.account.isDemo && <DemoTape language={language} />}
-      <PageHeading
-        lead={content.deadlines.title}
-        emphasis={content.deadlines.emphasis}
-        intro={content.deadlines.intro}
-      />
+      <PageHeading lead={tasks.board.title} emphasis={tasks.board.emphasis} intro={tasks.board.intro}>
+        <AddDeadlineButton label={tasks.board.add} />
+      </PageHeading>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-        <section className="paper-sheet" data-focus aria-labelledby="new-deadline-title">
-          <h2 id="new-deadline-title" className="sheet-title mb-4">
-            {content.form.createTitle}
-          </h2>
-          <DeadlineForm today={snapshot.today} withAssistant />
-        </section>
-
-        <section className="paper-plain" aria-labelledby="deadline-list-title">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="deadline-list-title" className="sheet-title">
-              {content.nav.deadlines}
-            </h2>
-            <div role="group" aria-label={content.deadlines.filters.label} className="flex gap-1.5">
-              <FilterButton
-                pressed={filter === "active"}
-                onClick={() => setFilter("active")}
-                label={`${content.deadlines.filters.active} (${active.length})`}
-              />
-              <FilterButton
-                pressed={filter === "done"}
-                onClick={() => setFilter("done")}
-                label={`${content.deadlines.filters.done} (${done.length})`}
-              />
-            </div>
-          </div>
-
-          <div className="mt-3">
-            {shown.length === 0 ? (
-              <EmptyNote title={empty.title} body={empty.body} />
-            ) : (
-              <DeadlineLedger
-                key={filter}
-                deadlines={shown}
-                today={snapshot.today}
-                language={language}
-                onEdit={setEditing}
-              />
+      <div role="group" aria-label={tasks.views.label} className="flex gap-1.5">
+        {(["board", "list"] as const).map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={view === option}
+            onClick={() => chooseView(option)}
+            className={cn(
+              "min-h-11 rounded-sm border-2 px-4 text-sm font-bold",
+              view === option
+                ? "border-foreground bg-foreground text-background"
+                : "border-transparent hover:border-foreground",
             )}
-          </div>
-        </section>
+          >
+            {tasks.views[option]}
+          </button>
+        ))}
       </div>
+
+      {snapshot.deadlines.length === 0 ? (
+        <EmptyNote title={content.today.emptyNoDeadlines.title} body={content.today.emptyNoDeadlines.body}>
+          <AddDeadlineButton label={content.today.emptyNoDeadlines.action} />
+        </EmptyNote>
+      ) : view === "board" ? (
+        <Board columns={byColumn} today={snapshot.today} language={language} onEdit={setEditing} />
+      ) : (
+        <TaskList
+          tasks={[...byColumn.todo, ...byColumn.doing].sort(compareTasks).concat(byColumn.done)}
+          today={snapshot.today}
+          language={language}
+          onEdit={setEditing}
+        />
+      )}
 
       <Sheet open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
         <SheetContent closeLabel={content.form.close} className="overflow-y-auto">
@@ -119,43 +158,350 @@ export default function DeadlinesView({ snapshot }: { snapshot: PlannerSnapshot 
   );
 }
 
-function FilterButton({
-  pressed,
-  onClick,
-  label,
-}: {
-  pressed: boolean;
-  onClick: () => void;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      onClick={onClick}
-      className={cn(
-        "min-h-11 rounded-sm border-2 px-3 text-sm font-bold",
-        pressed
-          ? "border-foreground bg-foreground text-background"
-          : "border-transparent hover:border-foreground",
-      )}
-    >
-      {label}
-    </button>
-  );
+// ---------------------------------------------------------------------------
+// Moving cards
+// ---------------------------------------------------------------------------
+
+function useMoveTask(task: StoredDeadline, language: Language) {
+  const content = plannerContent[language];
+  const tasks = taskContent[language];
+  const [pending, startTransition] = useTransition();
+
+  function move(status: TaskStatus) {
+    startTransition(async () => {
+      const result = await setTaskStatus({ deadlineId: task.id, status });
+      if (!result.ok || !result.data) {
+        toast.error(content.errors[result.ok ? "save_failed" : result.code] ?? content.errors.save_failed);
+        return;
+      }
+      const previous = result.data.previous;
+      if (previous === status) return;
+      toast.success(tasks.move.moved(task.title, tasks.columns[status].title), {
+        action: {
+          label: content.today.undo,
+          onClick: async () => {
+            const undone = await setTaskStatus({ deadlineId: task.id, status: previous });
+            if (!undone.ok) toast.error(content.errors[undone.code] ?? content.errors.save_failed);
+          },
+        },
+      });
+    });
+  }
+
+  return { move, pending };
 }
 
-/** Rows enter from the start of the column, like entries written into a ledger. */
-function DeadlineLedger({
-  deadlines,
+function useRemoveTask(task: StoredDeadline, language: Language) {
+  const content = plannerContent[language];
+  const [pending, startTransition] = useTransition();
+
+  function remove() {
+    startTransition(async () => {
+      const result = await deleteDeadline({ id: task.id });
+      if (!result.ok || !result.data) {
+        toast.error(content.errors[result.ok ? "save_failed" : result.code] ?? content.errors.save_failed);
+        return;
+      }
+      const removed = result.data;
+      toast.success(content.deadlines.removed(task.title), {
+        action: {
+          label: content.today.undo,
+          onClick: async () => {
+            const restored = await restoreDeadline(removed);
+            if (restored.ok) toast.success(content.deadlines.restored);
+            else toast.error(content.errors[restored.code] ?? content.errors.save_failed);
+          },
+        },
+      });
+    });
+  }
+
+  return { remove, pending };
+}
+
+// ---------------------------------------------------------------------------
+// Board
+// ---------------------------------------------------------------------------
+
+const dragType = "application/x-citicho-task";
+
+function Board({
+  columns,
   today,
   language,
   onEdit,
 }: {
-  deadlines: StoredDeadline[];
+  columns: Record<TaskStatus, StoredDeadline[]>;
   today: string;
   language: Language;
-  onEdit: (deadline: StoredDeadline) => void;
+  onEdit: (task: StoredDeadline) => void;
+}) {
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // Cards are dealt into their columns once, left to right, like index cards
+  // laid on a desk. Later changes swap cards in place without replaying it.
+  useGSAP(
+    () => {
+      const media = gsap.matchMedia();
+      media.add(motionQuery.full, () => {
+        gsap.from("[data-card]", {
+          y: entranceDistance.near,
+          autoAlpha: 0,
+          duration: motionDuration.settle,
+          ease: motionEase.settle,
+          stagger: motionStagger.base,
+        });
+      });
+      return () => media.revert();
+    },
+    { scope: rootRef },
+  );
+
+  return (
+    <div ref={rootRef} className="board">
+      {taskStatuses.map((status) => (
+        <BoardColumn
+          key={status}
+          status={status}
+          tasks={columns[status]}
+          today={today}
+          language={language}
+          onEdit={onEdit}
+        />
+      ))}
+    </div>
+  );
+}
+
+function BoardColumn({
+  status,
+  tasks: columnTasks,
+  today,
+  language,
+  onEdit,
+}: {
+  status: TaskStatus;
+  tasks: StoredDeadline[];
+  today: string;
+  language: Language;
+  onEdit: (task: StoredDeadline) => void;
+}) {
+  const tasks = taskContent[language];
+  const content = plannerContent[language];
+  const [dropTarget, setDropTarget] = useState(false);
+  const [, startTransition] = useTransition();
+  const titleId = `column-${status}`;
+
+  function onDrop(event: DragEvent<HTMLElement>) {
+    event.preventDefault();
+    setDropTarget(false);
+    let dragged: { id: string; title: string };
+    try {
+      dragged = JSON.parse(event.dataTransfer.getData(dragType));
+    } catch {
+      return;
+    }
+    if (columnTasks.some((task) => task.id === dragged.id)) return;
+    startTransition(async () => {
+      const result = await setTaskStatus({ deadlineId: dragged.id, status });
+      if (!result.ok) toast.error(content.errors[result.code] ?? content.errors.save_failed);
+      else toast.success(tasks.move.moved(dragged.title, tasks.columns[status].title));
+    });
+  }
+
+  return (
+    <section
+      className="board-column"
+      aria-labelledby={titleId}
+      data-drop-target={dropTarget ? "" : undefined}
+      onDragOver={(event) => {
+        if (!event.dataTransfer.types.includes(dragType)) return;
+        event.preventDefault();
+        setDropTarget(true);
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropTarget(false);
+      }}
+      onDrop={onDrop}
+    >
+      <header className="flex items-baseline justify-between gap-2">
+        <h2 id={titleId} className="sheet-title">
+          {tasks.columns[status].title}
+        </h2>
+        <span className="text-sm font-bold tabular-nums">{columnTasks.length}</span>
+      </header>
+      <p className="-mt-2 text-xs text-muted-foreground">
+        {dropTarget ? tasks.move.dropHere : tasks.columns[status].hint}
+      </p>
+      {columnTasks.length === 0 ? (
+        <p className="rounded-sm border-2 border-dashed border-input p-3 text-sm text-muted-foreground">
+          {tasks.columns[status].empty}
+        </p>
+      ) : (
+        <ul className="grid gap-3">
+          {columnTasks.map((task, index) => (
+            <TaskCard
+              key={task.id}
+              task={task}
+              column={status}
+              first={index === 0 && status !== "done"}
+              today={today}
+              language={language}
+              onEdit={() => onEdit(task)}
+            />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function TaskCard({
+  task,
+  column,
+  first,
+  today,
+  language,
+  onEdit,
+}: {
+  task: StoredDeadline;
+  column: TaskStatus;
+  first: boolean;
+  today: string;
+  language: Language;
+  onEdit: () => void;
+}) {
+  const content = plannerContent[language];
+  const tasks = taskContent[language];
+  const { move, pending: moving } = useMoveTask(task, language);
+  const { remove, pending: removing } = useRemoveTask(task, language);
+  const [dragging, setDragging] = useState(false);
+  const pending = moving || removing;
+  const remaining = Math.max(0, task.estimatedMinutes - task.completedMinutes);
+
+  return (
+    <li
+      data-card
+      className={cn("task-card", pending && "opacity-50")}
+      data-first={first ? "" : undefined}
+      data-dragging={dragging ? "" : undefined}
+      aria-label={tasks.move.cardLabel(task.title)}
+      draggable={!pending}
+      onDragStart={(event) => {
+        event.dataTransfer.setData(dragType, JSON.stringify({ id: task.id, title: task.title }));
+        event.dataTransfer.effectAllowed = "move";
+        setDragging(true);
+      }}
+      onDragEnd={() => setDragging(false)}
+    >
+      <div className="grid gap-1.5">
+        <div className="flex items-start justify-between gap-2">
+          <p className="font-bold leading-snug wrap-break-word">{task.title}</p>
+          {column !== "done" && (
+            <DueFlag
+              label={relativeDue(task.dueDate, today, language)}
+              urgent={daysBetween(today, task.dueDate) <= 2}
+            />
+          )}
+        </div>
+        {task.description && (
+          <p className="line-clamp-2 text-sm text-muted-foreground">{task.description}</p>
+        )}
+      </div>
+
+      {column !== "done" && <PriorityTag task={task} today={today} />}
+
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <DifficultyMeter value={task.difficulty} />
+        <span className="inline-flex items-center gap-1.5">
+          <CellRow
+            size={8}
+            cells={[
+              { state: "done", count: minutesToCells(task.completedMinutes) },
+              { state: "empty", count: column === "done" ? 0 : minutesToCells(remaining) },
+            ]}
+          />
+          <span className="text-xs font-semibold tabular-nums">
+            {content.deadlines.progress(
+              formatHours(task.completedMinutes, language),
+              formatHours(task.estimatedMinutes, language),
+            )}
+          </span>
+        </span>
+      </div>
+      {column === "done" && remaining > 0 && (
+        <p className="text-xs text-muted-foreground">{tasks.board.leftoverDone}</p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-1.5 border-t-2 border-dashed border-input pt-2.5">
+        {column === "todo" && (
+          <Button type="button" variant="outline" size="sm" className="h-11" disabled={pending} onClick={() => move("doing")}>
+            <PiPlayBold aria-hidden />
+            {tasks.move.toDoing}
+          </Button>
+        )}
+        {column !== "done" && (
+          <Button type="button" variant="outline" size="sm" className="h-11" disabled={pending} onClick={() => move("done")}>
+            <PiCheckBold aria-hidden />
+            {tasks.move.toDone}
+          </Button>
+        )}
+        {column === "done" && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-11"
+            disabled={pending}
+            onClick={() => move(task.completedMinutes > 0 ? "doing" : "todo")}
+          >
+            <PiArrowCounterClockwiseBold aria-hidden />
+            {tasks.move.reopen}
+          </Button>
+        )}
+        <span className="ml-auto flex">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-11"
+            aria-label={content.deadlines.edit(task.title)}
+            onClick={onEdit}
+            disabled={pending}
+          >
+            <PiPencilSimpleBold aria-hidden className="size-5" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-11"
+            aria-label={content.deadlines.remove(task.title)}
+            onClick={remove}
+            disabled={pending}
+          >
+            <PiTrashBold aria-hidden className="size-5" />
+          </Button>
+        </span>
+      </div>
+    </li>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// List
+// ---------------------------------------------------------------------------
+
+function TaskList({
+  tasks: rows,
+  today,
+  language,
+  onEdit,
+}: {
+  tasks: StoredDeadline[];
+  today: string;
+  language: Language;
+  onEdit: (task: StoredDeadline) => void;
 }) {
   const rootRef = useRef<HTMLUListElement>(null);
 
@@ -177,111 +523,80 @@ function DeadlineLedger({
   );
 
   return (
-    <ul ref={rootRef} className="ledger">
-      {deadlines.map((deadline) => (
-        <DeadlineRow
-          key={deadline.id}
-          deadline={deadline}
-          today={today}
-          language={language}
-          onEdit={() => onEdit(deadline)}
-        />
+    <ul ref={rootRef} className="ledger paper-plain">
+      {rows.map((task) => (
+        <TaskRow key={task.id} task={task} today={today} language={language} onEdit={() => onEdit(task)} />
       ))}
     </ul>
   );
 }
 
-function DeadlineRow({
-  deadline,
+function TaskRow({
+  task,
   today,
   language,
   onEdit,
 }: {
-  deadline: StoredDeadline;
+  task: StoredDeadline;
   today: string;
   language: Language;
   onEdit: () => void;
 }) {
   const content = plannerContent[language];
-  const [pending, startTransition] = useTransition();
-  const remaining = remainingMinutes(deadline);
-  const finished = remaining === 0;
-  const daysLeft = daysBetween(today, deadline.dueDate);
-
-  function remove() {
-    startTransition(async () => {
-      const result = await deleteDeadline({ id: deadline.id });
-      if (!result.ok || !result.data) {
-        toast.error(content.errors[result.ok ? "save_failed" : result.code] ?? content.errors.save_failed);
-        return;
-      }
-      const snapshot = result.data;
-      toast.success(content.deadlines.removed(deadline.title), {
-        action: {
-          label: content.today.undo,
-          onClick: async () => {
-            const restored = await restoreDeadline(snapshot);
-            if (restored.ok) toast.success(content.deadlines.restored);
-            else toast.error(content.errors[restored.code] ?? content.errors.save_failed);
-          },
-        },
-      });
-    });
-  }
+  const tasks = taskContent[language];
+  const column = columnOf(task);
+  const { move, pending: moving } = useMoveTask(task, language);
+  const { remove, pending: removing } = useRemoveTask(task, language);
+  const pending = moving || removing;
+  const remaining = Math.max(0, task.estimatedMinutes - task.completedMinutes);
 
   return (
     <li data-row className={cn("ledger-row sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center", pending && "opacity-50")}>
-      <div className="min-w-0">
+      <div className="grid min-w-0 gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="font-bold wrap-break-word">{deadline.title}</p>
-          {finished ? (
-            <span className="status-chip" data-status="comfortable">
-              {content.deadlines.finishedLabel}
-            </span>
-          ) : (
-            <DueFlag label={relativeDue(deadline.dueDate, today, language)} urgent={daysLeft <= 2} />
-          )}
+          <p className="font-bold wrap-break-word">{task.title}</p>
+          <span className="status-chip" data-status={column === "done" ? "comfortable" : undefined}>
+            {tasks.columns[column].title}
+          </span>
         </div>
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          {formatDate(deadline.dueDate, language, "long")}
+        <p className="text-sm text-muted-foreground">
+          {formatDate(task.dueDate, language, "long")}
+          {column !== "done" && ` · ${relativeDue(task.dueDate, today, language)}`}
         </p>
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+        {column !== "done" && <PriorityTag task={task} today={today} />}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <DifficultyMeter value={task.difficulty} />
           <CellRow
-            size={10}
+            size={8}
             cells={[
-              { state: "done", count: minutesToCells(deadline.completedMinutes) },
-              { state: "empty", count: minutesToCells(remaining) },
+              { state: "done", count: minutesToCells(task.completedMinutes) },
+              { state: "empty", count: column === "done" ? 0 : minutesToCells(remaining) },
             ]}
           />
           <span className="text-xs font-semibold tabular-nums">
             {content.deadlines.progress(
-              formatHours(deadline.completedMinutes, language),
-              formatHours(deadline.estimatedMinutes, language),
+              formatHours(task.completedMinutes, language),
+              formatHours(task.estimatedMinutes, language),
             )}
           </span>
         </div>
       </div>
-      <div className="flex gap-1">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="size-11"
-          aria-label={content.deadlines.edit(deadline.title)}
-          onClick={onEdit}
-          disabled={pending}
-        >
+      <div className="flex flex-wrap gap-1">
+        {column === "done" ? (
+          <Button type="button" variant="outline" size="sm" className="h-11" disabled={pending} onClick={() => move(task.completedMinutes > 0 ? "doing" : "todo")}>
+            <PiArrowCounterClockwiseBold aria-hidden />
+            {tasks.move.reopen}
+          </Button>
+        ) : (
+          <Button type="button" variant="outline" size="sm" className="h-11" disabled={pending} onClick={() => move("done")}>
+            <PiCheckBold aria-hidden />
+            {tasks.move.toDone}
+          </Button>
+        )}
+        <Button type="button" variant="ghost" size="icon" className="size-11" aria-label={content.deadlines.edit(task.title)} onClick={onEdit} disabled={pending}>
           <PiPencilSimpleBold aria-hidden className="size-5" />
         </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="size-11"
-          aria-label={content.deadlines.remove(deadline.title)}
-          onClick={remove}
-          disabled={pending}
-        >
+        <Button type="button" variant="ghost" size="icon" className="size-11" aria-label={content.deadlines.remove(task.title)} onClick={remove} disabled={pending}>
           <PiTrashBold aria-hidden className="size-5" />
         </Button>
       </div>

@@ -3,12 +3,13 @@
 import PlanCoach from "@/features/assistant/components/PlanCoach";
 import { useLanguage } from "@/lib/preferences";
 import { plannerContent } from "../content";
-import { remainingMinutes } from "../domain/schedule";
+import { isFinished } from "../domain/tasks";
 import type { PlannerSnapshot } from "../server/queries";
 import { DemoTape, UnplannedList, UpcomingList } from "./PlanSide";
 import { PageHeading } from "./primitives";
 import TodayPlan from "./TodayPlan";
 import WeekStrip from "./WeekStrip";
+import { GettingStarted, WorkloadScoreCard } from "./WorkloadScore";
 
 /**
  * "Hari ini": today's installments carry the focus (left, heavier shadow);
@@ -18,7 +19,7 @@ import WeekStrip from "./WeekStrip";
 export default function TodayView({ snapshot }: { snapshot: PlannerSnapshot }) {
   const language = useLanguage();
   const content = plannerContent[language];
-  const hasActive = snapshot.deadlines.some((deadline) => remainingMinutes(deadline) > 0);
+  const hasActive = snapshot.deadlines.some((deadline) => !isFinished(deadline));
 
   return (
     <div className="app-page">
@@ -27,8 +28,12 @@ export default function TodayView({ snapshot }: { snapshot: PlannerSnapshot }) {
         lead={content.today.greeting(snapshot.profile.displayName)}
         emphasis={content.today.emphasis}
       />
+      <GettingStarted snapshot={snapshot} language={language} />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <TodayPlan snapshot={snapshot} language={language} />
+        <div className="grid gap-6">
+          <TodayPlan snapshot={snapshot} language={language} />
+          <WorkloadScoreCard snapshot={snapshot} language={language} />
+        </div>
         <div className="grid gap-6">
           <PlanCoach language={language} hasActiveDeadlines={hasActive} />
           <UpcomingList deadlines={snapshot.deadlines} today={snapshot.today} language={language} />

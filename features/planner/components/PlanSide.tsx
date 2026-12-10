@@ -34,7 +34,8 @@ export function DemoTape({ language }: { language: Language }) {
   return (
     <div className="demo-tape" role="note">
       <span className="demo-tape-label">{content.label}</span>
-      <span className="min-w-0 flex-1">{content.body}</span>
+      {/* Wraps onto its own line on narrow screens instead of shrinking to one word per line. */}
+      <span className="min-w-0 flex-[1_1_16rem]">{content.body}</span>
       <button type="button" className="demo-tape-reset" disabled={pending} onClick={reset}>
         {pending ? content.resetting : content.reset}
       </button>
