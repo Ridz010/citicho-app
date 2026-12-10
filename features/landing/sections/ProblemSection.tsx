@@ -15,6 +15,7 @@ import {
 } from "@/lib/motion";
 import { sectionIds } from "../content/localized";
 import { problemContent } from "../content/problem";
+import { CircleScribble, MoonDoodle } from "../illustrations/Doodles";
 import { flightStopProps } from "../model/flight";
 import { useLanguage } from "@/lib/preferences";
 import "./problem-section.css";
@@ -40,6 +41,16 @@ export default function ProblemSection() {
             once: true,
           },
         });
+        gsap.from(".problem-lead .section-tag", {
+          scale: 1.8,
+          rotation: -24,
+          y: -entranceDistance.near,
+          autoAlpha: 0,
+          duration: motionDuration.settle,
+          ease: motionEase.slap,
+          scrollTrigger: { trigger: ".problem-lead", start: scrollStart.enter, once: true },
+        });
+
         timeline
           .from(".pile-empty", {
             autoAlpha: 0,
@@ -65,7 +76,21 @@ export default function ProblemSection() {
             ".pile-note",
             { autoAlpha: 0, y: entranceDistance.near, duration: motionDuration.settle },
             "-=0.3",
-          );
+          )
+          .from(
+            ".circle-scribble [data-draw]",
+            { drawSVG: "0%", duration: motionDuration.entrance, ease: motionEase.settle },
+            "-=0.2",
+          )
+          .from(".moon-doodle [data-draw]", { drawSVG: "0%", duration: motionDuration.shift }, "<")
+          .from(".moon-z", {
+            autoAlpha: 0,
+            scale: 0,
+            transformOrigin: "50% 50%",
+            duration: motionDuration.settle,
+            ease: motionEase.slap,
+            stagger: motionStagger.loose,
+          });
       });
       return () => media.revert();
     },
@@ -81,33 +106,40 @@ export default function ProblemSection() {
       className="problem-section"
     >
       <span className="problem-flight-stop" aria-hidden {...flightStopProps("via")} />
-      <InkReveal text={content.statement} className="problem-statement" />
+      <div className="problem-lead">
+        <p className="section-tag">{content.label}</p>
+        <InkReveal text={content.statement} className="problem-statement" />
+      </div>
 
       <figure className="pile-week" data-depth="near">
         <div className="pile-head">
           <figcaption>{content.weekTitle}</figcaption>
           <span>{content.sampleLabel}</span>
         </div>
-        <ol className="pile-days">
-          {content.days.map((entry) => (
-            <li key={entry.day} data-busy={entry.tasks.length > 0 ? "" : undefined}>
-              <span className="pile-stack">
-                {entry.tasks.length === 0 ? (
-                  <span className="pile-empty">
-                    <span>{content.emptyLabel}</span>
-                  </span>
-                ) : (
-                  entry.tasks.map((task) => (
-                    <span key={task} className="pile-task">
-                      {task}
+        <div className="pile-board">
+          <ol className="pile-days">
+            {content.days.map((entry, index) => (
+              <li key={entry.day} data-busy={entry.tasks.length > 0 ? "" : undefined}>
+                <span className="pile-stack">
+                  {index === content.days.length - 1 && <MoonDoodle />}
+                  {entry.tasks.length === 0 ? (
+                    <span className="pile-empty">
+                      <span>{content.emptyLabel}</span>
                     </span>
-                  ))
-                )}
-              </span>
-              <span className="pile-day">{entry.day}</span>
-            </li>
-          ))}
-        </ol>
+                  ) : (
+                    entry.tasks.map((task) => (
+                      <span key={task} className="pile-task">
+                        {task}
+                      </span>
+                    ))
+                  )}
+                </span>
+                <span className="pile-day">{entry.day}</span>
+              </li>
+            ))}
+          </ol>
+          <CircleScribble />
+        </div>
         <p className="pile-note">{content.note}</p>
       </figure>
     </section>

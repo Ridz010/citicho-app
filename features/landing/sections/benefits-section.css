@@ -173,3 +173,29 @@
     z-index: 1;
   }
 }
+
+/* Hand-drawn arrow from the schedule sheet to each note (desktop only). */
+.doodle.benefit-arrow {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .doodle.benefit-arrow {
+    position: absolute;
+    top: -1.6rem;
+    left: -5.5rem;
+    z-index: 2;
+    display: block;
+    width: 5.5rem;
+    height: auto;
+    rotate: 8deg;
+  }
+
+  .benefit-note-slot:last-child .benefit-arrow {
+    top: auto;
+    bottom: 1rem;
+    left: -4rem;
+    rotate: -24deg;
+    scale: 1 -1;
+  }
+}

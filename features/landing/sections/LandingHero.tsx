@@ -4,10 +4,17 @@ import Link from "next/link";
 import { useRef } from "react";
 import { useParallax } from "@/hooks/useParallax";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { motionDuration, motionEase, motionQuery } from "@/lib/motion";
+import {
+  entranceDistance,
+  motionDuration,
+  motionEase,
+  motionQuery,
+  motionStagger,
+} from "@/lib/motion";
 import DeadlinePlanner from "../components/DeadlinePlanner";
 import DemoSignIn from "../components/DemoSignIn";
 import { heroContent } from "../content/hero";
+import { ClockDoodle } from "../illustrations/Doodles";
 import { sectionIds } from "../content/localized";
 import { HintArrow, MarkerStroke } from "@/components/ui/InkMarks";
 import { flightStopProps } from "../model/flight";
@@ -16,6 +23,10 @@ import { routes } from "@/lib/routes";
 import "./landing-hero.css";
 
 const markerDrawDelaySeconds = 0.55;
+/** One full sweep of the minute hand: an hour passing while the clock lands. */
+const minuteSweepDeg = 360;
+const hourSweepDeg = 30;
+const clockPivot = "60 64";
 
 /*
  * The marker underlines "cicil" once, the planner splits the six-hour task
@@ -26,6 +37,10 @@ export default function LandingHero() {
   const language = useLanguage();
   const content = heroContent[language];
   const heroRef = useRef<HTMLElement>(null);
+  // Keep the clock glued to the last word so it never wraps onto its own line.
+  const titleBreak = content.titleLine.lastIndexOf(" ");
+  const titleHead = content.titleLine.slice(0, titleBreak + 1);
+  const titleTail = content.titleLine.slice(titleBreak + 1);
 
   useGSAP(
     () => {
@@ -37,6 +52,57 @@ export default function LandingHero() {
           duration: motionDuration.shift,
           ease: motionEase.settle,
         });
+
+        gsap
+          .timeline({ delay: motionDuration.press })
+          .from(".clock-doodle [data-draw]", {
+            drawSVG: "0%",
+            duration: motionDuration.shift,
+            ease: motionEase.settle,
+            stagger: motionStagger.tight,
+          })
+          .from(".clock-face-fill", { autoAlpha: 0, duration: motionDuration.settle }, "-=0.3")
+          .from(
+            ".clock-minute",
+            {
+              rotation: -minuteSweepDeg,
+              svgOrigin: clockPivot,
+              duration: motionDuration.entrance * 1.5,
+              ease: motionEase.shift,
+            },
+            "<",
+          )
+          .from(
+            ".clock-hour",
+            {
+              rotation: -hourSweepDeg,
+              svgOrigin: clockPivot,
+              duration: motionDuration.entrance * 1.5,
+              ease: motionEase.shift,
+            },
+            "<",
+          )
+          .to(".clock-doodle", {
+            keyframes: { rotation: [0, -10, 9, -6, 4, 0] },
+            transformOrigin: "50% 60%",
+            duration: motionDuration.shift,
+            ease: motionEase.linear,
+          });
+
+        gsap
+          .timeline({ delay: motionDuration.entrance })
+          .from(".hero-hint", {
+            y: -entranceDistance.near,
+            rotation: -12,
+            autoAlpha: 0,
+            duration: motionDuration.settle,
+            ease: motionEase.slap,
+          })
+          .from(".hint-arrow path", {
+            drawSVG: "0%",
+            duration: motionDuration.shift,
+            ease: motionEase.settle,
+          }, "-=0.2");
       });
       return () => media.revert();
     },
@@ -54,7 +120,13 @@ export default function LandingHero() {
     >
       <div className="hero-copy">
         <h1 id="hero-title" className="hero-headline">
-          <span className="hero-line">{content.titleLine}</span>{" "}
+          <span className="hero-line">
+            {titleHead}
+            <span className="hero-nowrap">
+              {titleTail}
+              <ClockDoodle className="doodle clock-doodle hero-clock" />
+            </span>
+          </span>{" "}
           <span className="hero-line">
             {content.leadLine}{" "}
             <span className="hero-emphasis">

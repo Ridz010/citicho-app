@@ -13,8 +13,9 @@ import {
 } from "@/lib/motion";
 import { benefitsContent, type BenefitNote } from "../content/benefits";
 import { sectionIds } from "../content/localized";
+import SectionHeading from "../components/SectionHeading";
 import { CapacityGauge, MovedSession } from "../illustrations/BenefitDrawings";
-import { MarkerStroke } from "@/components/ui/InkMarks";
+import { HandArrow } from "../illustrations/Doodles";
 import { flightStopProps, flightStopQuery } from "../model/flight";
 import { useLanguage } from "@/lib/preferences";
 import "./benefits-section.css";
@@ -49,6 +50,23 @@ export default function BenefitsSection() {
             once: true,
           },
         });
+        gsap.utils.toArray<HTMLElement>(".benefit-arrow").forEach((arrow) => {
+          gsap.from(arrow.querySelectorAll("[data-draw]"), {
+            drawSVG: "0%",
+            duration: motionDuration.shift,
+            ease: motionEase.settle,
+            stagger: motionStagger.loose * 3,
+            scrollTrigger: { trigger: arrow, start: scrollStart.focus, once: true },
+          });
+        });
+        gsap.from(".schedule-week", {
+          scale: 1.8,
+          rotation: -20,
+          autoAlpha: 0,
+          duration: motionDuration.settle,
+          ease: motionEase.slap,
+          scrollTrigger: { trigger: ".schedule-sheet", start: scrollStart.enter, once: true },
+        });
       });
       return () => media.revert();
     },
@@ -65,16 +83,13 @@ export default function BenefitsSection() {
       className="benefits-section"
       aria-labelledby="benefits-title"
     >
-      <ScrollEntrance entrance="laid" className="benefits-header">
-        <h2 id="benefits-title" className="section-title">
-          {content.headingLead}{" "}
-          <span className="title-emphasis">
-            {content.headingEmphasis}
-            <MarkerStroke />
-          </span>
-        </h2>
-        <p className="section-intro">{content.caption}</p>
-      </ScrollEntrance>
+      <SectionHeading
+        id="benefits-title"
+        tag={content.label}
+        lead={content.headingLead}
+        emphasis={content.headingEmphasis}
+        intro={content.caption}
+      />
 
       <div className="benefits-board">
         <article className="schedule-sheet">
@@ -107,6 +122,7 @@ export default function BenefitsSection() {
               delay={index * motionStagger.loose}
               className="benefit-note-slot"
             >
+              <HandArrow className="doodle hand-arrow benefit-arrow" />
               <article className="benefit-note" data-note={note.id} data-depth="near">
                 <Drawing />
                 <div>

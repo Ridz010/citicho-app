@@ -9,6 +9,7 @@ export interface FaqEntry {
 }
 
 export interface FaqContent {
+  label: string;
   headingLead: string;
   headingEmphasis: string;
   intro: string;
@@ -24,6 +25,7 @@ const demoHref = `#${sectionIds.demo}`;
  */
 export const faqContent: Localized<FaqContent> = {
   id: {
+    label: "FAQ",
     headingLead: "Sebelum mulai",
     headingEmphasis: "mencicil.",
     intro: "Pertanyaan yang biasanya muncul sebelum membuat akun.",
@@ -69,6 +71,7 @@ export const faqContent: Localized<FaqContent> = {
     ],
   },
   en: {
+    label: "FAQ",
     headingLead: "Before you",
     headingEmphasis: "start splitting.",
     intro: "Questions that usually come up before signing up.",

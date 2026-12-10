@@ -6,6 +6,7 @@ export interface ProblemDay {
 }
 
 export interface ProblemContent {
+  label: string;
   statement: string;
   weekTitle: string;
   sampleLabel: string;
@@ -16,6 +17,7 @@ export interface ProblemContent {
 
 export const problemContent: Localized<ProblemContent> = {
   id: {
+    label: "Masalahnya",
     statement:
       "Tenggat jarang datang sendirian. Laporan, kuis, dan tugas kelompok jatuh di minggu yang sama, lalu semuanya dikerjakan semalam sebelum dikumpulkan.",
     weekTitle: "Minggu ini, tanpa dicicil",
@@ -31,6 +33,7 @@ export const problemContent: Localized<ProblemContent> = {
     note: "Tiga hari kosong, lalu semuanya menumpuk di dua malam terakhir.",
   },
   en: {
+    label: "The problem",
     statement:
       "Deadlines rarely come alone. A report, a quiz and a group project land in the same week, and all of it gets done the night before.",
     weekTitle: "This week, not split",

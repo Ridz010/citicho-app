@@ -123,3 +123,18 @@
     transition: none;
   }
 }
+
+/* Hand-drawn icon in front of each step title, sketched when the thread arrives. */
+.step-body h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.step-icon {
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+}

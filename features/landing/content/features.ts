@@ -9,6 +9,7 @@ export interface FeatureEntry {
 }
 
 export interface FeaturesContent {
+  label: string;
   headingLead: string;
   headingEmphasis: string;
   intro: string;
@@ -40,6 +41,7 @@ export interface FeaturesContent {
  */
 export const featuresContent: Localized<FeaturesContent> = {
   id: {
+    label: "Fitur",
     headingLead: "Yang bisa kamu pakai",
     headingEmphasis: "hari ini.",
     intro:
@@ -100,6 +102,7 @@ export const featuresContent: Localized<FeaturesContent> = {
     },
   },
   en: {
+    label: "Features",
     headingLead: "What you can use",
     headingEmphasis: "today.",
     intro:

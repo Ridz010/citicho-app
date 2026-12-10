@@ -7,6 +7,7 @@ export interface WorkStep {
 }
 
 export interface HowItWorksContent {
+  label: string;
   headingLead: string;
   headingEmphasis: string;
   steps: WorkStep[];
@@ -14,6 +15,7 @@ export interface HowItWorksContent {
 
 export const howItWorksContent: Localized<HowItWorksContent> = {
   id: {
+    label: "Cara Kerja",
     headingLead: "Dari satu tenggat",
     headingEmphasis: "ke jadwal cicil.",
     steps: [
@@ -44,6 +46,7 @@ export const howItWorksContent: Localized<HowItWorksContent> = {
     ],
   },
   en: {
+    label: "How it works",
     headingLead: "From one deadline",
     headingEmphasis: "to a plan in parts.",
     steps: [

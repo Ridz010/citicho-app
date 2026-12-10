@@ -1,35 +1,85 @@
 "use client";
 
-import ScrollEntrance from "@/components/ui/ScrollEntrance";
+import { useRef } from "react";
 import { useOpenDetailsOnHash } from "@/hooks/useOpenDetailsOnHash";
+import { gsap, useGSAP } from "@/lib/gsap";
+import {
+  entranceDistance,
+  motionDuration,
+  motionEase,
+  motionQuery,
+  motionStagger,
+  scrollStart,
+} from "@/lib/motion";
+import SectionHeading from "../components/SectionHeading";
 import { faqContent } from "../content/faq";
 import { sectionIds } from "../content/localized";
-import { MarkerStroke } from "@/components/ui/InkMarks";
+import { QuestionDoodle } from "../illustrations/Doodles";
 import { useLanguage } from "@/lib/preferences";
 import "./faq-section.css";
 
+/*
+ * The question mark is written once beside the heading and its dot drops in
+ * last; the questions are then laid down one after another like index cards.
+ */
 export default function FaqSection() {
-  const content = faqContent[useLanguage()];
+  const language = useLanguage();
+  const content = faqContent[language];
+  const sectionRef = useRef<HTMLElement>(null);
   useOpenDetailsOnHash();
+
+  useGSAP(
+    () => {
+      const media = gsap.matchMedia();
+      media.add(motionQuery.full, () => {
+        gsap
+          .timeline({
+            scrollTrigger: { trigger: ".question-doodle", start: scrollStart.enter, once: true },
+          })
+          .from(".question-doodle [data-draw]", {
+            drawSVG: "0%",
+            duration: motionDuration.entrance,
+            ease: motionEase.settle,
+          })
+          .from(".question-dot", {
+            y: -entranceDistance.far,
+            autoAlpha: 0,
+            duration: motionDuration.settle,
+            ease: motionEase.slap,
+          });
+
+        gsap.from(".faq-item", {
+          x: entranceDistance.near,
+          autoAlpha: 0,
+          duration: motionDuration.shift,
+          ease: motionEase.settle,
+          stagger: motionStagger.base,
+          scrollTrigger: { trigger: ".faq-list", start: scrollStart.enter, once: true },
+        });
+      });
+      return () => media.revert();
+    },
+    { scope: sectionRef, dependencies: [language], revertOnUpdate: true },
+  );
 
   return (
     <section
+      ref={sectionRef}
       id={sectionIds.faq}
       tabIndex={-1}
       className="faq-section"
       aria-labelledby="faq-title"
     >
       <div className="faq-aside">
-        <ScrollEntrance entrance="laid">
-          <h2 id="faq-title" className="section-title">
-            {content.headingLead}{" "}
-            <span className="title-emphasis">
-              {content.headingEmphasis}
-              <MarkerStroke />
-            </span>
-          </h2>
-          <p className="section-intro">{content.intro}</p>
-        </ScrollEntrance>
+        <SectionHeading
+          id="faq-title"
+          tag={content.label}
+          lead={content.headingLead}
+          emphasis={content.headingEmphasis}
+          intro={content.intro}
+        >
+          <QuestionDoodle />
+        </SectionHeading>
       </div>
 
       <div className="faq-list">

@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, type ComponentType } from "react";
-import ScrollEntrance from "@/components/ui/ScrollEntrance";
 import { useParallax } from "@/hooks/useParallax";
 import { gsap, useGSAP } from "@/lib/gsap";
 import {
@@ -24,7 +23,8 @@ import {
   type FeaturesContent,
 } from "../content/features";
 import { sectionIds } from "../content/localized";
-import { MarkerStroke } from "@/components/ui/InkMarks";
+import SectionHeading from "../components/SectionHeading";
+import { HandArrow } from "../illustrations/Doodles";
 import { useLanguage } from "@/lib/preferences";
 import "./features-section.css";
 
@@ -82,6 +82,16 @@ export default function FeaturesSection() {
                 ease: motionEase.drop,
               },
               "<0.1",
+            )
+            .from(
+              row.querySelectorAll(".feature-arrow [data-draw]"),
+              {
+                drawSVG: "0%",
+                duration: motionDuration.shift,
+                ease: motionEase.settle,
+                stagger: motionStagger.loose * 3,
+              },
+              "-=0.4",
             );
         });
 
@@ -154,16 +164,13 @@ export default function FeaturesSection() {
       className="features-section"
       aria-labelledby="features-title"
     >
-      <ScrollEntrance entrance="laid">
-        <h2 id="features-title" className="section-title">
-          {content.headingLead}{" "}
-          <span className="title-emphasis">
-            {content.headingEmphasis}
-            <MarkerStroke />
-          </span>
-        </h2>
-        <p className="section-intro">{content.intro}</p>
-      </ScrollEntrance>
+      <SectionHeading
+        id="features-title"
+        tag={content.label}
+        lead={content.headingLead}
+        emphasis={content.headingEmphasis}
+        intro={content.intro}
+      />
 
       <div className="feature-ledger">
         {content.entries.map((entry) => {
@@ -173,6 +180,7 @@ export default function FeaturesSection() {
               <div className="feature-text">
                 <h3>{entry.name}</h3>
                 <p className="feature-description">{entry.description}</p>
+                <HandArrow className="doodle hand-arrow feature-arrow" />
               </div>
               <div className="feature-preview" data-depth="near">
                 <Preview content={content} />

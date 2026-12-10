@@ -171,3 +171,26 @@
     animation-delay: calc(var(--hero-rise-step) * 3);
   }
 }
+
+/* Alarm clock right after "Friday, due.": the deadline gets a face. Sized in
+   em so it scales with the headline. */
+.hero-clock.doodle {
+  display: inline-block;
+  width: 0.82em;
+  height: 0.82em;
+  margin-left: 0.05em;
+  vertical-align: -0.08em;
+  color: var(--foreground);
+}
+
+.clock-face-fill {
+  fill: var(--accent);
+}
+
+[data-theme="dark"] .clock-face-fill {
+  fill: color-mix(in srgb, var(--accent) 38%, var(--background));
+}
+
+.hero-nowrap {
+  white-space: nowrap;
+}

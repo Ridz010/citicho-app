@@ -120,3 +120,17 @@
     transition: none;
   }
 }
+
+/* Hand-written question mark under the FAQ intro. */
+.question-doodle {
+  width: clamp(3.5rem, 8vw, 6rem);
+  height: auto;
+  margin-top: 1.5rem;
+  rotate: 8deg;
+}
+
+.question-dot {
+  fill: var(--accent);
+  stroke: var(--midnight-mirage);
+  stroke-width: 2;
+}

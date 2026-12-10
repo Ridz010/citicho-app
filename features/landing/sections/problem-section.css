@@ -166,3 +166,47 @@
     left: 88%;
   }
 }
+
+.problem-lead .problem-statement.ink-reveal {
+  margin-top: 1rem;
+}
+
+/* Doodles on the week sheet: a loose ring around the two crowded days and a
+   moon over Friday, the late night before the deadline. */
+.pile-board {
+  position: relative;
+}
+
+.circle-scribble {
+  --busy-share: 60%;
+  position: absolute;
+  top: -0.5rem;
+  right: -0.7rem;
+  width: calc(var(--busy-share) + 1.2rem);
+  height: calc(100% - 1.3rem);
+  pointer-events: none;
+}
+
+.moon-doodle {
+  width: 2.6rem;
+  height: auto;
+  margin: 0 auto auto;
+  color: var(--foreground);
+}
+
+@media (max-width: 520px) {
+  .circle-scribble {
+    --busy-share: 68%;
+  }
+
+  .moon-doodle {
+    width: 2rem;
+  }
+}
+
+/* The ring is ink on the sheet: task pills and day labels sit above it. */
+.pile-task,
+.pile-day {
+  position: relative;
+  z-index: 1;
+}
