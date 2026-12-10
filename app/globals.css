@@ -4,6 +4,12 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+@media (prefers-reduced-motion: no-preference) {
+  * {
+    scroll-behavior: smooth;
+  }
+}
+
 :root {
   color-scheme: light;
   --praxeti-white: #f6f7ed;
@@ -17,7 +23,11 @@
   --surface: #ffffff;
   --paper: var(--praxeti-white);
   --foreground: var(--midnight-mirage);
-  --muted-foreground: color-mix(in srgb, var(--foreground) 76%, var(--background));
+  --muted-foreground: color-mix(
+    in srgb,
+    var(--foreground) 76%,
+    var(--background)
+  );
   --primary: var(--picture-book-green);
   --accent: var(--first-colors-of-spring);
   --border: color-mix(in srgb, var(--foreground) 20%, var(--background));
@@ -42,6 +52,15 @@
   --muted: var(--empty);
   --destructive: var(--midnight-mirage);
   --ring: var(--nuit-blanche);
+  /* App sidebar: a paper sheet pinned to the left of the workspace. */
+  --sidebar: var(--paper);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: color-mix(in srgb, var(--foreground) 8%, var(--paper));
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--foreground);
+  --sidebar-ring: var(--ring);
 }
 
 :root[data-theme="dark"] {
@@ -62,6 +81,7 @@
 
 @theme inline {
   --font-sans: var(--font-plus-jakarta-sans), system-ui, sans-serif;
+  --font-heading: var(--font-display), sans-serif;
   --spacing: 0.25rem;
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
@@ -97,6 +117,14 @@
   --color-overload: var(--overload);
   --color-overload-foreground: var(--overload-foreground);
   --color-empty: var(--empty);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
 }
 
 @layer base {
@@ -108,7 +136,17 @@
     @apply bg-background font-sans text-foreground;
   }
 
-  :where(a[href], button:not(:disabled), summary, select, label[for], input[type="range"]) {
+  :where(
+    a[href],
+    button:not(:disabled),
+    summary,
+    select,
+    label[for],
+    input[type="range"],
+    [role="button"],
+    [role="menuitem"],
+    [role="radio"]
+  ) {
     cursor: pointer;
   }
 
