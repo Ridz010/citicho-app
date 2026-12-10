@@ -37,7 +37,13 @@ export default function DemoAccountNote() {
 
       <form action={formAction}>
         <input type="hidden" name="language" value={language} />
-        <Button type="submit" size="lg" className="demo-submit h-11" disabled={pending}>
+        <Button
+          type="submit"
+          size="lg"
+          variant="outline"
+          className="demo-submit h-11"
+          disabled={pending}
+        >
           {pending ? content.demo.pending : content.demo.submit}
         </Button>
       </form>

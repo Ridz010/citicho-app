@@ -4,7 +4,6 @@ type Localized<Content> = Record<Language, Content>;
 
 export interface AuthContent {
   backHome: string;
-  boardCaption: string;
   signIn: {
     title: string;
     emphasis: string;
@@ -51,8 +50,6 @@ export interface AuthContent {
 export const authContent: Localized<AuthContent> = {
   id: {
     backHome: "Kembali ke beranda",
-    boardCaption:
-      "Geser tenggatnya. Begitu masuk, tenggatmu sendiri dibagi dengan cara yang sama.",
     signIn: {
       title: "Masuk dan",
       emphasis: "cicil.",
@@ -120,8 +117,6 @@ export const authContent: Localized<AuthContent> = {
   },
   en: {
     backHome: "Back to home",
-    boardCaption:
-      "Drag the deadline. Once you sign in, your own deadlines are split the same way.",
     signIn: {
       title: "Sign in and",
       emphasis: "chip away.",
