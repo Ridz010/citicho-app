@@ -1,3 +1,4 @@
+import { routes } from "@/lib/routes";
 import { sectionIds, type Localized } from "./localized";
 
 export interface FaqEntry {
@@ -54,15 +55,15 @@ export const faqContent: Localized<FaqContent> = {
         id: "faq-demo",
         question: "Apakah yang kucoba di Ruang Demo tersimpan?",
         answer:
-          "Ruang Demo memakai data simulasi dan tidak memerlukan akun. Di aplikasi nanti, setiap pengunjung mendapat salinan datanya sendiri yang bisa direset ke awal.",
+          "Tidak. Ruang Demo di halaman ini hanya menghitung di browser. Akun demo di aplikasi memang menyimpan perubahan, tetapi dipakai bersama pengunjung lain dan bisa direset ke data awal kapan saja.",
         link: { label: "Buka Ruang Demo", href: demoHref },
       },
       {
         id: sectionIds.accountQuestion,
-        question: "Kapan bisa masuk atau daftar?",
+        question: "Bagaimana cara masuk atau mencoba tanpa mendaftar?",
         answer:
-          "Akses akun sedang disiapkan dan belum bisa dipakai. Untuk sekarang, kamu bisa mencoba hitungan beban lewat Ruang Demo.",
-        link: { label: "Coba Ruang Demo", href: demoHref },
+          "Daftar dengan email untuk menyimpan tenggatmu sendiri. Kalau ingin melihat dulu, halaman Masuk menyediakan akun demo bersama berisi lima tenggat contoh berlabel Data simulasi.",
+        link: { label: "Buka halaman Masuk", href: routes.login },
       },
     ],
   },
@@ -103,15 +104,15 @@ export const faqContent: Localized<FaqContent> = {
         id: "faq-demo",
         question: "Is what I try in the demo room saved?",
         answer:
-          "The demo room uses simulated data and needs no account. In the full app, each visitor gets their own copy of the data that can be reset.",
+          "No. The demo room on this page only calculates in your browser. The demo account in the app does save changes, but it is shared with other visitors and can be reset to its starting data at any time.",
         link: { label: "Open the demo room", href: demoHref },
       },
       {
         id: sectionIds.accountQuestion,
-        question: "When can I log in or sign up?",
+        question: "How do I sign in, or try it without signing up?",
         answer:
-          "Accounts are still being prepared and can’t be used yet. For now, you can try the workload maths in the demo room.",
-        link: { label: "Try the demo room", href: demoHref },
+          "Sign up with your email to keep your own deadlines. To look around first, the sign-in page offers a shared demo account with five sample deadlines labelled Simulated data.",
+        link: { label: "Open the sign-in page", href: routes.login },
       },
     ],
   },

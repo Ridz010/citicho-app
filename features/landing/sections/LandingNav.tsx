@@ -14,6 +14,7 @@ import {
   type NavigationTone,
 } from "../content/navigation";
 import { useLanguage } from "@/lib/preferences";
+import { routes } from "@/lib/routes";
 import "./landing-nav.css";
 
 const toneColors: Record<NavigationTone, { background: string; ink: string }> =
@@ -28,7 +29,7 @@ const toneColors: Record<NavigationTone, { background: string; ink: string }> =
   };
 
 const homeHref = `#${sectionIds.home}`;
-const accountHref = `#${sectionIds.accountQuestion}`;
+const accountHref = routes.login;
 
 function BrandLogo() {
   return (
