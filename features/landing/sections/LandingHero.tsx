@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef } from "react";
+import { useParallax } from "@/hooks/useParallax";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { motionDuration, motionEase, motionQuery } from "@/lib/motion";
 import DeadlinePlanner from "../components/DeadlinePlanner";
@@ -9,6 +10,7 @@ import DemoSignIn from "../components/DemoSignIn";
 import { heroContent } from "../content/hero";
 import { sectionIds } from "../content/localized";
 import { HintArrow, MarkerStroke } from "@/components/ui/InkMarks";
+import { flightStopProps } from "../model/flight";
 import { useLanguage } from "@/lib/preferences";
 import { routes } from "@/lib/routes";
 import "./landing-hero.css";
@@ -16,9 +18,9 @@ import "./landing-hero.css";
 const markerDrawDelaySeconds = 0.55;
 
 /*
- * Motion here has one job each: the marker underlines the word "cicil" once,
- * and the planner splits the six-hour task into days (the product's core idea).
- * Nothing in the hero floats or follows the scroll.
+ * The marker underlines "cicil" once, the planner splits the six-hour task
+ * into days (the product's core idea), the yellow back sheet drifts with the
+ * scroll, and the paper plane takes off from the planner's corner.
  */
 export default function LandingHero() {
   const language = useLanguage();
@@ -40,6 +42,7 @@ export default function LandingHero() {
     },
     { scope: heroRef, dependencies: [language], revertOnUpdate: true },
   );
+  useParallax(heroRef, [language]);
 
   return (
     <section
@@ -69,6 +72,8 @@ export default function LandingHero() {
         </div>
       </div>
       <div className="hero-planner">
+        <span className="hero-paper" data-depth="far" aria-hidden />
+        <span className="hero-flight-stop" aria-hidden {...flightStopProps("start")} />
         <p className="hero-hint" aria-hidden>
           {content.planner.hint}
           <HintArrow />

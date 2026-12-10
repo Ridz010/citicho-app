@@ -1,6 +1,18 @@
 "use client";
 
-import type { ComponentType } from "react";
+import { useRef, type ComponentType } from "react";
+import ScrollEntrance from "@/components/ui/ScrollEntrance";
+import { useParallax } from "@/hooks/useParallax";
+import { gsap, useGSAP } from "@/lib/gsap";
+import {
+  entranceDistance,
+  entranceTurnDeg,
+  motionDuration,
+  motionEase,
+  motionQuery,
+  motionStagger,
+  scrollStart,
+} from "@/lib/motion";
 import {
   FilePreview,
   FocusPreview,
@@ -22,24 +34,136 @@ const previews: Record<FeatureId, ComponentType<{ content: FeaturesContent }>> =
   focus: FocusPreview,
 };
 
+/** Seconds the focus clock counts down once, then stops (well under 5 s). */
+const clockDemoSeconds = 3;
+const clockStartSeconds = 30 * 60;
+const secondsPerMinute = 60;
+
+function formatClock(totalSeconds: number) {
+  const minutes = Math.floor(totalSeconds / secondsPerMinute);
+  const seconds = Math.floor(totalSeconds % secondsPerMinute);
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+/*
+ * Each row slides in from its own side. Inside, the preview acts out the
+ * feature once: plan cells fill, the file chip drops in and roadmap steps get
+ * ticked, the week bars grow and the focus clock counts down a few seconds.
+ */
 export default function FeaturesSection() {
-  const content = featuresContent[useLanguage()];
+  const language = useLanguage();
+  const content = featuresContent[language];
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const media = gsap.matchMedia();
+      media.add(motionQuery.full, () => {
+        gsap.utils.toArray<HTMLElement>(".feature-row").forEach((row, index) => {
+          const side = index % 2 === 0 ? -1 : 1;
+          gsap
+            .timeline({
+              scrollTrigger: { trigger: row, start: scrollStart.enter, once: true },
+            })
+            .from(row.querySelectorAll("h3, .feature-description"), {
+              x: side * entranceDistance.far,
+              autoAlpha: 0,
+              duration: motionDuration.entrance,
+              ease: motionEase.settle,
+              stagger: motionStagger.base,
+            })
+            .from(
+              row.querySelector(".preview-card"),
+              {
+                y: entranceDistance.near,
+                rotation: -side * entranceTurnDeg.paper,
+                autoAlpha: 0,
+                duration: motionDuration.entrance,
+                ease: motionEase.drop,
+              },
+              "<0.1",
+            );
+        });
+
+        const focus = { start: scrollStart.focus, once: true };
+
+        gsap.from(".plan-cells span", {
+          scale: 0,
+          duration: motionDuration.settle,
+          ease: motionEase.settle,
+          stagger: motionStagger.tight,
+          scrollTrigger: { ...focus, trigger: ".plan-preview" },
+        });
+
+        gsap
+          .timeline({ scrollTrigger: { ...focus, trigger: ".file-steps" } })
+          .from(".file-chip", {
+            y: -entranceDistance.far,
+            rotation: entranceTurnDeg.sticker,
+            autoAlpha: 0,
+            duration: motionDuration.entrance,
+            ease: motionEase.drop,
+          })
+          .from(".file-estimate span", { autoAlpha: 0, x: -entranceDistance.near, stagger: motionStagger.base }, "-=0.3")
+          .from(".file-steps li", { autoAlpha: 0, y: entranceDistance.near / 2, stagger: motionStagger.base }, "-=0.2")
+          .from(".file-steps li[data-done] .file-step-box svg", {
+            scale: 0,
+            duration: motionDuration.settle,
+            ease: motionEase.drop,
+            stagger: motionStagger.loose,
+          });
+
+        gsap.from(".focus-preview-bar", {
+          scaleY: 0,
+          transformOrigin: "50% 100%",
+          duration: motionDuration.settle,
+          ease: motionEase.settle,
+          stagger: motionStagger.base,
+          scrollTrigger: { ...focus, trigger: ".focus-preview-week" },
+        });
+
+        const clock = sectionRef.current?.querySelector<HTMLElement>(".focus-preview-clock strong");
+        if (clock) {
+          const counter = { seconds: clockStartSeconds };
+          gsap.to(counter, {
+            seconds: clockStartSeconds - clockDemoSeconds,
+            duration: clockDemoSeconds,
+            ease: motionEase.linear,
+            onUpdate: () => {
+              clock.textContent = formatClock(Math.ceil(counter.seconds));
+            },
+            onComplete: () => {
+              clock.textContent = formatClock(clockStartSeconds);
+            },
+            scrollTrigger: { ...focus, trigger: ".focus-preview-clock" },
+          });
+        }
+      });
+      return () => media.revert();
+    },
+    { scope: sectionRef, dependencies: [language], revertOnUpdate: true },
+  );
+
+  useParallax(sectionRef, [language]);
 
   return (
     <section
+      ref={sectionRef}
       id={sectionIds.features}
       tabIndex={-1}
       className="features-section"
       aria-labelledby="features-title"
     >
-      <h2 id="features-title" className="section-title">
-        {content.headingLead}{" "}
-        <span className="title-emphasis">
-          {content.headingEmphasis}
-          <MarkerStroke />
-        </span>
-      </h2>
-      <p className="section-intro">{content.intro}</p>
+      <ScrollEntrance entrance="laid">
+        <h2 id="features-title" className="section-title">
+          {content.headingLead}{" "}
+          <span className="title-emphasis">
+            {content.headingEmphasis}
+            <MarkerStroke />
+          </span>
+        </h2>
+        <p className="section-intro">{content.intro}</p>
+      </ScrollEntrance>
 
       <div className="feature-ledger">
         {content.entries.map((entry) => {
@@ -50,7 +174,7 @@ export default function FeaturesSection() {
                 <h3>{entry.name}</h3>
                 <p className="feature-description">{entry.description}</p>
               </div>
-              <div className="feature-preview">
+              <div className="feature-preview" data-depth="near">
                 <Preview content={content} />
               </div>
             </article>

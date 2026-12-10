@@ -87,6 +87,27 @@
   color: var(--footer-bg);
 }
 
+.footer-wordmark {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  touch-action: pan-y;
+  rotate: -1.2deg;
+}
+
+.wordmark-cell {
+  fill: var(--footer-ink);
+}
+
+.wordmark-glow {
+  fill: var(--mantis);
+}
+
+.wordmark-escaped {
+  fill: var(--picture-book-green);
+}
+
 .footer-base {
   display: flex;
   flex-wrap: wrap;
@@ -96,6 +117,16 @@
   border-top: 2px solid var(--footer-ink);
   font-size: 0.9rem;
   font-weight: 600;
+}
+
+.footer-hint {
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-hint {
+    display: none;
+  }
 }
 
 @media (min-width: 900px) {
@@ -110,5 +141,10 @@
 
   .footer-nav ul {
     justify-content: flex-end;
+  }
+
+  .footer-wordmark {
+    width: 104%;
+    margin-inline-start: -1%;
   }
 }

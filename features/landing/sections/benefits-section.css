@@ -155,8 +155,20 @@
   }
 }
 
+.schedule-sheet {
+  position: relative;
+}
+
+.sheet-flight-stop {
+  position: absolute;
+  top: -0.75rem;
+  right: 14%;
+  width: 1px;
+  height: 1px;
+}
+
 @media (min-width: 900px) {
-  .benefit-note {
+  .benefit-note-slot {
     position: relative;
     z-index: 1;
   }

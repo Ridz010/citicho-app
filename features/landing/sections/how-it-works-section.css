@@ -63,7 +63,7 @@
 
 .step-body h3 {
   font-family: var(--font-display), sans-serif;
-  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+  font-size: clamp(1.5rem, 3.2vw, 2.6rem);
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.055em;

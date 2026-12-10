@@ -1,5 +1,7 @@
 "use client";
 
+import ScrollEntrance from "@/components/ui/ScrollEntrance";
+import CellWordmark from "../components/CellWordmark";
 import { footerContent } from "../content/footer";
 import { sectionIds } from "../content/localized";
 import { useLanguage } from "@/lib/preferences";
@@ -26,8 +28,17 @@ export default function LandingFooter() {
             </a>
           </nav>
         </div>
+        <ScrollEntrance entrance="rise">
+          <CellWordmark
+            className="footer-wordmark"
+            label={content.wordmarkLabel}
+          />
+        </ScrollEntrance>
         <div className="footer-base">
           <p>{content.credit}</p>
+          <p className="footer-hint" aria-hidden="true">
+            {content.touchHint}
+          </p>
         </div>
       </div>
     </footer>

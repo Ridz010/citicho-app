@@ -77,6 +77,28 @@
   padding-top: 2.5rem;
 }
 
+/* Yellow sheet under the planner. On the navy page full yellow outshouts the
+   planner, so dark mode mixes it down toward the page colour. */
+.hero-paper {
+  position: absolute;
+  inset: calc(2.5rem + 10px) -8px -12px 14px;
+  border: 2px solid var(--foreground);
+  background: var(--accent);
+  rotate: -3deg;
+}
+
+[data-theme="dark"] .hero-paper {
+  background: color-mix(in srgb, var(--accent) 38%, var(--background));
+}
+
+.hero-flight-stop {
+  position: absolute;
+  top: 1.4rem;
+  left: 1.5rem;
+  width: 1px;
+  height: 1px;
+}
+
 .hero-planner .deadline-planner {
   rotate: 1.2deg;
 }
