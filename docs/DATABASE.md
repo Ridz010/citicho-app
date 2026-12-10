@@ -2,12 +2,18 @@
 
 ## Skema yang sudah diimplementasikan
 
-Migrasi [`20261210000000_personal_planner.sql`](../supabase/migrations/20261210000000_personal_planner.sql) membuat tabel ruang pribadi di Supabase. Semua durasi adalah menit bulat kelipatan 30, satu sel jadwal.
+Dua migrasi membentuk ruang pribadi di Supabase, dijalankan berurutan:
+
+1. [`20261210000000_personal_planner.sql`](../supabase/migrations/20261210000000_personal_planner.sql): profil, tugas, kapasitas mingguan, dan kuota asisten.
+2. [`20261211000000_task_board_and_progress.sql`](../supabase/migrations/20261211000000_task_board_and_progress.sql): kesulitan, catatan, dan kolom papan pada tugas, serta tabel riwayat progres. Baris lama mendapat kolom papan sesuai progresnya.
+
+Semua durasi adalah menit bulat kelipatan 30, satu sel jadwal.
 
 | Tabel | Kolom penting | Batasan dan perilaku |
 | --- | --- | --- |
 | `profiles` | `id` (= `auth.users.id`), `display_name`, `weekly_capacity_minutes`, `work_days`, `time_zone` | Dibuat trigger `on_auth_user_created` dari metadata pendaftaran. Kapasitas 30 sampai 6.720 menit atau kosong. Hari kerja ISO 1 (Senin) sampai 7. Zona waktu bawaan `Asia/Jakarta`. |
-| `deadlines` | `owner_id`, `title`, `due_date`, `estimated_minutes`, `completed_minutes`, `version` | Judul 1 sampai 120 karakter. Estimasi 30 sampai 6.000 menit. Progres tidak melebihi estimasi. Trigger menaikkan `version` dan `updated_at` pada setiap perubahan. |
+| `deadlines` | `owner_id`, `title`, `description`, `due_date`, `estimated_minutes`, `completed_minutes`, `difficulty`, `status`, `completed_at`, `version` | Judul 1 sampai 120 karakter, catatan paling banyak 1.000. Estimasi 30 sampai 6.000 menit. Progres tidak melebihi estimasi. Kesulitan 1 sampai 5 (bawaan 3). Status `todo`, `doing`, atau `done`; `completed_at` terisi saat masuk `done`. Trigger menaikkan `version` dan `updated_at` pada setiap perubahan. |
+| `progress_logs` | `owner_id`, `deadline_id`, `minutes`, `difficulty`, `effort_rating`, `logged_on` | Satu baris setiap cicilan ditandai (menit positif) atau dibatalkan (negatif). `deadline_id` menjadi kosong bila tugas dihapus agar total minggu lalu tetap benar. `effort_rating` 1 sampai 5 disiapkan untuk rating beban sesi. |
 | `weekly_capacities` | `owner_id`, `week_start`, `capacity_minutes` | Kunci `(owner_id, week_start)`. `week_start` wajib hari Senin. Menimpa kapasitas bawaan profil untuk satu minggu. |
 | `ai_requests` | `user_id`, `feature`, `created_at` | Catatan pemakaian asisten untuk kuota per jam. Fitur: `parse_deadline` atau `weekly_brief`. |
 

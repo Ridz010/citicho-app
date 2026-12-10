@@ -64,3 +64,13 @@ Kelas di `features/planner/components/planner.css` menjaga aplikasi tetap satu b
 | `TextField`, `PasswordField`, `FormAlert` (`components/FormFields.tsx`) | Field berlabel dengan petunjuk dan error yang tersambung lewat `aria-describedby`. |
 
 Setiap layar data punya tiga keadaan: skeleton (`PageSkeleton`) selama data di-stream, keadaan kosong (`EmptyNote`), dan keadaan error (`app/dashboard/error.tsx` dengan tombol Coba muat lagi).
+
+### Tugas, papan, dan skor (revisi tahap 1)
+
+| Komponen | Bentuk | Alasan |
+| --- | --- | --- |
+| Meter kesulitan | Lima kotak 7 px, terisi sebanyak tingkat kesulitan, selalu diikuti kata (Ringan, Sulit). | Memakai kotak sel 30 menit yang sama sebagai penggaris, jadi tidak ada simbol baru yang perlu dipelajari. |
+| Label prioritas | Tinggi: pelat tinta penuh. Sedang: garis tinta. Rendah: garis putus-putus abu. Alasannya ditulis di sebelahnya. | Urutan terbaca dari berat tinta, bahkan dalam hitam putih, tanpa menambah warna di luar palet. |
+| Papan | Tiga kolom `board-column` di atas `surface`; kartu `task-card` di atas `paper` dengan bayangan kontrol. Kartu pertama di kolom aktif mendapat bayangan 4 px. | Satu titik fokus per kolom: kartu yang perlu dikerjakan lebih dulu. Kolom menjadi garis putus-putus saat kartu diseret di atasnya. |
+| Skor beban | Angka Archivo Black besar, penggaris 10 ruas berwarna status, lalu arti dalam satu kalimat. | Angka saja tidak bermakna bagi orang awam; penggaris memperlihatkan seberapa penuh, kalimat menjelaskan apa yang harus dilakukan. |
+| Panduan tiga langkah | Lembar `paper-sheet` fokus berisi daftar bernomor; langkah selesai dicoret dan dicentang. | Menunjukkan posisi pengguna baru dan satu tombol untuk langkah berikutnya, lalu hilang sendiri. |

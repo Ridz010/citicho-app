@@ -54,3 +54,23 @@ Pengujian fitur pribadi dimulai saat pengguna dapat menyimpan tenggat dan kapasi
 | Keluar | Kembali ke halaman masuk, `/dashboard` tidak bisa dibuka lagi. |
 
 Belum diuji: email konfirmasi pendaftaran sampai tautan diklik (perlu kotak masuk nyata), batas 20 permintaan asisten per jam, dan konflik versi saat dua tab mengubah tenggat yang sama.
+
+## Revisi dashboard tahap 1
+
+11 Desember 2026, build produksi di `localhost:3100`, Edge headless, setelah migrasi `20261211000000_task_board_and_progress.sql`.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `npm test` | 42 uji lulus, termasuk urutan tenggat lalu kesulitan, kolom Selesai keluar dari jadwal, skor beban berbobot tanpa melebihi jam luang, aturan prioritas, tanggal berformat timestamp dari model, dan JSON yang dibungkus teks. |
+| Diagnosis asisten | Kunci valid, tetapi OpenRouter menjawab 402 (kredit habis). Empat model gratis dibandingkan; `nvidia/nemotron-3.5-super-vl:free` dengan reasoning mati menjawab JSON valid dalam 3,5 sampai 7 detik dengan tanggal "Senin depan" yang benar. |
+| Skor beban | Hari ini menampilkan skor minggu 53 (Lega) dan penggaris 6 ruas; minggu ujian dengan kapasitas setengah tercatat 106 (Overload). |
+| Saran AI | Tiga saran dari `nemotron-3.5-super-vl`, dimulai dari tugas prioritas tinggi. |
+| Papan | Data demo terbagi 3/2/1 ke Belum mulai, Dikerjakan, Selesai. Tombol Mulai kerjakan lalu Urungkan, Tandai selesai lalu Buka lagi, dan seret kartu ke kolom lain semuanya memindah kartu dan menampilkan toast. |
+| Daftar | Tombol Daftar menampilkan semua tugas dan pilihan tetap setelah muat ulang. |
+| Tambah dengan asisten | "Laporan praktikum fisika bandul kumpul Senin depan, sekitar 4 jam, materinya susah" menjadi tanggal 2026-12-14, 4 jam, kesulitan 4, dan catatan terisi. Kesulitan bisa diganti sebelum disimpan dan saat diubah. |
+| Selesai dicicil | Toast muncul dan kartu pindah ke Dikerjakan. |
+| Jadwal | Skor minggu tampil; tampilan Daftar menampilkan hari yang berisi pekerjaan beserta kesulitannya. |
+| Akun baru (dibuat dan dihapus lewat Admin API) | Panduan tiga langkah tampil; setelah jam luang disimpan langkah 1 tercentang dan tombolnya berganti ke Tambah tugas. Keadaan kosong di Tugas dan Jadwal tampil. |
+| 375 dan 320 px | Hari ini, Tugas, dan Jadwal tanpa overflow horizontal. |
+| Tema gelap | Papan dan kartu terbaca; tangkapan layar diperiksa. |
+| Console | Tidak ada error di seluruh alur. |

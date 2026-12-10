@@ -64,7 +64,7 @@ Model relasional adalah rancangan logis. Implementasi ruang pribadi di bawah mem
 
 ## Implementasi ruang pribadi (PHASE 02 sampai 04)
 
-Product Owner memilih Supabase (Postgres + Auth) untuk database dan autentikasi, serta OpenRouter dengan model `openai/gpt-4o-mini` untuk asisten. Ruang kolektif (heatmap kelas, simulator, undangan) belum dibangun.
+Product Owner memilih Supabase (Postgres + Auth) untuk database dan autentikasi, serta OpenRouter untuk asisten. Model awalnya `openai/gpt-4o-mini`; karena kredit akun OpenRouter habis (respons 402), Product Owner memilih model gratis untuk sementara. Model kini dibaca dari `OPENROUTER_MODEL` (bawaan `nvidia/nemotron-3.5-super-vl:free`) dengan cadangan otomatis lewat parameter `models` OpenRouter, sehingga kembali ke GPT-4o mini cukup dengan mengubah env. Ruang kolektif (heatmap kelas, simulator, undangan) belum dibangun.
 
 ### Lapisan
 

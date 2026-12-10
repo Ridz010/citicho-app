@@ -2,7 +2,7 @@
 
 CitiCho membantu pengguna menjawab satu pertanyaan: apa yang bisa saya cicil hari ini dengan waktu yang saya punya? Pengguna mengumpulkan tenggat di satu tempat, melihat jadwal pribadi, dan menyesuaikan rencana ketika waktunya berubah.
 
-Repository ini berisi landing page di `/`, autentikasi (`/login`, `/signup`), dan aplikasi pribadi di `/dashboard` yang tersambung ke Supabase serta asisten GPT-4o mini lewat OpenRouter.
+Repository ini berisi landing page di `/`, autentikasi (`/login`, `/signup`), dan aplikasi pribadi di `/dashboard` yang tersambung ke Supabase serta asisten AI lewat OpenRouter. Modelnya diatur dari `.env.local`; bawaannya model gratis `nvidia/nemotron-3.5-super-vl:free`, dan `openai/gpt-4o-mini` bisa dipakai setelah akun OpenRouter berisi kredit.
 
 ## Menjalankan proyek
 
@@ -10,7 +10,11 @@ Lingkungan pengembangan memakai Node.js 24.9.0 dan npm.
 
 1. Pasang dependensi: `npm ci`.
 2. Salin `.env.example` menjadi `.env.local`, lalu isi kunci Supabase dan OpenRouter. Keterangan tiap variabel ada di file itu.
-3. Buat tabel database: buka Supabase Dashboard > SQL Editor, tempel isi [`supabase/migrations/20261210000000_personal_planner.sql`](supabase/migrations/20261210000000_personal_planner.sql), lalu jalankan. Dengan Supabase CLI yang sudah ditautkan, cukup `npx supabase db push`.
+3. Buat tabel database: buka Supabase Dashboard > SQL Editor, lalu jalankan isi setiap file di [`supabase/migrations/`](supabase/migrations/) secara berurutan menurut namanya:
+   1. `20261210000000_personal_planner.sql`: profil, tugas, kapasitas mingguan, kuota asisten.
+   2. `20261211000000_task_board_and_progress.sql`: kesulitan, catatan, kolom Kanban, dan riwayat progres.
+
+   Dengan Supabase CLI yang sudah ditautkan, cukup `npx supabase db push`.
 4. Tambahkan `http://localhost:3000/auth/callback` (dan alamat produksi) ke Supabase > Authentication > URL Configuration > Redirect URLs agar tautan konfirmasi email bekerja.
 5. Jalankan `npm run dev` dan buka http://localhost:3000.
 

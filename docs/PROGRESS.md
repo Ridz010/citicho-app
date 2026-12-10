@@ -111,3 +111,24 @@ Pemeriksaan:
 - `npm test` (29 uji unit untuk penjadwalan, validasi, dan normalisasi jawaban asisten), `npm run typecheck`, dan `npm run build` lulus. ESLint: 0 error, satu peringatan `<img>` di CardNav.
 - Edge headless dengan basis data Supabase yang sudah dimigrasi: 20 langkah klik dari masuk demo sampai keluar lulus tanpa error di console. Rinciannya ada di [catatan pengujian](TESTING.md).
 - Uji ini menemukan dan memperbaiki dua masalah: formulir tenggat baru di halaman dan di panel samping memakai `id` yang sama sehingga label menunjuk ke input yang salah, dan tombol tutup panel bernama sama dengan tombol Batal. Catatan "Perlu dicek" dari asisten juga dipersempit agar hanya menjelaskan cara kalimat ditafsirkan.
+
+## 11 Desember 2026 · Revisi dashboard, tahap 1
+
+Product Owner meninjau PHASE 02 sampai 04 dan meminta revisi dalam tiga tahap: fitur dashboard dahulu, lalu wellbeing, statistik, konsultasi, dan panduan, terakhir tampilan landing, autentikasi, dan mode gelap. Ini catatan tahap 1.
+
+**Asisten gagal dipanggil.** Penyebabnya bukan kode: OpenRouter menjawab 402 karena kredit akun habis, sementara UI menampilkannya sebagai "tidak bisa dihubungi". Product Owner memilih model gratis untuk sementara. Model kini diatur lewat `OPENROUTER_MODEL` (bawaan `nvidia/nemotron-3.5-super-vl:free`) dengan cadangan otomatis. Reasoning dimatikan karena model reasoning menghabiskan seluruh jatah token sebelum menjawab. Kuota habis dan model sibuk punya pesan sendiri, dan penyebab teknis dicatat di log server.
+
+Yang ditambahkan:
+
+- Tugas punya tingkat kesulitan (1 sampai 5) dan catatan. Asisten mengusulkan keduanya dari satu kalimat.
+- Jadwal mengurutkan tugas menurut tenggat, lalu kesulitan, dan tetap tidak pernah melebihi jam luang.
+- Label prioritas dengan alasannya ("tenggat 2 hari lagi, tugasnya sulit").
+- Skor beban 0 sampai 100+ per hari dan per minggu, dengan tugas sulit dihitung lebih berat.
+- Halaman Tugas berbentuk papan Kanban (Belum mulai, Dikerjakan, Selesai) atau daftar. Kartu dipindah dengan tombol atau diseret; progres memindahkan kartu otomatis.
+- Jadwal bisa dilihat sebagai kalender minggu atau daftar.
+- Riwayat progres disimpan per cicilan sebagai dasar statistik dan kebiasaan di tahap 2.
+- Untuk orang awam: panduan tiga langkah di halaman Hari ini sampai ketiganya selesai, istilah "tenggat" untuk benda diganti "tugas", dan formulir bertanya "Butuh berapa jam sampai selesai?".
+
+Perbaikan lain: error `Date.now()` saat prerender dari pemeriksaan token Supabase (sekarang ditandai `await io()`), strip Data simulasi yang terjepit satu kata per baris di 375 px, dan kolom kiri Hari ini yang kosong panjang.
+
+Pemeriksaan: `npm test` 42 lulus, typecheck, lint (0 error), dan build lulus. Uji browser dengan migrasi kedua tercatat di [catatan pengujian](TESTING.md).
