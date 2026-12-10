@@ -13,7 +13,7 @@ import { PiCalendarBlankBold, PiXBold } from "react-icons/pi";
 import { Button } from "@/components/ui/button";
 import { getWorkloadStatus } from "@/lib/workload";
 import { demoCapacity, demoContent, demoWeeks } from "../content/demo";
-import { useLanguage } from "../preferences";
+import { useLanguage } from "@/lib/preferences";
 import "./demo-dialog.css";
 
 const DemoDialogContext = createContext<{ openDemo: () => void } | null>(null);

@@ -16,7 +16,7 @@ import {
 import { sectionIds } from "../content/localized";
 import { problemContent } from "../content/problem";
 import { flightStopProps } from "../model/flight";
-import { useLanguage } from "../preferences";
+import { useLanguage } from "@/lib/preferences";
 import "./problem-section.css";
 
 export default function ProblemSection() {

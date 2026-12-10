@@ -13,7 +13,7 @@ import {
   trackedSectionIds,
   type NavigationTone,
 } from "../content/navigation";
-import { useLanguage } from "../preferences";
+import { useLanguage } from "@/lib/preferences";
 import "./landing-nav.css";
 
 const toneColors: Record<NavigationTone, { background: string; ink: string }> =

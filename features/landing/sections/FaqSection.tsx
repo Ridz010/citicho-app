@@ -4,8 +4,8 @@ import ScrollEntrance from "@/components/ui/ScrollEntrance";
 import { useOpenDetailsOnHash } from "@/hooks/useOpenDetailsOnHash";
 import { faqContent } from "../content/faq";
 import { sectionIds } from "../content/localized";
-import { MarkerStroke } from "../InkMarks";
-import { useLanguage } from "../preferences";
+import { MarkerStroke } from "@/components/ui/InkMarks";
+import { useLanguage } from "@/lib/preferences";
 import "./faq-section.css";
 
 export default function FaqSection() {

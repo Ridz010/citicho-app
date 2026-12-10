@@ -1,4 +1,4 @@
-import type { Language } from "../preferences";
+import type { Language } from "@/lib/preferences";
 
 export type Localized<Content> = Record<Language, Content>;
 

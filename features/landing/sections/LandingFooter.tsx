@@ -4,7 +4,7 @@ import ScrollEntrance from "@/components/ui/ScrollEntrance";
 import CellWordmark from "../components/CellWordmark";
 import { footerContent } from "../content/footer";
 import { sectionIds } from "../content/localized";
-import { useLanguage } from "../preferences";
+import { useLanguage } from "@/lib/preferences";
 import "./landing-footer.css";
 
 export default function LandingFooter() {

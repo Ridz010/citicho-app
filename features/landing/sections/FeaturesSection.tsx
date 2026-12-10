@@ -24,8 +24,8 @@ import {
   type FeaturesContent,
 } from "../content/features";
 import { sectionIds } from "../content/localized";
-import { MarkerStroke } from "../InkMarks";
-import { useLanguage } from "../preferences";
+import { MarkerStroke } from "@/components/ui/InkMarks";
+import { useLanguage } from "@/lib/preferences";
 import "./features-section.css";
 
 const previews: Record<

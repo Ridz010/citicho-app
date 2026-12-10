@@ -9,9 +9,9 @@ import DeadlinePlanner from "../components/DeadlinePlanner";
 import { useDemoDialog } from "../components/DemoDialog";
 import { heroContent } from "../content/hero";
 import { sectionIds } from "../content/localized";
-import { HintArrow, MarkerStroke } from "../InkMarks";
+import { HintArrow, MarkerStroke } from "@/components/ui/InkMarks";
 import { flightStopProps } from "../model/flight";
-import { useLanguage } from "../preferences";
+import { useLanguage } from "@/lib/preferences";
 import "./landing-hero.css";
 
 const markerDrawDelaySeconds = 0.55;

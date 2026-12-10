@@ -2,7 +2,7 @@
 
 import { PiMoonBold, PiSunBold } from "react-icons/pi";
 import type { NavigationContent } from "../content/navigation";
-import { setPreference, usePreferences } from "../preferences";
+import { setPreference, usePreferences } from "@/lib/preferences";
 
 export default function PreferenceToggles({
   content,

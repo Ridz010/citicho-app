@@ -15,7 +15,7 @@ import {
   taskHours,
   taskSlotIds,
 } from "../model/installmentPlan";
-import type { Language } from "../preferences";
+import type { Language } from "@/lib/preferences";
 import "./deadline-planner.css";
 
 const introSplitDelaySeconds = 0.9;

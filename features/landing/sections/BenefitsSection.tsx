@@ -14,9 +14,9 @@ import {
 import { benefitsContent, type BenefitNote } from "../content/benefits";
 import { sectionIds } from "../content/localized";
 import { CapacityGauge, MovedSession } from "../illustrations/BenefitDrawings";
-import { MarkerStroke } from "../InkMarks";
+import { MarkerStroke } from "@/components/ui/InkMarks";
 import { flightStopProps, flightStopQuery } from "../model/flight";
-import { useLanguage } from "../preferences";
+import { useLanguage } from "@/lib/preferences";
 import "./benefits-section.css";
 
 const noteDrawings: Record<BenefitNote["id"], () => React.JSX.Element> = {

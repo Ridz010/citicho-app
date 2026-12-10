@@ -14,8 +14,8 @@ import {
 } from "@/lib/motion";
 import { howItWorksContent } from "../content/howItWorks";
 import { sectionIds } from "../content/localized";
-import { MarkerStroke } from "../InkMarks";
-import { useLanguage } from "../preferences";
+import { MarkerStroke } from "@/components/ui/InkMarks";
+import { useLanguage } from "@/lib/preferences";
 import "./how-it-works-section.css";
 
 const threadAnchorSelector = "[data-thread-anchor]";

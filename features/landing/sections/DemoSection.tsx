@@ -8,7 +8,7 @@ import { useDemoDialog } from "../components/DemoDialog";
 import { demoContent } from "../content/demo";
 import { demoBandContent } from "../content/demoBand";
 import { sectionIds } from "../content/localized";
-import { useLanguage } from "../preferences";
+import { useLanguage } from "@/lib/preferences";
 import "./demo-section.css";
 
 export default function DemoSection() {
