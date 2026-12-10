@@ -160,8 +160,9 @@ Ringkasnya:
 
 - Isi landing hanya menyebut fitur yang sudah ada. Peta Beban, Simulator Tanggal, dan "aplikasi masih dibangun" dihapus dari Fitur, FAQ, Demo, dan navigasi.
 - Tombol demo di hero dan section Demo masuk langsung ke akun demo asli.
-- Gerak landing dipangkas menjadi judul hero, coretan spidol, penjadwal hero, dan benang Cara Kerja.
-- Jarak antarsection dirapatkan. Tinggi halaman desktop turun dari 7744 px ke 5358 px.
+- Gerak landing (pesawat kertas, efek React Bits, parallax, pita moto, kartu demo yang melebar, wordmark footer) sempat dipangkas, lalu dikembalikan setelah Product Owner menjelaskan bahwa yang diminta adalah mengisi halaman, bukan mengurangi gerak.
+- Komponen dan animasi baru: lembar "Minggu ini" di Masalah dengan tenggat yang jatuh dan menumpuk, pratinjau Fitur yang bergerak, dan pratinjau Hari ini di dalam kartu demo.
+- Jarak antarsection dirapatkan. Tinggi halaman desktop turun dari 7744 px ke 6715 px dengan isi yang lebih banyak.
 - Tema gelap: logo versi gelap, pil dan chip memakai token tema, kartu pratinjau dan footer tidak lagi menjadi blok terang.
 - Masuk/Daftar menjadi satu kolom tanpa pratinjau penjadwal.
 

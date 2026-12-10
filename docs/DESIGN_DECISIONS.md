@@ -1,6 +1,6 @@
 # Catatan keputusan desain landing page
 
-Pembacaan desain: landing page aplikasi perencana tugas untuk mahasiswa, dengan bahasa visual lembar jadwal kertas dan NeoBrutalism ringan. Dial: ENERGY 2, RHYTHM 2, MOTION 2. Dial sempat dinaikkan ke RHYTHM 3 dan MOTION 3, lalu diturunkan lagi setelah audit antislop 001 (`anti-slop/audit-001-2026-12-11.md`): Product Owner menilai animasinya berlebihan dan halamannya terlalu banyak ruang kosong.
+Pembacaan desain: landing page aplikasi perencana tugas untuk mahasiswa, dengan bahasa visual lembar jadwal kertas dan NeoBrutalism ringan. Dial: ENERGY 2, RHYTHM 3, MOTION 3. Setelah audit antislop 001 (`anti-slop/audit-001-2026-12-11.md`) gerak sempat dipangkas, tetapi Product Owner menjelaskan bahwa keluhannya adalah halaman yang terasa kosong, bukan gerak yang berlebihan. Gerak dikembalikan, dan ruang kosong diisi komponen serta animasi baru.
 
 Setiap keputusan di bawah ditulis dalam satu alasan.
 
@@ -27,9 +27,14 @@ Setiap keputusan di bawah ditulis dalam satu alasan.
 
 ## Gerak
 
-- **Tiga gerakan saja, semuanya tentang "dicicil".** Judul hero naik sekali, coretan spidol di bawah "cicil", penjadwal hero membagi tugas enam jam (bisa digeser), dan benang Cara Kerja yang tergambar saat scroll. Section lain diam.
-- **Yang dilepas dan alasannya.** Pesawat kertas, parallax, efek masuk tiap judul, kalimat Masalah yang menyala per kata, pita moto berjalan, kartu demo yang melebar, heatmap yang tumbuh, dan wordmark yang bereaksi pada kursor. Masing-masing menarik, tetapi bersama-sama membuat halaman sibuk tanpa menjelaskan produk.
-- **Reduced motion menampilkan keadaan akhir.** Rencana cicilan langsung terbagi dan benang langsung lengkap.
+- **Interaksi utama di Hero: geser tenggat.** Pengunjung langsung melihat inti produk, yaitu tugas enam jam dibagi ke hari sebelum tenggat.
+- **Pesawat kertas menghubungkan Hero ke Manfaat.** Tugas dari hero "dikirim" melewati Masalah dan mendarat di jadwal, sehingga tiga section pertama terbaca sebagai satu cerita.
+- **Masalah digambar sebagai minggu.** Senin sampai Rabu kosong, lalu tiga tenggat jatuh dan menumpuk di Kamis dan Jumat. Lembar ini mengisi kolom kanan yang sebelumnya kosong.
+- **Pratinjau Fitur memeragakan fiturnya sekali.** Sel cicilan terisi, berkas jatuh dan langkah roadmap tercentang, batang minggu tumbuh, jam fokus menghitung mundur tiga detik lalu berhenti.
+- **Kartu demo melebar menjadi panggung.** Isinya pratinjau Hari ini dari akun demo (menggantikan grafik Peta Beban yang hampir tak terlihat). Panel ajakan berupa lembar kertas di tengah, dan pratinjau tetap terlihat di kedua sisinya.
+- **Efek masuk dibedakan menurut bendanya.** Kertas diletakkan sambil berputar lurus, stiker jatuh, dan baris masuk dari sisi kolomnya.
+- **Wordmark footer terisi dari tengah sel.** Sel yang mengembang meniru slot 30 menit yang terisi.
+- **Reduced motion menampilkan keadaan akhir.** Rencana cicilan, benang, tumpukan tenggat, dan pratinjau langsung lengkap. Pita moto diam, pesawat langsung di tempat mendarat, panel demo langsung penuh, efek masuk dan parallax mati.
 
 ## Konten
 

@@ -2,7 +2,23 @@
 
 Tanggal: 2026-12-11
 Persetujuan: Product Owner meminta "Perbaiki semua", jadi nomor 1 sampai 20 dikerjakan.
-Dial setelah perbaikan: ENERGY 2 / RHYTHM 2 / MOTION 2.
+Dial akhir: ENERGY 2 / RHYTHM 3 / MOTION 3.
+
+## Revisi setelah klarifikasi Product Owner
+
+Product Owner menjelaskan bahwa animasi pesawat dan efek React Bits sudah sesuai keinginannya. Yang dimaksud dengan "terlalu kosong" adalah kurangnya komponen dan animasi, bukan kelebihannya. Karena itu temuan 9, 10, dan 20 dibatalkan, temuan 8 dan 15 dikerjakan ulang:
+
+| No | Status baru | Yang dilakukan |
+| --- | --- | --- |
+| 8 | Dikerjakan ulang | Kartu demo yang melebar dikembalikan. Isinya pratinjau Hari ini dari akun demo (tiga cicilan, jam fokus, catatan), scrim diturunkan dari 0,92 ke 0,3, dan panel ajakan berupa lembar kertas sehingga teks tidak duduk di atas gambar. |
+| 9 | Dibatalkan | Pesawat kertas, parallax, efek masuk judul, kalimat yang menyala per kata, dan sel Manfaat dikembalikan. Ditambah: tenggat yang jatuh dan menumpuk di Masalah, serta pratinjau Fitur yang bergerak. Tujuan setiap gerak ditulis di README. |
+| 10 | Dibatalkan | Pita moto dikembalikan, tombol jedanya tetap ada (R-39). |
+| 15 | Dikerjakan ulang | Ruang kosong diisi komponen: lembar "Minggu ini" di kolom kanan Masalah dan pratinjau aplikasi di panggung demo. Padding section tetap dirapatkan. Tinggi desktop 7744 ke 6715 px. |
+| 20 | Dibatalkan | Wordmark sel di footer dikembalikan, warnanya mengikuti tema. |
+
+Halaman Masuk/Daftar tetap satu kolom tanpa pratinjau penjadwal (temuan 12), dan efek masuknya dikembalikan.
+
+## Perbaikan awal
 
 ## Per temuan
 
@@ -68,7 +84,7 @@ File yang tidak dipakai lagi ikut dihapus: DemoDialog, DemoBackdrop, PaperPlaneF
 
 ### Liveliness
 
-- Dial dinyatakan (ENERGY 2 / RHYTHM 2 / MOTION 2) dan diikuti.
+- Dial dinyatakan (ENERGY 2 / RHYTHM 3 / MOTION 3) dan diikuti.
 - Fokus per layar: penjadwal hero, lembar jadwal Manfaat, benang Cara Kerja, panel demo terbalik, lembar form auth.
 - Satu aksen kuning: CTA, bendera Tenggat, footer terang.
 - Motif identitas: sel 30 menit (planner, sesi, pratinjau).
