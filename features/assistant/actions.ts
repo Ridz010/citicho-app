@@ -3,6 +3,7 @@
 import { requireSessionUser } from "@/features/auth/server/session";
 import { getPlannerSnapshot } from "@/features/planner/server/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isFinished, taskPriority } from "@/features/planner/domain/tasks";
 import {
   assistantFeature,
   buildParseDeadlinePrompt,
@@ -22,7 +23,7 @@ import { AssistantError, completeJson } from "./server/openrouter";
 import { reserveAssistantRequest } from "./server/usage";
 
 export type AssistantResult<Data> =
-  | { ok: true; data: Data }
+  | { ok: true; data: Data; model: string }
   | { ok: false; code: string };
 
 const toHours = (minutes: number) => Math.round((minutes / 60) * 2) / 2;
@@ -35,7 +36,10 @@ async function reserve(feature: AssistantFeature): Promise<string | null> {
 }
 
 function failure(error: unknown): { ok: false; code: string } {
-  return { ok: false, code: error instanceof AssistantError ? error.code : "upstream" };
+  const code = error instanceof AssistantError ? error.code : "upstream";
+  // The cause never holds the key: it is a status line, a parse error or a network error.
+  console.error(`[assistant] ${code}`, error instanceof Error ? (error.cause ?? error) : error);
+  return { ok: false, code };
 }
 
 export async function draftDeadlineFromText(input: {
@@ -58,17 +62,18 @@ export async function draftDeadlineFromText(input: {
       timeZone: snapshot.profile.timeZone,
       language: parsed.data.language,
     });
-    const raw = await completeJson({
+    const { data: raw, model } = await completeJson({
       ...prompt,
       schemaName: "deadline_draft",
       schema: deadlineDraftJsonSchema,
-      maxTokens: 300,
+      maxTokens: 500,
     });
     const draft = normalizeDeadlineDraft(raw, {
       today: snapshot.today,
       fallbackTitle: parsed.data.text,
     });
-    return draft ? { ok: true, data: draft } : { ok: false, code: "invalid_output" };
+    if (!draft) throw new AssistantError("invalid_output", "draft did not match the schema");
+    return { ok: true, data: draft, model };
   } catch (error) {
     return failure(error);
   }
@@ -81,9 +86,7 @@ export async function requestWeeklyBrief(input: {
   if (!parsed.success) return { ok: false, code: "invalid_input" };
 
   const snapshot = await getPlannerSnapshot();
-  const active = snapshot.deadlines.filter(
-    (deadline) => deadline.completedMinutes < deadline.estimatedMinutes,
-  );
+  const active = snapshot.deadlines.filter((deadline) => !isFinished(deadline));
   if (active.length === 0) return { ok: false, code: "nothing_to_review" };
 
   const blocked = await reserve(assistantFeature.weeklyBrief);
@@ -98,6 +101,7 @@ export async function requestWeeklyBrief(input: {
       weekStart: week.weekStart,
       loadHours: toHours(week.loadMinutes),
       capacityHours: week.capacityMinutes === null ? null : toHours(week.capacityMinutes),
+      workloadScore: week.score,
       status: week.status,
     })),
     deadlines: active.slice(0, 12).map((deadline) => ({
@@ -107,6 +111,9 @@ export async function requestWeeklyBrief(input: {
       plannedTodayHours: toHours(
         todayPlan.find((allocation) => allocation.deadlineId === deadline.id)?.minutes ?? 0,
       ),
+      difficulty: deadline.difficulty,
+      priority: taskPriority(deadline, snapshot.today).level,
+      column: deadline.status,
     })),
     unplanned: schedule.unallocated.map((item) => ({
       title: titleOf.get(item.deadlineId) ?? "",
@@ -116,14 +123,15 @@ export async function requestWeeklyBrief(input: {
   };
 
   try {
-    const raw = await completeJson({
+    const { data: raw, model } = await completeJson({
       ...buildWeeklyBriefPrompt(facts, parsed.data.language),
       schemaName: "weekly_brief",
       schema: weeklyBriefJsonSchema,
-      maxTokens: 400,
+      maxTokens: 600,
     });
     const brief = normalizeWeeklyBrief(raw);
-    return brief ? { ok: true, data: brief } : { ok: false, code: "invalid_output" };
+    if (!brief) throw new AssistantError("invalid_output", "brief did not match the schema");
+    return { ok: true, data: brief, model };
   } catch (error) {
     return failure(error);
   }

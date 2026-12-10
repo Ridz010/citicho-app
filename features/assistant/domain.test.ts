@@ -57,10 +57,27 @@ describe("normalizeDeadlineDraft", () => {
       ),
     ).toEqual({
       title: "Laporan Basis Data",
+      description: "",
       dueDate: "2026-12-11",
       estimatedHours: 6,
+      difficulty: null,
       notes: ["Jumat dianggap 11 Desember"],
     });
+  });
+
+  it("reads a timestamp as its date and keeps a valid difficulty", () => {
+    const draft = normalizeDeadlineDraft(
+      {
+        title: "Laporan Fisika",
+        description: "Praktikum bandul",
+        dueDate: "2026-12-14T23:59:00+07:00",
+        estimatedHours: "4",
+        difficulty: 4,
+      },
+      context,
+    );
+    expect(draft).toMatchObject({ dueDate: "2026-12-14", estimatedHours: 4, difficulty: 4, notes: [] });
+    expect(normalizeDeadlineDraft({ title: "x", dueDate: null, estimatedHours: null, difficulty: 9 }, context)?.difficulty).toBeNull();
   });
 
   it("drops dates in the past and hours out of range", () => {
@@ -70,8 +87,10 @@ describe("normalizeDeadlineDraft", () => {
     );
     expect(draft).toEqual({
       title: "laporan basis data jumat 6 jam",
+      description: "",
       dueDate: null,
       estimatedHours: null,
+      difficulty: null,
       notes: [],
     });
   });
@@ -89,5 +108,14 @@ describe("normalizeWeeklyBrief", () => {
     });
     expect(brief?.tips).toEqual(["a", "b", "c"]);
     expect(normalizeWeeklyBrief({ headline: "x", tips: [] })).toBeNull();
+  });
+});
+
+describe("extractJson", () => {
+  it("reads an object wrapped in a Markdown fence or a sentence", async () => {
+    const { extractJson } = await import("./server/json");
+    expect(extractJson('```json\n{"a": 1}\n```')).toEqual({ a: 1 });
+    expect(extractJson('Here you go: {"a": {"b": 2}} done')).toEqual({ a: { b: 2 } });
+    expect(() => extractJson("no object")).toThrow();
   });
 });

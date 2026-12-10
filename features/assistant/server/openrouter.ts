@@ -1,16 +1,39 @@
 import "server-only";
+import { extractJson } from "./json";
 
 /**
  * Minimal OpenRouter client for JSON answers. The key stays on the server;
  * the browser only ever sees the cleaned result of a Server Action.
+ *
+ * The model is configurable so a free model can be used during development
+ * and a paid one in production without touching code:
+ *   OPENROUTER_MODEL            first choice
+ *   OPENROUTER_FALLBACK_MODELS  comma-separated, tried by OpenRouter in order
+ *                               when the first choice is busy or down;
+ *                               empty for the free defaults, "none" for no fallback
  */
 const endpoint = "https://openrouter.ai/api/v1/chat/completions";
-const requestTimeoutMs = 20_000;
+const requestTimeoutMs = 30_000;
 
-export const assistantModel = "openai/gpt-4o-mini";
+const defaultModel = "nvidia/nemotron-3.5-super-vl:free";
+const defaultFallbacks = ["google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free"];
+
+export function assistantModels(): string[] {
+  const primary = process.env.OPENROUTER_MODEL?.trim() || defaultModel;
+  const configured = process.env.OPENROUTER_FALLBACK_MODELS?.trim() ?? "";
+  const fallbacks =
+    configured === ""
+      ? defaultFallbacks
+      : configured === "none"
+        ? []
+        : configured.split(",").map((model) => model.trim()).filter(Boolean);
+  return [primary, ...fallbacks.filter((model) => model !== primary)];
+}
 
 export type AssistantErrorCode =
   | "not_configured"
+  | "quota"
+  | "busy"
   | "timeout"
   | "upstream"
   | "invalid_output";
@@ -32,10 +55,24 @@ interface JsonCompletionRequest {
   maxTokens: number;
 }
 
-export async function completeJson(request: JsonCompletionRequest): Promise<unknown> {
+export interface JsonCompletion {
+  data: unknown;
+  /** The model that actually answered, shown next to the advice. */
+  model: string;
+}
+
+function errorCodeFor(status: number): AssistantErrorCode {
+  if (status === 401 || status === 403) return "not_configured";
+  if (status === 402) return "quota";
+  if (status === 429 || status === 503) return "busy";
+  return "upstream";
+}
+
+export async function completeJson(request: JsonCompletionRequest): Promise<JsonCompletion> {
   const apiKey = process.env.OPEN_ROUTER_API_KEY;
   if (!apiKey) throw new AssistantError("not_configured");
 
+  const models = assistantModels();
   let response: Response;
   try {
     response = await fetch(endpoint, {
@@ -47,11 +84,15 @@ export async function completeJson(request: JsonCompletionRequest): Promise<unkn
         "X-Title": "CitiCho",
       },
       body: JSON.stringify({
-        model: assistantModel,
+        model: models[0],
+        models,
         temperature: 0.2,
         max_tokens: request.maxTokens,
+        // Reasoning models would otherwise spend the whole budget thinking
+        // and return an empty answer. Models without reasoning ignore this.
+        reasoning: { enabled: false },
         messages: [
-          { role: "system", content: request.system },
+          { role: "system", content: `${request.system}\nReply with one JSON object only.` },
           { role: "user", content: request.user },
         ],
         response_format: {
@@ -68,17 +109,27 @@ export async function completeJson(request: JsonCompletionRequest): Promise<unkn
   }
 
   if (!response.ok) {
-    throw new AssistantError("upstream", `OpenRouter ${response.status}`);
+    const detail = await response.text().catch(() => "");
+    throw new AssistantError(
+      errorCodeFor(response.status),
+      `OpenRouter ${response.status} ${detail.slice(0, 300)}`,
+    );
   }
 
   const body = (await response.json().catch(() => null)) as {
-    choices?: { message?: { content?: string } }[];
+    model?: string;
+    choices?: { message?: { content?: string | null }; finish_reason?: string }[];
   } | null;
   const content = body?.choices?.[0]?.message?.content;
-  if (!content) throw new AssistantError("invalid_output");
+  if (!content) {
+    throw new AssistantError(
+      "invalid_output",
+      `empty reply, finish_reason=${body?.choices?.[0]?.finish_reason ?? "unknown"}`,
+    );
+  }
 
   try {
-    return JSON.parse(content);
+    return { data: extractJson(content), model: body?.model ?? models[0] };
   } catch (error) {
     throw new AssistantError("invalid_output", error);
   }

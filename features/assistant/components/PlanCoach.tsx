@@ -7,7 +7,7 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { motionDuration, motionEase, motionQuery, motionStagger } from "@/lib/motion";
 import type { Language } from "@/lib/preferences";
 import { requestWeeklyBrief } from "../actions";
-import { assistantContent } from "../content";
+import { assistantContent, modelLabel } from "../content";
 import type { WeeklyBrief } from "../domain";
 
 /**
@@ -23,7 +23,8 @@ export default function PlanCoach({
 }) {
   const content = assistantContent[language];
   const rootRef = useRef<HTMLElement>(null);
-  const [brief, setBrief] = useState<WeeklyBrief | null>(null);
+  const [answer, setAnswer] = useState<{ brief: WeeklyBrief; model: string } | null>(null);
+  const brief = answer?.brief ?? null;
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -49,7 +50,7 @@ export default function PlanCoach({
     setError(null);
     startTransition(async () => {
       const result = await requestWeeklyBrief({ language });
-      if (result.ok) setBrief(result.data);
+      if (result.ok) setAnswer({ brief: result.data, model: result.model });
       else setError(content.errors[result.code] ?? content.errors.upstream);
     });
   }
@@ -91,7 +92,7 @@ export default function PlanCoach({
                 </li>
               ))}
             </ol>
-            <p className="text-xs leading-relaxed text-muted-foreground">{content.coach.source}</p>
+            <p className="text-xs leading-relaxed text-muted-foreground">{content.coach.source(modelLabel(answer!.model))}</p>
           </div>
         )}
       </div>
