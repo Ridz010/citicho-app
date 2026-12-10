@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useRef, useState } from "react";
+import BrandLogo from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import CardMenu, { type CardMenuLink } from "@/components/ui/CardMenu";
 import { useActiveSection } from "@/hooks/useActiveSection";
@@ -31,17 +31,8 @@ const toneColors: Record<NavigationTone, { background: string; ink: string }> =
 const homeHref = `#${sectionIds.home}`;
 const accountHref = routes.login;
 
-function BrandLogo() {
-  return (
-    <Image
-      src="/citicho-logo.svg"
-      alt=""
-      width={120}
-      height={40}
-      preload
-      className="brand-logo"
-    />
-  );
+function NavLogo() {
+  return <BrandLogo width={120} height={40} preload />;
 }
 
 export default function LandingNav() {
@@ -67,7 +58,7 @@ export default function LandingNav() {
           className="brand-link"
           aria-label={content.homeLabel}
         >
-          <BrandLogo />
+          <NavLogo />
         </a>
         <nav aria-label={content.ariaLabel} className="landing-links">
           <ul>
@@ -77,7 +68,6 @@ export default function LandingNav() {
                   href={`#${link.id}`}
                   aria-current={activeId === link.id ? "location" : undefined}
                 >
-                  <span className="nav-slot" aria-hidden />
                   {link.label}
                 </a>
               </li>
@@ -95,7 +85,7 @@ export default function LandingNav() {
         className="landing-menu"
         ariaLabel={content.ariaLabel}
         closeLabel={content.closeLabel}
-        logo={<BrandLogo />}
+        logo={<NavLogo />}
         logoLabel={content.homeLabel}
         logoHref={homeHref}
         links={menuLinks}

@@ -1,32 +1,26 @@
 import type { Localized } from "./localized";
 
 export interface DemoBandContent {
-  motto: string;
-  pauseLabel: string;
-  playLabel: string;
   heading: string;
   body: string;
   action: string;
-  note: string;
+  pending: string;
+  credentialsLink: string;
 }
 
 export const demoBandContent: Localized<DemoBandContent> = {
   id: {
-    motto: "Jumat kumpul / Hari ini cicil",
-    pauseLabel: "Jeda pita teks",
-    playLabel: "Putar pita teks",
-    heading: "Belum mau bikin akun?",
-    body: "Ruang Demo memakai contoh empat minggu. Geser kapasitasmu dan lihat minggu mana yang berubah jadi Padat atau Overload.",
-    action: "Coba Ruang Demo",
-    note: "Tanpa login. Semua angka berlabel data simulasi.",
+    heading: "Mau lihat dulu?",
+    body: "Akun demo berisi lima tenggat contoh, satu roadmap, dan riwayat sesi fokus, semuanya berlabel Data simulasi. Akun ini dipakai bersama pengunjung lain, jadi isinya bisa berubah. Tombol Reset di dalam aplikasi mengembalikan data awal.",
+    action: "Masuk dengan akun demo",
+    pending: "Membuka akun demo...",
+    credentialsLink: "Lihat email dan kata sandinya",
   },
   en: {
-    motto: "Due Friday / Start today",
-    pauseLabel: "Pause text ribbon",
-    playLabel: "Play text ribbon",
-    heading: "Not ready for an account?",
-    body: "The demo room uses a four-week example. Change your capacity and see which weeks turn Busy or Overload.",
-    action: "Try the demo room",
-    note: "No login. Every number is labelled as simulated.",
+    heading: "Want a look first?",
+    body: "The demo account holds five sample deadlines, a roadmap and a history of focus sessions, all labelled Simulated data. Other visitors share it, so its contents may change. The Reset button inside the app restores the starting data.",
+    action: "Sign in to the demo account",
+    pending: "Opening the demo account...",
+    credentialsLink: "See its email and password",
   },
 };

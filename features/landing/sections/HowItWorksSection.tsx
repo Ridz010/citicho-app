@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef } from "react";
-import ScrollEntrance from "@/components/ui/ScrollEntrance";
 import { useThreadPath } from "@/hooks/useThreadPath";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import {
@@ -18,6 +17,10 @@ import { MarkerStroke } from "@/components/ui/InkMarks";
 import { useLanguage } from "@/lib/preferences";
 import "./how-it-works-section.css";
 
+/*
+ * The one scroll-driven effect on the page: a thread draws from step to step
+ * as you read, so the four steps read as one path from deadline to plan.
+ */
 const threadAnchorSelector = "[data-thread-anchor]";
 const reachedClass = "is-reached";
 
@@ -91,16 +94,13 @@ export default function HowItWorksSection() {
       className="how-section"
       aria-labelledby="how-title"
     >
-      <ScrollEntrance entrance="laid">
-        <p className="section-tag">{content.label}</p>
-        <h2 id="how-title" className="section-title">
-          {content.headingLead}{" "}
-          <span className="title-emphasis">
-            {content.headingEmphasis}
-            <MarkerStroke />
-          </span>
-        </h2>
-      </ScrollEntrance>
+      <h2 id="how-title" className="section-title">
+        {content.headingLead}{" "}
+        <span className="title-emphasis">
+          {content.headingEmphasis}
+          <MarkerStroke />
+        </span>
+      </h2>
 
       <div ref={boardRef} className="thread-board">
         <svg

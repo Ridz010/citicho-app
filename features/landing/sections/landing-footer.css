@@ -1,8 +1,18 @@
+/* Yellow closing band on the light page. On the navy page a full yellow band
+   outshouts everything above it, so dark mode uses the paper sheet colour and
+   keeps yellow for the back-to-top button only. */
 .landing-footer {
-  margin-top: clamp(2rem, 6vw, 4rem);
-  border-top: 2px solid var(--midnight-mirage);
-  background: var(--first-colors-of-spring);
-  color: var(--midnight-mirage);
+  --footer-bg: var(--first-colors-of-spring);
+  --footer-ink: var(--midnight-mirage);
+  margin-top: clamp(1rem, 3vw, 2rem);
+  border-top: 2px solid var(--footer-ink);
+  background: var(--footer-bg);
+  color: var(--footer-ink);
+}
+
+[data-theme="dark"] .landing-footer {
+  --footer-bg: var(--paper);
+  --footer-ink: var(--praxeti-white);
 }
 
 .landing-footer-inner {
@@ -59,43 +69,22 @@
 }
 
 .footer-nav a:focus-visible {
-  outline: 3px solid var(--midnight-mirage);
+  outline: 3px solid var(--footer-ink);
   outline-offset: 2px;
 }
 
 .footer-nav .footer-top-link {
   padding-inline: 0.9rem;
-  border: 2px solid var(--midnight-mirage);
+  border: 2px solid var(--footer-ink);
   border-radius: var(--radius-md);
-  background: var(--praxeti-white);
-  box-shadow: 2px 2px 0 var(--midnight-mirage);
+  background: var(--footer-bg);
+  box-shadow: 2px 2px 0 var(--footer-ink);
   text-decoration: none;
 }
 
 .footer-nav .footer-top-link:hover {
-  background: var(--midnight-mirage);
-  color: var(--praxeti-white);
-}
-
-.footer-wordmark {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  touch-action: pan-y;
-  rotate: -1.2deg;
-}
-
-.wordmark-cell {
-  fill: var(--midnight-mirage);
-}
-
-.wordmark-glow {
-  fill: var(--mantis);
-}
-
-.wordmark-escaped {
-  fill: var(--picture-book-green);
+  background: var(--footer-ink);
+  color: var(--footer-bg);
 }
 
 .footer-base {
@@ -104,19 +93,9 @@
   justify-content: space-between;
   gap: 0.5rem 2rem;
   padding-top: 1rem;
-  border-top: 2px solid var(--midnight-mirage);
+  border-top: 2px solid var(--footer-ink);
   font-size: 0.9rem;
   font-weight: 600;
-}
-
-.footer-hint {
-  font-weight: 500;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .footer-hint {
-    display: none;
-  }
 }
 
 @media (min-width: 900px) {
@@ -131,10 +110,5 @@
 
   .footer-nav ul {
     justify-content: flex-end;
-  }
-
-  .footer-wordmark {
-    width: 104%;
-    margin-inline-start: -1%;
   }
 }

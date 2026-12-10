@@ -47,13 +47,13 @@ export const navigationContent: Localized<NavigationContent> = {
       {
         id: sectionIds.features,
         label: "Fitur",
-        hint: "Jadwal Cicil dan Peta Beban",
+        hint: "Jadwal, roadmap, sesi fokus",
         tone: "comfortable",
       },
       {
         id: sectionIds.faq,
         label: "FAQ",
-        hint: "Bisa dipakai sendiri?",
+        hint: "Berkas, akun demo, perkiraan jam",
         tone: "surface",
       },
     ],
@@ -83,13 +83,13 @@ export const navigationContent: Localized<NavigationContent> = {
       {
         id: sectionIds.features,
         label: "Features",
-        hint: "Installment plan and workload map",
+        hint: "Plan, roadmap, focus sessions",
         tone: "comfortable",
       },
       {
         id: sectionIds.faq,
         label: "FAQ",
-        hint: "Can I use it on my own?",
+        hint: "Files, demo account, estimates",
         tone: "surface",
       },
     ],

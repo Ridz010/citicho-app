@@ -1,7 +1,6 @@
-import type { WorkloadStatus } from "@/lib/workload";
 import type { Localized } from "./localized";
 
-export type FeatureId = "plan" | "map" | "simulator";
+export type FeatureId = "plan" | "file" | "focus";
 
 export interface FeatureEntry {
   id: FeatureId;
@@ -9,142 +8,155 @@ export interface FeatureEntry {
   description: string;
 }
 
-export interface HeatmapWeek {
-  label: string;
-  status: WorkloadStatus | "hidden";
-}
-
 export interface FeaturesContent {
-  label: string;
   headingLead: string;
   headingEmphasis: string;
-  buildNote: string;
+  intro: string;
   sampleLabel: string;
   entries: FeatureEntry[];
-  status: Record<WorkloadStatus, string>;
   plan: { day: string; task: string; hours: string; cells: number }[];
   planLeftover: string;
-  map: {
-    caption: string;
-    weeks: HeatmapWeek[];
-    hiddenLabel: string;
-    hiddenShort: string;
+  file: {
+    fileName: string;
+    difficulty: string;
+    estimate: string;
+    steps: { title: string; time: string; done: boolean }[];
   };
-  simulator: {
-    before: string;
-    after: string;
-    week: string;
-    proposal: string;
+  focus: {
+    clock: string;
+    clockLabel: string;
+    breakNote: string;
+    weekLabel: string;
+    days: { day: string; hours: number }[];
+    hoursUnit: string;
   };
 }
 
+/*
+ * Every entry below is a page that exists in the app today: the Today plan and
+ * task board, the file reader and roadmap in the deadline form, and the focus
+ * timer with the weekly statistics page. Preview numbers are sample data and
+ * are labelled as such on the card.
+ */
 export const featuresContent: Localized<FeaturesContent> = {
   id: {
-    label: "Fitur",
-    headingLead: "Tiga halaman yang akan kamu",
-    headingEmphasis: "buka.",
-    buildNote:
-      "Aplikasi CitiCho masih dibangun. Pratinjau di bawah memakai data simulasi. Ruang Demo di bagian berikutnya sudah bisa dicoba.",
-    sampleLabel: "Data simulasi",
+    headingLead: "Yang bisa kamu pakai",
+    headingEmphasis: "hari ini.",
+    intro:
+      "Selain tiga di bawah, ada papan tugas untuk melihat semua tenggat per status dan ruang konsultasi untuk bertanya ke asisten soal jadwalmu.",
+    sampleLabel: "Contoh data",
     entries: [
       {
         id: "plan",
         name: "Jadwal Cicil",
         description:
-          "Setiap tenggat dipecah per hari sesuai waktu luangmu. Bagian yang belum muat ditampilkan terpisah, tidak disembunyikan.",
+          "Setiap tenggat dibagi ke hari-hari sebelum dikumpulkan, sesuai jam luangmu dan tingkat kesulitannya. Bagian yang belum muat ditampilkan terpisah, tidak disembunyikan.",
       },
       {
-        id: "map",
-        name: "Peta Beban",
+        id: "file",
+        name: "Tugas dari berkas",
         description:
-          "Untuk kelas atau tim: beban gabungan per minggu. Minggu dengan kurang dari lima kontributor tidak ditampilkan, supaya beban satu orang tidak bisa ditebak.",
+          "Unggah soal dalam PDF, DOCX, atau foto. Asisten membaca isinya, mengusulkan tingkat kesulitan dan jamnya, lalu menyusun roadmap langkah demi langkah. Kamu periksa dulu sebelum disimpan, dan berkasnya tidak disimpan.",
       },
       {
-        id: "simulator",
-        name: "Simulator Tanggal",
+        id: "focus",
+        name: "Sesi fokus dan statistik",
         description:
-          "Pengelola ruang mencoba tanggal baru dan membandingkan minggu sebelum dan sesudahnya. Hasilnya disimpan sebagai usulan; tenggat asli tetap berlaku.",
+          "Mulai sesi 30 menit dengan jeda 5 menit, lalu nilai seberapa berat rasanya. Dari nilai itu perkiraan berikutnya disesuaikan, dan halaman Statistik menunjukkan jam kerjamu per hari.",
       },
     ],
-    status: { comfortable: "Lega", busy: "Padat", overload: "Overload" },
     plan: [
       { day: "Sen", task: "Basis Data", hours: "2 j", cells: 4 },
       { day: "Sel", task: "Statistika", hours: "1,5 j", cells: 3 },
       { day: "Rab", task: "Basis Data", hours: "2 j", cells: 4 },
     ],
     planLeftover: "Belum dapat tempat: 1 jam",
-    map: {
-      caption: "Ruang Kelas 3B, enam minggu",
-      hiddenLabel: "* Data belum cukup (minimal 5 kontributor)",
-      hiddenShort: "Tertutup*",
-      weeks: [
-        { label: "Mg 1", status: "comfortable" },
-        { label: "Mg 2", status: "busy" },
-        { label: "Mg 3", status: "overload" },
-        { label: "Mg 4", status: "hidden" },
-        { label: "Mg 5", status: "busy" },
-        { label: "Mg 6", status: "comfortable" },
+    file: {
+      fileName: "soal-praktikum-5.pdf",
+      difficulty: "Kesulitan 4 dari 5",
+      estimate: "6 jam",
+      steps: [
+        { title: "Baca soal dan rubrik", time: "30 mnt", done: true },
+        { title: "Rancang tabel", time: "1 j", done: true },
+        { title: "Tulis dan uji query", time: "3 j", done: false },
+        { title: "Rapikan laporan", time: "1,5 j", done: false },
       ],
     },
-    simulator: {
-      before: "Sebelum",
-      after: "Sesudah",
-      week: "Minggu 3",
-      proposal: "Usulan menunggu",
+    focus: {
+      clock: "30:00",
+      clockLabel: "Sesi fokus",
+      breakNote: "Lalu jeda 5 menit",
+      weekLabel: "Jam kerja minggu ini",
+      hoursUnit: "jam",
+      days: [
+        { day: "Sen", hours: 2 },
+        { day: "Sel", hours: 1.5 },
+        { day: "Rab", hours: 2.5 },
+        { day: "Kam", hours: 1 },
+        { day: "Jum", hours: 0.5 },
+        { day: "Sab", hours: 0 },
+        { day: "Min", hours: 1 },
+      ],
     },
   },
   en: {
-    label: "Features",
-    headingLead: "Three pages you’ll actually",
-    headingEmphasis: "open.",
-    buildNote:
-      "The CitiCho app is still being built. The previews below use simulated data. The demo room further down already works.",
-    sampleLabel: "Simulated data",
+    headingLead: "What you can use",
+    headingEmphasis: "today.",
+    intro:
+      "Besides the three below, there is a task board that shows every deadline by status, and a consultation page where you can ask the assistant about your plan.",
+    sampleLabel: "Sample data",
     entries: [
       {
         id: "plan",
         name: "Installment plan",
         description:
-          "Each deadline is split across days to fit your free time. Anything that doesn’t fit is shown on its own, not hidden.",
+          "Each deadline is spread over the days before it is due, based on your free time and how hard it is. Anything that does not fit is shown on its own, not hidden.",
       },
       {
-        id: "map",
-        name: "Workload map",
+        id: "file",
+        name: "Tasks from a file",
         description:
-          "For a class or team: combined load per week. Weeks with fewer than five contributors stay hidden, so no one’s load can be guessed.",
+          "Upload the assignment as a PDF, DOCX or photo. The assistant reads it, suggests a difficulty and hours, and drafts a step-by-step roadmap. You check it before saving, and the file is not kept.",
       },
       {
-        id: "simulator",
-        name: "Date simulator",
+        id: "focus",
+        name: "Focus sessions and stats",
         description:
-          "Room managers try a new date and compare the weeks before and after. The result is saved as a proposal; the original deadline still stands.",
+          "Start a 30-minute session with a 5-minute break, then rate how heavy it felt. Your ratings tune the next estimates, and the Stats page shows your work hours per day.",
       },
     ],
-    status: { comfortable: "Comfortable", busy: "Busy", overload: "Overload" },
     plan: [
       { day: "Mon", task: "Databases", hours: "2 h", cells: 4 },
       { day: "Tue", task: "Statistics", hours: "1.5 h", cells: 3 },
       { day: "Wed", task: "Databases", hours: "2 h", cells: 4 },
     ],
     planLeftover: "Still needs a slot: 1 hour",
-    map: {
-      caption: "Class 3B room, six weeks",
-      hiddenLabel: "* Not enough data (at least 5 contributors)",
-      hiddenShort: "Hidden*",
-      weeks: [
-        { label: "Wk 1", status: "comfortable" },
-        { label: "Wk 2", status: "busy" },
-        { label: "Wk 3", status: "overload" },
-        { label: "Wk 4", status: "hidden" },
-        { label: "Wk 5", status: "busy" },
-        { label: "Wk 6", status: "comfortable" },
+    file: {
+      fileName: "lab-assignment-5.pdf",
+      difficulty: "Difficulty 4 of 5",
+      estimate: "6 hours",
+      steps: [
+        { title: "Read the brief and rubric", time: "30 min", done: true },
+        { title: "Design the tables", time: "1 h", done: true },
+        { title: "Write and test the queries", time: "3 h", done: false },
+        { title: "Tidy up the report", time: "1.5 h", done: false },
       ],
     },
-    simulator: {
-      before: "Before",
-      after: "After",
-      week: "Week 3",
-      proposal: "Proposal pending",
+    focus: {
+      clock: "30:00",
+      clockLabel: "Focus session",
+      breakNote: "Then a 5-minute break",
+      weekLabel: "Work hours this week",
+      hoursUnit: "hours",
+      days: [
+        { day: "Mon", hours: 2 },
+        { day: "Tue", hours: 1.5 },
+        { day: "Wed", hours: 2.5 },
+        { day: "Thu", hours: 1 },
+        { day: "Fri", hours: 0.5 },
+        { day: "Sat", hours: 0 },
+        { day: "Sun", hours: 1 },
+      ],
     },
   },
 };

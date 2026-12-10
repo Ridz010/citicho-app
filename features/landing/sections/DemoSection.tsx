@@ -1,51 +1,37 @@
 "use client";
 
-import ExpandingStage from "@/components/ui/ExpandingStage";
-import { Button } from "@/components/ui/button";
-import MottoRibbon from "@/components/ui/MottoRibbon";
-import DemoBackdrop from "../components/DemoBackdrop";
-import { useDemoDialog } from "../components/DemoDialog";
-import { demoContent } from "../content/demo";
+import Link from "next/link";
+import DemoSignIn from "../components/DemoSignIn";
 import { demoBandContent } from "../content/demoBand";
 import { sectionIds } from "../content/localized";
 import { useLanguage } from "@/lib/preferences";
+import { routes } from "@/lib/routes";
 import "./demo-section.css";
 
+/* The one inverted block on the page: it marks the point where reading stops
+   and trying starts. It signs in to the real demo account. */
 export default function DemoSection() {
-  const language = useLanguage();
-  const content = demoBandContent[language];
-  const { openDemo } = useDemoDialog();
+  const content = demoBandContent[useLanguage()];
 
   return (
     <section
       id={sectionIds.demo}
+      tabIndex={-1}
       className="demo-section"
       aria-labelledby="demo-title"
     >
-      <MottoRibbon
-        className="demo-ribbon"
-        text={content.motto}
-        pauseLabel={content.pauseLabel}
-        playLabel={content.playLabel}
-      />
-      <ExpandingStage
-        className="demo-stage"
-        media={<DemoBackdrop content={demoContent[language]} />}
-      >
-        <div className="demo-panel">
+      <div className="demo-panel">
+        <div>
           <h2 id="demo-title">{content.heading}</h2>
           <p>{content.body}</p>
-          <Button
-            variant="secondary"
-            size="lg"
-            className="min-h-11"
-            onClick={openDemo}
-          >
-            {content.action}
-          </Button>
-          <p className="demo-panel-note">{content.note}</p>
         </div>
-      </ExpandingStage>
+        <div className="demo-panel-actions">
+          <DemoSignIn label={content.action} pendingLabel={content.pending} />
+          <Link href={routes.login} className="demo-panel-link">
+            {content.credentialsLink}
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }

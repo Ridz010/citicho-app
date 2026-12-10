@@ -1,35 +1,67 @@
 .demo-section {
-  padding-block: clamp(1rem, 3vw, 2rem) 0;
+  padding-block: clamp(1rem, 3vw, 2rem) clamp(2.5rem, 6vw, 4.5rem);
+  scroll-margin-top: 5rem;
 }
 
-.demo-ribbon,
-.demo-stage {
-  margin-inline: calc(50% - 50vw);
-  width: 100vw;
-}
-
+/* Inverted with the theme pair, so it is navy on the light page and paper on
+   the dark one: always the strongest block, never invisible. */
 .demo-panel {
   display: grid;
-  justify-items: center;
-  gap: 1.25rem;
-  max-width: 38rem;
-  line-height: 1.6;
+  gap: 1.5rem 3rem;
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  border: 2px solid var(--foreground);
+  border-radius: 12px;
+  background: var(--foreground);
+  color: var(--background);
 }
 
 .demo-panel h2 {
   font-family: var(--font-display), sans-serif;
-  font-size: clamp(2rem, 4.4vw, 3.6rem);
+  font-size: clamp(1.8rem, 3.6vw, 2.8rem);
   font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -0.055em;
+  line-height: 1.05;
+  letter-spacing: -0.05em;
 }
 
-.demo-panel-note {
-  font-size: 0.85rem;
-  color: color-mix(in srgb, var(--praxeti-white) 82%, var(--midnight-mirage));
+.demo-panel p {
+  max-width: 52ch;
+  margin-top: 0.75rem;
+  line-height: 1.6;
 }
 
-.demo-panel [data-slot="button"] {
-  border-color: var(--praxeti-white);
-  box-shadow: 2px 2px 0 var(--praxeti-white);
+.demo-panel-actions {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 0.75rem;
+}
+
+.demo-panel-actions [data-slot="button"] {
+  border-color: var(--background);
+  box-shadow: 2px 2px 0 var(--background);
+}
+
+.demo-panel-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.demo-panel-link:hover {
+  text-decoration-color: var(--accent);
+}
+
+.demo-panel-link:focus-visible {
+  outline-color: var(--background);
+}
+
+@media (min-width: 900px) {
+  .demo-panel {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
 }

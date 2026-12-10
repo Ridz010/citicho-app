@@ -1,24 +1,13 @@
 .benefits-section {
-  padding-block: clamp(3rem, 8vw, 6rem) clamp(4rem, 10vw, 8rem);
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  border-top: 2px solid var(--foreground);
   scroll-margin-top: 5rem;
-}
-
-.benefits-header {
-  display: grid;
-  gap: 1.25rem 3rem;
-  align-items: end;
-}
-
-.benefits-caption {
-  max-width: 34ch;
-  line-height: 1.6;
-  color: var(--muted-foreground);
 }
 
 .benefits-board {
   display: grid;
   gap: 1.5rem;
-  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  margin-top: clamp(1.75rem, 4vw, 2.5rem);
 }
 
 .schedule-sheet {
@@ -133,12 +122,6 @@
   height: auto;
 }
 
-[data-theme="dark"] .benefit-drawing {
-  background: var(--praxeti-white);
-  border-radius: 8px;
-  padding: 4px;
-}
-
 @media (max-width: 420px) {
   .session-list li {
     grid-template-columns: 2.5rem 1fr auto;
@@ -151,10 +134,6 @@
 }
 
 @media (min-width: 900px) {
-  .benefits-header {
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
-  }
-
   .benefits-board {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     grid-template-rows: auto auto;
@@ -176,20 +155,8 @@
   }
 }
 
-.schedule-sheet {
-  position: relative;
-}
-
-.sheet-flight-stop {
-  position: absolute;
-  top: -0.75rem;
-  right: 14%;
-  width: 1px;
-  height: 1px;
-}
-
 @media (min-width: 900px) {
-  .benefit-note-slot {
+  .benefit-note {
     position: relative;
     z-index: 1;
   }

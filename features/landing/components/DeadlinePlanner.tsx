@@ -114,12 +114,19 @@ export default function DeadlinePlanner({
         <span className="planner-sample">{content.sampleLabel}</span>
       </div>
 
-      <div className="planner-task" aria-hidden>
-        {taskSlotIds.map((id) => (
-          <span key={id} className="planner-task-cell">
-            {!isSplit && <TaskSlot id={id} />}
-          </span>
-        ))}
+      <div className="planner-task" data-split={isSplit ? "" : undefined} aria-hidden>
+        <span className="planner-task-cells">
+          {taskSlotIds.map((id) => (
+            <span key={id} className="planner-task-cell">
+              {!isSplit && <TaskSlot id={id} />}
+            </span>
+          ))}
+        </span>
+        <span className="planner-task-label">
+          {isSplit
+            ? content.taskStripSplit
+            : content.taskStripLabel(hoursFormat.format(taskHours))}
+        </span>
       </div>
 
       <div className="planner-week">
@@ -173,6 +180,11 @@ export default function DeadlinePlanner({
               {day.isBlocked && (
                 <span className="planner-blocked-label">
                   {content.blockedLabel}
+                </span>
+              )}
+              {day.isDeadline && !day.isBlocked && (
+                <span className="planner-blocked-label">
+                  {content.dueDayLabel}
                 </span>
               )}
             </span>

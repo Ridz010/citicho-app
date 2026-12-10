@@ -1,12 +1,12 @@
 .how-section {
-  padding-block: clamp(4rem, 10vw, 7rem);
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
   border-top: 2px solid var(--foreground);
   scroll-margin-top: 5rem;
 }
 
 .thread-board {
   position: relative;
-  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+  margin-top: clamp(1.75rem, 4vw, 2.75rem);
 }
 
 .thread-svg {
@@ -34,7 +34,7 @@
 .work-steps {
   position: relative;
   display: grid;
-  gap: clamp(2.75rem, 7vw, 5.5rem);
+  gap: clamp(2rem, 4.5vw, 3.25rem);
 }
 
 .work-step {
@@ -48,7 +48,7 @@
   width: clamp(1.25rem, 2.4vw, 1.75rem);
   aspect-ratio: 1;
   margin-top: 0.35em;
-  border: 2.5px solid var(--midnight-mirage);
+  border: 2.5px solid var(--foreground);
   border-radius: 6px;
   background: var(--background);
   transition:
@@ -63,7 +63,7 @@
 
 .step-body h3 {
   font-family: var(--font-display), sans-serif;
-  font-size: clamp(1.9rem, 4.6vw, 3.6rem);
+  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.055em;
@@ -85,8 +85,8 @@
   margin-top: 0.6rem;
   padding: 0.1rem 0.5rem;
   border-radius: 4px;
-  background: var(--midnight-mirage);
-  color: var(--praxeti-white);
+  background: var(--foreground);
+  color: var(--background);
   font-size: 0.85rem;
   font-weight: 700;
 }

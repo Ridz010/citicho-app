@@ -14,7 +14,6 @@ export interface BenefitNote {
 }
 
 export interface BenefitsContent {
-  label: string;
   headingLead: string;
   headingEmphasis: string;
   caption: string;
@@ -29,7 +28,6 @@ export interface BenefitsContent {
 
 export const benefitsContent: Localized<BenefitsContent> = {
   id: {
-    label: "Manfaat",
     headingLead: "Satu laporan,",
     headingEmphasis: "tiga sesi.",
     caption:
@@ -60,7 +58,6 @@ export const benefitsContent: Localized<BenefitsContent> = {
     ],
   },
   en: {
-    label: "Benefits",
     headingLead: "One report,",
     headingEmphasis: "three sessions.",
     caption:

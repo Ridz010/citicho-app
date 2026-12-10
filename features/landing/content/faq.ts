@@ -9,7 +9,6 @@ export interface FaqEntry {
 }
 
 export interface FaqContent {
-  label: string;
   headingLead: string;
   headingEmphasis: string;
   intro: string;
@@ -18,19 +17,22 @@ export interface FaqContent {
 
 const demoHref = `#${sectionIds.demo}`;
 
+/*
+ * Each answer describes how the app behaves today. Thresholds and limits come
+ * from the code: lib/workload.ts (70%), features/assistant/file-kind.ts (file
+ * types, 4 MB) and features/planner/domain/wellbeing.ts (learning from ratings).
+ */
 export const faqContent: Localized<FaqContent> = {
   id: {
-    label: "FAQ",
     headingLead: "Sebelum mulai",
     headingEmphasis: "mencicil.",
-    intro:
-      "Jawaban di sini mengikuti aturan yang sudah disepakati untuk CitiCho. Aplikasinya masih dibangun, jadi beberapa bagian ditulis sebagai rancangan.",
+    intro: "Pertanyaan yang biasanya muncul sebelum membuat akun.",
     entries: [
       {
         id: "faq-sendiri",
-        question: "Bisa dipakai sendiri, tanpa kelas atau tim?",
+        question: "CitiCho untuk siapa?",
         answer:
-          "Bisa. Satu tenggat pribadi ditambah waktu luangmu sudah cukup untuk mendapat jadwal. Ruang bersama untuk kelas atau tim hanya pilihan.",
+          "Untuk mahasiswa yang mengatur tugasnya sendiri. Setiap akun hanya melihat tenggatnya sendiri; tidak ada ruang kelas atau data teman yang ikut terlihat.",
       },
       {
         id: "faq-status",
@@ -39,24 +41,23 @@ export const faqContent: Localized<FaqContent> = {
           "Lega berarti beban paling banyak 70% dari waktu luangmu. Padat berarti di atas 70% sampai pas dengan waktu luang. Overload berarti bebannya melebihi waktu luang.",
       },
       {
-        id: "faq-privasi",
-        question: "Kenapa ada minggu yang tidak tampil di Peta Beban kelas?",
+        id: "faq-berkas",
+        question: "Berkas apa yang bisa dibaca, dan apakah disimpan?",
         answer:
-          "Peta Beban hanya menampilkan minggu dengan minimal lima kontributor. Kalau kurang, yang muncul hanya pesan “Data belum cukup (minimal 5 kontributor)”, supaya beban satu orang tidak bisa ditebak dari angka gabungan.",
+          "PDF, DOCX, teks, dan foto (PNG, JPG, WEBP) sampai 4 MB. Isinya dibaca sekali untuk menyiapkan isian tugas, lalu berkasnya dibuang. Yang tersimpan hanya tugas yang kamu periksa dan simpan sendiri.",
       },
       {
-        id: "faq-usulan",
-        question:
-          "Kalau pengelola mencoba tanggal baru, apakah tenggat langsung berubah?",
+        id: "faq-belajar",
+        question: "Bagaimana perkiraan jamnya menyesuaikan diriku?",
         answer:
-          "Tidak. Simulator menyimpan hasilnya sebagai usulan yang menunggu keputusan. Tenggat asli tetap berlaku selama usulan itu menunggu.",
+          "Setiap selesai sesi fokus, kamu menilai seberapa berat rasanya. Kalau tugas dengan tingkat kesulitan tertentu terus terasa lebih berat dari perkiraan, bobotnya dinaikkan untuk jadwal berikutnya, dan sebaliknya.",
       },
       {
         id: "faq-demo",
-        question: "Apakah yang kucoba di Ruang Demo tersimpan?",
+        question: "Apakah yang kucoba di akun demo tersimpan?",
         answer:
-          "Tidak. Ruang Demo di halaman ini hanya menghitung di browser. Akun demo di aplikasi memang menyimpan perubahan, tetapi dipakai bersama pengunjung lain dan bisa direset ke data awal kapan saja.",
-        link: { label: "Buka Ruang Demo", href: demoHref },
+          "Ya, tetapi akun demo dipakai bersama pengunjung lain dan bisa direset ke data awal kapan saja. Untuk menyimpan tenggatmu sendiri, buat akun dengan email.",
+        link: { label: "Ke bagian akun demo", href: demoHref },
       },
       {
         id: sectionIds.accountQuestion,
@@ -68,17 +69,15 @@ export const faqContent: Localized<FaqContent> = {
     ],
   },
   en: {
-    label: "FAQ",
     headingLead: "Before you",
     headingEmphasis: "start splitting.",
-    intro:
-      "These answers follow the rules agreed for CitiCho. The app is still being built, so some parts describe the planned design.",
+    intro: "Questions that usually come up before signing up.",
     entries: [
       {
         id: "faq-sendiri",
-        question: "Can I use it on my own, without a class or team?",
+        question: "Who is CitiCho for?",
         answer:
-          "Yes. One personal deadline plus your free time is enough to get a plan. Shared rooms for a class or team are optional.",
+          "Students who plan their own coursework. Each account only sees its own deadlines; there are no class rooms and no one else’s data in view.",
       },
       {
         id: "faq-status",
@@ -88,24 +87,23 @@ export const faqContent: Localized<FaqContent> = {
           "Comfortable means the load is at most 70% of your free time. Busy means above 70% up to all of it. Overload means the load is more than your free time.",
       },
       {
-        id: "faq-privasi",
-        question: "Why are some weeks missing from a class workload map?",
+        id: "faq-berkas",
+        question: "Which files can it read, and are they kept?",
         answer:
-          "The map only shows weeks with at least five contributors. Below that it shows “Not enough data (at least 5 contributors)”, so no one’s load can be worked out from the total.",
+          "PDF, DOCX, plain text and photos (PNG, JPG, WEBP) up to 4 MB. The content is read once to prepare the task form, then the file is dropped. Only the tasks you check and save are stored.",
       },
       {
-        id: "faq-usulan",
-        question:
-          "If a manager tries a new date, does the deadline change right away?",
+        id: "faq-belajar",
+        question: "How do the hour estimates adapt to me?",
         answer:
-          "No. The simulator saves the result as a pending proposal. The original deadline stands while that proposal is pending.",
+          "After each focus session you rate how heavy it felt. If tasks at a given difficulty keep feeling heavier than estimated, their weight goes up for the next plan, and the other way round.",
       },
       {
         id: "faq-demo",
-        question: "Is what I try in the demo room saved?",
+        question: "Is what I do in the demo account saved?",
         answer:
-          "No. The demo room on this page only calculates in your browser. The demo account in the app does save changes, but it is shared with other visitors and can be reset to its starting data at any time.",
-        link: { label: "Open the demo room", href: demoHref },
+          "Yes, but the demo account is shared with other visitors and can be reset to its starting data at any time. To keep your own deadlines, create an account with your email.",
+        link: { label: "Go to the demo account", href: demoHref },
       },
       {
         id: sectionIds.accountQuestion,

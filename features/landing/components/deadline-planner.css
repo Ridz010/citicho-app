@@ -38,12 +38,29 @@
   color: var(--muted-foreground);
 }
 
+/* The task before it is split: twelve half-hour boxes with a caption, so the
+   row reads as "the work", not as a loading placeholder. */
 .planner-task {
+  display: grid;
+  gap: 0.35rem;
+  margin-block: 0.9rem 1.1rem;
+}
+
+.planner-task-cells {
   display: grid;
   grid-template-columns: repeat(12, var(--slot));
   gap: var(--slot-gap);
   justify-content: start;
-  margin-block: 0.9rem 1.1rem;
+}
+
+.planner-task-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted-foreground);
+}
+
+.planner-task[data-split] .planner-task-cell {
+  border-color: color-mix(in srgb, var(--input) 55%, transparent);
 }
 
 .planner-task-cell {
@@ -173,8 +190,15 @@
   border-bottom: 2px solid var(--foreground);
 }
 
-.planner-day:is([data-after-deadline], [data-deadline]) {
-  background: var(--empty);
+/* Days after the deadline fade back instead of turning into grey blocks; the
+   deadline day itself is labelled in its own capacity box. */
+.planner-day[data-after-deadline] .planner-capacity {
+  opacity: 0.35;
+}
+
+.planner-day[data-deadline]:not([data-blocked]) .planner-capacity {
+  border-style: solid;
+  border-color: var(--foreground);
 }
 
 .planner-capacity,

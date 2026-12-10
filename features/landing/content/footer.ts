@@ -11,8 +11,6 @@ export interface FooterContent {
   navLabel: string;
   links: FooterLink[];
   backToTop: string;
-  wordmarkLabel: string;
-  touchHint: string;
   credit: string;
 }
 
@@ -31,20 +29,16 @@ export const footerContent: Localized<FooterContent> = {
   id: {
     closingLine: "Mulai dari tenggat yang paling dekat.",
     navLabel: "Navigasi bawah",
-    links: withDemo("id", "Ruang Demo"),
+    links: withDemo("id", "Akun demo"),
     backToTop: "Kembali ke atas",
-    wordmarkLabel: "CitiCho",
-    touchHint: "Sentuh atau arahkan kursor ke selnya.",
     credit:
       "CitiCho membagi tugas jadi cicilan kecil yang muat di waktu luangmu.",
   },
   en: {
     closingLine: "Start with the deadline that is closest.",
     navLabel: "Footer navigation",
-    links: withDemo("en", "Demo room"),
+    links: withDemo("en", "Demo account"),
     backToTop: "Back to top",
-    wordmarkLabel: "CitiCho",
-    touchHint: "Touch or point at the cells.",
     credit:
       "CitiCho splits assignments into small sessions that fit your free time.",
   },
