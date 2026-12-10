@@ -1,5 +1,6 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { getSupabasePublicConfig } from "./config";
 import type { Database } from "./database.types";
@@ -10,6 +11,8 @@ import type { Database } from "./database.types";
  */
 export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
+  // Supabase reads the clock to check token expiry: that read belongs to the request, not the static shell.
+  await io();
   const { url, publishableKey } = getSupabasePublicConfig();
 
   return createServerClient<Database>(url, publishableKey, {
