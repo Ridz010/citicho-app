@@ -3,6 +3,14 @@
  * migration; regenerate with `npx supabase gen types typescript` once the
  * Supabase CLI is linked to the project.
  */
+type AssistantFeatureName =
+  | "parse_deadline"
+  | "weekly_brief"
+  | "analyze_file"
+  | "parse_many"
+  | "roadmap"
+  | "consult";
+
 export interface Database {
   public: {
     Tables: {
@@ -13,6 +21,8 @@ export interface Database {
           weekly_capacity_minutes: number | null;
           work_days: number[];
           time_zone: string;
+          focus_minutes: number;
+          break_minutes: number;
           created_at: string;
           updated_at: string;
         };
@@ -22,12 +32,16 @@ export interface Database {
           weekly_capacity_minutes?: number | null;
           work_days?: number[];
           time_zone?: string;
+          focus_minutes?: number;
+          break_minutes?: number;
         };
         Update: {
           display_name?: string;
           weekly_capacity_minutes?: number | null;
           work_days?: number[];
           time_zone?: string;
+          focus_minutes?: number;
+          break_minutes?: number;
         };
         Relationships: [];
       };
@@ -80,6 +94,7 @@ export interface Database {
           difficulty: number;
           effort_rating: number | null;
           logged_on: string;
+          source: "installment" | "focus";
           created_at: string;
         };
         Insert: {
@@ -90,6 +105,7 @@ export interface Database {
           difficulty: number;
           effort_rating?: number | null;
           logged_on: string;
+          source?: "installment" | "focus";
         };
         Update: {
           effort_rating?: number | null;
@@ -117,12 +133,57 @@ export interface Database {
         Row: {
           id: number;
           user_id: string;
-          feature: "parse_deadline" | "weekly_brief";
+          feature: AssistantFeatureName;
           created_at: string;
         };
         Insert: {
           user_id?: string;
-          feature: "parse_deadline" | "weekly_brief";
+          feature: AssistantFeatureName;
+        };
+        Update: never;
+        Relationships: [];
+      };
+      task_steps: {
+        Row: {
+          id: string;
+          owner_id: string;
+          deadline_id: string;
+          position: number;
+          title: string;
+          estimated_minutes: number;
+          done: boolean;
+          done_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          owner_id?: string;
+          deadline_id: string;
+          position: number;
+          title: string;
+          estimated_minutes: number;
+          done?: boolean;
+          done_at?: string | null;
+        };
+        Update: {
+          title?: string;
+          done?: boolean;
+          done_at?: string | null;
+        };
+        Relationships: [];
+      };
+      assistant_messages: {
+        Row: {
+          id: number;
+          owner_id: string;
+          role: "user" | "assistant";
+          content: string;
+          created_at: string;
+        };
+        Insert: {
+          owner_id?: string;
+          role: "user" | "assistant";
+          content: string;
         };
         Update: never;
         Relationships: [];

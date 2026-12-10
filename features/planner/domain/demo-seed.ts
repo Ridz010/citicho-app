@@ -21,7 +21,51 @@ export interface DemoSeed {
     status: TaskStatus;
   }[];
   weeklyOverrides: { weekStart: IsoDate; capacityMinutes: number }[];
+  /** Roadmap steps, pointing at a task by its index in `deadlines`. */
+  steps: { deadlineIndex: number; title: string; estimatedMinutes: number; done: boolean }[];
+  /** Past focus sessions, so statistics and learned habits have something to show. */
+  progress: {
+    deadlineIndex: number;
+    minutes: number;
+    difficulty: Difficulty;
+    effortRating: number;
+    loggedOn: IsoDate;
+  }[];
 }
+
+const stepCopy: Record<Language, string[]> = {
+  id: [
+    "Baca studi kasus dan rubrik penilaian",
+    "Rancang ERD dan normalisasi sampai 3NF",
+    "Tulis dan uji query join",
+    "Rapikan laporan lalu kumpulkan",
+  ],
+  en: [
+    "Read the case study and the marking rubric",
+    "Design the ERD and normalise to 3NF",
+    "Write and test the join queries",
+    "Tidy the report and hand it in",
+  ],
+};
+
+/** The database report (task 1) has a roadmap; its first step is done. */
+const steps = [
+  { estimatedMinutes: 60, done: true },
+  { estimatedMinutes: 120, done: false },
+  { estimatedMinutes: 120, done: false },
+  { estimatedMinutes: 60, done: false },
+];
+
+/** Sessions matching the hours already worked on tasks 1, 4 and 5. */
+const sessions: { deadlineIndex: number; daysAgo: number; minutes: number; effortRating: number }[] = [
+  { deadlineIndex: 5, daysAgo: 12, minutes: 60, effortRating: 3 },
+  { deadlineIndex: 5, daysAgo: 10, minutes: 30, effortRating: 4 },
+  { deadlineIndex: 4, daysAgo: 9, minutes: 30, effortRating: 5 },
+  { deadlineIndex: 5, daysAgo: 8, minutes: 30, effortRating: 4 },
+  { deadlineIndex: 4, daysAgo: 5, minutes: 30, effortRating: 4 },
+  { deadlineIndex: 1, daysAgo: 3, minutes: 60, effortRating: 4 },
+  { deadlineIndex: 4, daysAgo: 1, minutes: 60, effortRating: 5 },
+];
 
 const copy: Record<Language, { title: string; description: string }[]> = {
   id: [
@@ -74,5 +118,13 @@ export function buildDemoSeed(today: IsoDate, language: Language): DemoSeed {
     weeklyOverrides: [
       { weekStart: addDays(startOfWeek(today), 7), capacityMinutes: 480 },
     ],
+    steps: steps.map((step, index) => ({ deadlineIndex: 1, title: stepCopy[language][index], ...step })),
+    progress: sessions.map((session) => ({
+      deadlineIndex: session.deadlineIndex,
+      minutes: session.minutes,
+      difficulty: plan[session.deadlineIndex].difficulty,
+      effortRating: session.effortRating,
+      loggedOn: addDays(today, -session.daysAgo),
+    })),
   };
 }

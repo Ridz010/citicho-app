@@ -117,6 +117,10 @@ export function scoreStatus(score: number): WorkloadStatus {
   return "overload";
 }
 
-export function effortMinutes(minutes: number, difficulty: Difficulty): number {
-  return minutes * difficultyWeight[difficulty];
+export function effortMinutes(
+  minutes: number,
+  difficulty: Difficulty,
+  weights: Readonly<Record<Difficulty, number>> = difficultyWeight,
+): number {
+  return minutes * weights[difficulty];
 }

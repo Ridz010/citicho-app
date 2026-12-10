@@ -57,6 +57,8 @@ export interface CapacitySettings {
   defaultWeeklyMinutes: number | null;
   /** Per-week overrides keyed by the Monday of that week. */
   weeklyOverrides: Readonly<Record<IsoDate, number>>;
+  /** The person's learned difficulty weights (see wellbeing.ts); defaults when absent. */
+  difficultyWeights?: Readonly<Record<Difficulty, number>>;
 }
 
 export interface Allocation {
@@ -232,7 +234,12 @@ export function buildSchedule(input: {
   const effortOf = (allocations: Allocation[]) =>
     allocations.reduce(
       (sum, allocation) =>
-        sum + effortMinutes(allocation.minutes, deadlineById.get(allocation.deadlineId)!.difficulty),
+        sum +
+        effortMinutes(
+          allocation.minutes,
+          deadlineById.get(allocation.deadlineId)!.difficulty,
+          settings.difficultyWeights,
+        ),
       0,
     );
   for (const day of days) {

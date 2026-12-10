@@ -124,3 +124,40 @@ export const progressInputSchema = z.object({
     .max(deadlineLimits.maxHours * 60)
     .refine((value) => value % slotMinutes === 0),
 });
+
+/** Several tasks saved at once from the assistant's review list. */
+export const bulkLimits = { maxTasks: 10 } as const;
+
+export const bulkDeadlinesInputSchema = z.object({
+  tasks: z.array(deadlineInputSchema).min(1, { error: "required" }).max(bulkLimits.maxTasks, { error: "too_long" }),
+});
+
+const stepField = (limits: { min: number; max: number; step: number }) =>
+  z.coerce
+    .number({ error: "invalid_number" })
+    .int({ error: "invalid_number" })
+    .min(limits.min, { error: "too_small" })
+    .max(limits.max, { error: "too_large" })
+    .refine((value) => value % limits.step === 0, { error: "invalid_number" });
+
+export const focusSettingsInputSchema = z.object({
+  focusMinutes: stepField({ min: 15, max: 90, step: 15 }),
+  breakMinutes: stepField({ min: 5, max: 30, step: 5 }),
+});
+
+/** A finished focus session: the minutes worked and how heavy it felt. */
+export const focusSessionInputSchema = z.object({
+  deadlineId: z.uuid(),
+  minutes: z
+    .number()
+    .int()
+    .min(slotMinutes)
+    .max(deadlineLimits.maxHours * 60)
+    .refine((value) => value % slotMinutes === 0),
+  effortRating: z.number().int().min(1).max(5).nullable(),
+});
+
+export const stepToggleInputSchema = z.object({
+  stepId: z.uuid(),
+  done: z.boolean(),
+});

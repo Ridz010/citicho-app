@@ -2,15 +2,29 @@ import "server-only";
 import { cache } from "react";
 import { requireSessionUser } from "@/features/auth/server/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { startOfWeek, todayIn, type IsoDate } from "../domain/dates";
+import { addDays, startOfWeek, todayIn, type IsoDate } from "../domain/dates";
+import { dateSteps, type DatedStep } from "../domain/roadmap";
 import { buildSchedule, type Schedule } from "../domain/schedule";
+import type { StatsEntry } from "../domain/stats";
+import {
+  personalWeights,
+  summarizeHabits,
+  wellbeingAlerts,
+  type Habits,
+  type WellbeingAlert,
+} from "../domain/wellbeing";
 import {
   getProfile,
   listDeadlines,
+  listProgress,
+  listSteps,
   listWeeklyOverrides,
   type PlannerProfile,
   type StoredDeadline,
 } from "./repository";
+
+/** How far back progress is read: enough for eight weeks of statistics. */
+const historyDays = 8 * 7;
 
 /**
  * Everything a planner page needs, read once per request. Plain data only,
@@ -23,6 +37,11 @@ export interface PlannerSnapshot {
   deadlines: StoredDeadline[];
   weeklyOverrides: Record<IsoDate, number>;
   schedule: Schedule;
+  /** Roadmap steps per task id, each dated from the schedule. */
+  steps: Record<string, DatedStep[]>;
+  habits: Habits;
+  alerts: WellbeingAlert[];
+  progress: StatsEntry[];
 }
 
 export const getPlannerSnapshot = cache(async (): Promise<PlannerSnapshot> => {
@@ -32,11 +51,15 @@ export const getPlannerSnapshot = cache(async (): Promise<PlannerSnapshot> => {
 
   const profile = await getProfile(supabase, user.id, fallbackName);
   const today = todayIn(profile.timeZone);
-  const [deadlines, weeklyOverrides] = await Promise.all([
+  const [deadlines, weeklyOverrides, storedSteps, progress] = await Promise.all([
     listDeadlines(supabase, user.id),
     listWeeklyOverrides(supabase, user.id, startOfWeek(today)),
+    listSteps(supabase, user.id),
+    listProgress(supabase, user.id, addDays(today, -historyDays)),
   ]);
 
+  // The schedule weighs difficulty by how heavy past sessions really felt.
+  const habits = summarizeHabits(progress, today);
   const schedule = buildSchedule({
     today,
     deadlines,
@@ -44,7 +67,27 @@ export const getPlannerSnapshot = cache(async (): Promise<PlannerSnapshot> => {
       workDays: profile.workDays,
       defaultWeeklyMinutes: profile.weeklyCapacityMinutes,
       weeklyOverrides,
+      difficultyWeights: personalWeights(habits),
     },
+  });
+
+  const steps: Record<string, DatedStep[]> = {};
+  for (const [deadlineId, list] of Object.entries(storedSteps)) {
+    const plannedDays = schedule.days.flatMap((day) =>
+      day.allocations
+        .filter((allocation) => allocation.deadlineId === deadlineId)
+        .map((allocation) => ({ date: day.date, minutes: allocation.minutes })),
+    );
+    steps[deadlineId] = dateSteps(list, plannedDays);
+  }
+
+  const alerts = wellbeingAlerts({
+    today,
+    days: schedule.days,
+    weeks: schedule.weeks,
+    workDays: profile.workDays,
+    unplannedMinutes: schedule.unallocated.reduce((sum, item) => sum + item.minutes, 0),
+    habits,
   });
 
   return {
@@ -54,5 +97,9 @@ export const getPlannerSnapshot = cache(async (): Promise<PlannerSnapshot> => {
     deadlines,
     weeklyOverrides,
     schedule,
+    steps,
+    habits,
+    alerts,
+    progress,
   };
 });

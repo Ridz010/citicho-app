@@ -12,12 +12,16 @@ import { routes } from "@/lib/routes";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isIsoDate, isoWeekday, todayIn } from "./domain/dates";
 import {
+  bulkDeadlinesInputSchema,
   capacityLimits,
   deadlineInputSchema,
   deadlineLimits,
   dueDateProblem,
+  focusSessionInputSchema,
+  focusSettingsInputSchema,
   hoursToMinutes,
   profileInputSchema,
+  stepToggleInputSchema,
   taskStatusInputSchema,
 } from "./domain/validation";
 import { defaultDifficulty, isDifficulty, type Difficulty, type TaskStatus } from "./domain/tasks";
@@ -28,7 +32,9 @@ import {
   getDeadline,
   getProfile,
   insertDeadline,
+  insertDeadlines,
   logProgress,
+  setStepDone,
   setWeeklyOverride,
   updateDeadline as patchDeadline,
   updateProfile,
@@ -98,6 +104,54 @@ export async function createDeadline(
     return { status: "success", code: "deadline_created" };
   } catch (error) {
     return errorState(codeOf(error));
+  }
+}
+
+export type BulkCreateResult =
+  | { ok: true; data: { count: number } }
+  | { ok: false; code: string; rows?: Record<number, Record<string, string>> };
+
+/**
+ * Saves the tasks reviewed in the assistant list. Every row is checked
+ * first, so a mistake in one row saves nothing and points at that row.
+ */
+export async function createDeadlines(input: { tasks: unknown[] }): Promise<BulkCreateResult> {
+  const parsed = bulkDeadlinesInputSchema.safeParse(input);
+  if (!parsed.success) {
+    const rows: Record<number, Record<string, string>> = {};
+    for (const issue of parsed.error.issues) {
+      const [, row, field] = issue.path;
+      if (typeof row === "number" && typeof field === "string") {
+        (rows[row] ??= {})[field] ??= issue.message;
+      }
+    }
+    return { ok: false, code: "invalid_input", rows };
+  }
+
+  const { user, supabase } = await context();
+  try {
+    const today = await todayFor(supabase, user.id);
+    const rows: Record<number, Record<string, string>> = {};
+    parsed.data.tasks.forEach((task, index) => {
+      const problem = dueDateProblem(task.dueDate, today);
+      if (problem) rows[index] = { dueDate: problem };
+    });
+    if (Object.keys(rows).length) return { ok: false, code: "invalid_input", rows };
+
+    const created = await insertDeadlines(
+      supabase,
+      parsed.data.tasks.map((task) => ({
+        title: task.title,
+        description: task.description,
+        dueDate: task.dueDate,
+        estimatedMinutes: hoursToMinutes(task.estimatedHours),
+        difficulty: task.difficulty,
+      })),
+    );
+    refreshApp();
+    return { ok: true, data: { count: created.length } };
+  } catch (error) {
+    return { ok: false, code: codeOf(error) };
   }
 }
 
@@ -243,13 +297,38 @@ export async function adjustProgress(input: {
 }): Promise<MutationResult<{ completedMinutes: number; finished: boolean }>> {
   const parsed = progressSchema.safeParse(input);
   if (!parsed.success) return { ok: false, code: "invalid_input" };
+  return applyProgress(parsed.data.deadlineId, parsed.data.deltaMinutes, { source: "installment" });
+}
 
+/**
+ * End of a focus session: the minutes worked count as progress, and the
+ * rating (1 light to 5 very heavy) teaches the planner how heavy this kind
+ * of task feels to this person.
+ */
+export async function finishFocusSession(input: {
+  deadlineId: string;
+  minutes: number;
+  effortRating: number | null;
+}): Promise<MutationResult<{ completedMinutes: number; finished: boolean }>> {
+  const parsed = focusSessionInputSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, code: "invalid_input" };
+  return applyProgress(parsed.data.deadlineId, parsed.data.minutes, {
+    source: "focus",
+    effortRating: parsed.data.effortRating,
+  });
+}
+
+async function applyProgress(
+  deadlineId: string,
+  deltaMinutes: number,
+  extra: { source: "installment" | "focus"; effortRating?: number | null },
+): Promise<MutationResult<{ completedMinutes: number; finished: boolean }>> {
   const { user, supabase } = await context();
   try {
-    const current = await getDeadline(supabase, user.id, parsed.data.deadlineId);
+    const current = await getDeadline(supabase, user.id, deadlineId);
     const completedMinutes = Math.min(
       current.estimatedMinutes,
-      Math.max(0, current.completedMinutes + parsed.data.deltaMinutes),
+      Math.max(0, current.completedMinutes + deltaMinutes),
     );
     const applied = completedMinutes - current.completedMinutes;
     if (applied === 0) return { ok: true, data: { completedMinutes, finished: completedMinutes >= current.estimatedMinutes } };
@@ -269,6 +348,8 @@ export async function adjustProgress(input: {
       minutes: applied,
       difficulty: current.difficulty,
       loggedOn: await todayFor(supabase, user.id),
+      source: extra.source,
+      effortRating: extra.effortRating ?? null,
     });
     refreshApp();
     return { ok: true, data: { completedMinutes, finished } };
@@ -333,6 +414,24 @@ export async function saveProfile(
   }
 }
 
+/** How long one focus session lasts and the break after it. */
+export async function saveFocusSettings(input: {
+  focusMinutes: number;
+  breakMinutes: number;
+}): Promise<MutationResult> {
+  const parsed = focusSettingsInputSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, code: "invalid_input" };
+
+  const { user, supabase } = await context();
+  try {
+    await updateProfile(supabase, user.id, parsed.data);
+    refreshApp();
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, code: codeOf(error) };
+  }
+}
+
 const weekCapacitySchema = z.object({
   weekStart: z.string().refine((value) => isIsoDate(value) && isoWeekday(value) === 1),
   hours: z.number().min(capacityLimits.minHours).max(capacityLimits.maxHours).nullable(),
@@ -354,6 +453,24 @@ export async function saveWeekCapacity(input: {
       parsed.data.weekStart,
       parsed.data.hours === null ? null : hoursToMinutes(parsed.data.hours),
     );
+    refreshApp();
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, code: codeOf(error) };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Roadmap steps
+// ---------------------------------------------------------------------------
+
+export async function toggleStep(input: { stepId: string; done: boolean }): Promise<MutationResult> {
+  const parsed = stepToggleInputSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, code: "invalid_input" };
+
+  const { user, supabase } = await context();
+  try {
+    await setStepDone(supabase, user.id, parsed.data.stepId, parsed.data.done);
     refreshApp();
     return { ok: true };
   } catch (error) {
