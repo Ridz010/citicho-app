@@ -6,7 +6,7 @@
 | 01 · Landing page | Review per bagian mulai dari navbar, lalu hero, masalah dan manfaat, cara kerja, fitur, demo, FAQ, footer, dan review keseluruhan. | Selesai |
 | 02 · Autentikasi dan onboarding | Masuk, daftar dengan konfirmasi email, akun demo, dan sesi. | Selesai, tanpa undangan dan identitas tamu |
 | 03 · Kerangka aplikasi | Sidebar, navigasi, dan status muat, kosong, serta error. | Selesai, pemilih ruang menunggu PHASE 05 |
-| 04 · Ruang pribadi | Tenggat, kapasitas, jadwal cicil, dan beban pribadi. | Selesai, ditambah asisten GPT-4o mini |
+| 04 · Ruang pribadi | Tenggat, kapasitas, jadwal cicil, dan beban pribadi. | Selesai, ditambah papan Kanban, skor beban, asisten (banyak tugas, file tugas, roadmap, konsultasi), sesi fokus, catatan kesehatan belajar, statistik mingguan, dan panduan |
 | 05 · Ruang kolektif | Heatmap, simulator, laporan, pengaturan ruang, dan demo terisolasi. | Belum dimulai |
 | 06 · Backend | Review proposal teknologi, lalu implementasi penyimpanan, otorisasi, dan privasi. | Sebagian: Supabase untuk ruang pribadi |
 | 07 · Integrasi dan QA | Integrasi API, uji batas beban dan privasi, aksesibilitas, serta regresi. | Belum dimulai |

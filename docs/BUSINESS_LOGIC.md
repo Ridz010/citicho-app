@@ -62,7 +62,7 @@ Aturan di [`features/planner/domain/tasks.ts`](../features/planner/domain/tasks.
 - Sisa yang tidak muat ikut dihitung di minggu atribusinya, jadi minggu yang tidak cukup waktunya selalu di atas 100.
 - Tanpa jam luang, skor kosong dan UI meminta pengguna mengisinya.
 
-Bobot dipilih supaya tugas sangat sulit terasa sekitar 1,75 kali tugas sangat ringan (1,4 / 0,8). Angka ini perkiraan awal; tahap berikutnya menyesuaikannya dengan rating "seberat apa sesi ini" dari riwayat progres.
+Bobot dipilih supaya tugas sangat sulit terasa sekitar 1,75 kali tugas sangat ringan (1,4 / 0,8). Angka ini titik awal; bobot pribadi di bawah menyesuaikannya dari rating sesi fokus.
 
 ## Papan tugas
 
@@ -75,3 +75,45 @@ Bobot dipilih supaya tugas sangat sulit terasa sekitar 1,75 kali tugas sangat ri
 Membatalkan cicilan terakhir mengembalikan tugas ke Dikerjakan. Setiap cicilan yang ditandai atau dibatalkan dicatat di `progress_logs` beserta kesulitannya, sebagai dasar statistik mingguan dan kebiasaan pengguna.
 
 Untuk minggu berjalan, kapasitas tetap memakai angka satu minggu penuh walau sebagian hari sudah lewat. Ini disengaja agar status minggu tidak berubah-ubah setiap hari; dapat ditinjau ulang bersama aturan kontributor kolektif.
+
+## Roadmap tugas
+
+Aturan di [`features/planner/domain/roadmap.ts`](../features/planner/domain/roadmap.ts), diuji di `roadmap.test.ts`.
+
+- Model mengusulkan 2 sampai 8 langkah berurutan dengan ukuran relatif. Aplikasi menskalakan ukurannya ke sisa jam tugas (dibulatkan ke atas ke 30 menit), minimal satu slot per langkah, dan selisih pembulatan masuk ke langkah terbesar sehingga totalnya tepat.
+- Bila sisa jam lebih sedikit dari jumlah langkah, hanya langkah awal yang disimpan.
+- Tanggal target tidak disimpan. Setiap render, langkah yang belum selesai dijajarkan di atas cicilan terjadwal tugas itu secara berurutan; tanggal target adalah hari menit terakhir langkah itu dijadwalkan. Langkah yang tidak kebagian slot berlabel "belum ada slot".
+- Langkah berikutnya (langkah pertama yang belum dicentang) tampil di kartu tugas, di Hari ini, dan di sesi fokus. Mencentang langkah tidak mengubah jam tugas.
+
+## Sesi fokus
+
+Aturan di [`features/planner/domain/wellbeing.ts`](../features/planner/domain/wellbeing.ts).
+
+- Cicilan hari ini dipotong menjadi blok fokus sepanjang pengaturan (bawaan 30 menit) dengan jeda (bawaan 5 menit) di antaranya. Setiap jeda keempat adalah jeda panjang, tiga kali jeda biasa. Tidak ada jeda setelah blok terakhir.
+- Jeda berjalan sendiri; blok fokus berikutnya menunggu tombol Mulai. Waktu dihitung dari stempel waktu, sehingga tab di latar belakang tetap akurat.
+- Di akhir, waktu fokus yang terpakai dibulatkan ke 30 menit (minimal 30, maksimal cicilan hari ini) dan bisa diubah. Pengguna memberi rating 1 (ringan sekali) sampai 5 (berat sekali) atau melewatinya. Hasilnya dicatat sebagai progres bersumber `focus`.
+
+## Kebiasaan dan bobot pribadi
+
+- **Rasa berat per kesulitan**: rata-rata rating untuk satu tingkat kesulitan, dipakai setelah ada paling tidak 3 rating.
+- **Bobot pribadi**: `bobot × (1 + 0,1 × (rasa berat − tingkat kesulitan))`, dibulatkan dua desimal dan dibatasi 0,5 sampai 2. Contoh: tugas sedang (3) yang rata-rata dinilai 4 berbobot 1,1. Bobot ini langsung dipakai untuk skor beban harian dan mingguan.
+- Riwayat yang dibaca: 56 hari terakhir. Hari tersibuk diurutkan dari total menit per hari dalam seminggu. Rata-rata rating 7 hari terakhir dibandingkan dengan 7 hari sebelumnya.
+
+## Catatan kesehatan belajar
+
+Muncul di Hari ini, urut dari yang paling mendesak, masing-masing dengan satu tindakan:
+
+| Catatan | Syarat |
+| --- | --- |
+| Hari ini terlalu berat | Skor hari ini di atas 100. |
+| Minggu melewati batas | Salah satu dari dua minggu pertama berskor di atas 100. |
+| Kerja belum terjadwal | Ada sisa yang tidak muat (rinciannya di daftar Belum muat di jadwal). |
+| Hari padat beruntun | Tiga hari atau lebih berturut-turut dalam 7 hari ke depan berskor 90 ke atas. |
+| Sesi terasa makin berat | Rata-rata rating 7 hari terakhir naik paling tidak 0,75 dari 7 hari sebelumnya. |
+| Tidak ada hari istirahat | Ketujuh hari dipilih sebagai hari kerja. |
+
+Catatan "Jeda hari ini" selalu tampil bila ada cicilan hari ini: jumlah sesi fokus, panjang jeda, dan jeda panjangnya.
+
+## Statistik mingguan
+
+Aturan di [`features/planner/domain/stats.ts`](../features/planner/domain/stats.ts), diuji di `stats.test.ts`. Untuk minggu Senin sampai Minggu yang dipilih (6 minggu terakhir): jam kerja bersih per hari (pembatalan mengurangi, tidak pernah di bawah nol), jumlah cicilan dan berapa yang lewat sesi fokus, rata-rata rating, tugas selesai (menurut `completed_at` di zona waktu profil) dan berapa yang sebelum tenggat, serta jam yang tersisa dari tugas yang selesai lebih cepat dari perkiraan.

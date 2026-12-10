@@ -132,3 +132,22 @@ Yang ditambahkan:
 Perbaikan lain: error `Date.now()` saat prerender dari pemeriksaan token Supabase (sekarang ditandai `await io()`), strip Data simulasi yang terjepit satu kata per baris di 375 px, dan kolom kiri Hari ini yang kosong panjang.
 
 Pemeriksaan: `npm test` 42 lulus, typecheck, lint (0 error), dan build lulus. Uji browser dengan migrasi kedua tercatat di [catatan pengujian](TESTING.md).
+
+## 11 Desember 2026 · Revisi dashboard, tahap 2
+
+Product Owner menambahkan empat permintaan sebelum tahap 2: tugas bisa dimasukkan dari file dan dinilai kesulitannya oleh AI, fitur yang membantu menyelesaikan pekerjaan (bukan hanya melihatnya), beberapa tugas sekaligus dengan tenggat masing-masing, dan roadmap pengerjaan dari AI. Keempatnya dikerjakan bersama tahap 2.
+
+Yang ditambahkan:
+
+- **Beberapa tugas atau file.** Panel Tambah tugas punya dua cara: Satu tugas, atau Beberapa tugas atau file. Daftar teks atau file (PDF, Word, teks, foto) menjadi baris tinjauan, satu per tugas, masing-masing dengan tenggat, jam, kesulitan, dan alasan kesulitannya. Baris bisa diubah, dihapus, atau ditambah manual, lalu disimpan sekaligus. File tidak disimpan.
+- **Roadmap.** Tombol Roadmap di setiap kartu tugas. Asisten memecah tugas jadi langkah kecil seukuran sisa jam; tanggal tiap langkah diambil dari jadwal cicilan. Langkah berikutnya tampil di kartu, di Hari ini, dan di sesi fokus.
+- **Sesi fokus** (efisiensi kerja). Tombol Mulai fokus di setiap cicilan hari ini: timer kerja dan jeda terjadwal, jeda panjang tiap empat sesi, hitung mundur di judul tab, lalu rating seberapa berat sesinya. Panjang sesi dan jeda diatur di Pengaturan.
+- **Belajar dari kebiasaan.** Rating sesi mengubah bobot kesulitan di skor beban setelah 3 rating per tingkat.
+- **Catatan untukmu** di Hari ini: peringatan beban berlebih dengan satu tindakan, dan rencana jeda hari ini.
+- **Statistik mingguan**: jam kerja, cicilan, tugas selesai, rasa berat rata-rata, grafik per hari, dan tabel bobot pribadi.
+- **Tanya asisten**: konsultasi yang membaca tugas, skor beban, roadmap, dan kebiasaan, tersimpan sampai dihapus.
+- **Panduan**: alur pemakaian dan semua aturan di balik angka, dengan tautan ke halaman terkait.
+
+Migrasi ketiga `20261212000000_roadmap_focus_and_assistant.sql` sudah dijalankan Product Owner dan diverifikasi.
+
+Pemeriksaan: `npm test` 70 lulus, typecheck, lint (0 error), build lulus. Uji browser tercatat di [catatan pengujian](TESTING.md).

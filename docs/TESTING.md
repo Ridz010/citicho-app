@@ -74,3 +74,28 @@ Belum diuji: email konfirmasi pendaftaran sampai tautan diklik (perlu kotak masu
 | 375 dan 320 px | Hari ini, Tugas, dan Jadwal tanpa overflow horizontal. |
 | Tema gelap | Papan dan kartu terbaca; tangkapan layar diperiksa. |
 | Console | Tidak ada error di seluruh alur. |
+
+## Revisi tahap 2: file, roadmap, sesi fokus, statistik, konsultasi
+
+11 Desember 2026, build produksi di `localhost:3100`, Edge headless, akun demo, basis data setelah migrasi ketiga. Asisten memakai model gratis `nvidia/nemotron-3.5-super-vl:free`.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `npm test` | 70 uji lulus, termasuk roadmap (skala menit, penanggalan dari jadwal), sesi fokus dan jeda, kebiasaan dan bobot pribadi, catatan kesehatan belajar, statistik mingguan, draf banyak tugas, deteksi jenis file dari byte, dan pembersihan jawaban konsultasi. |
+| Hari ini | Catatan untukmu tampil (hari berat, minggu melewati batas, hari padat beruntun, jeda hari ini). Langkah berikutnya tampil di bawah tugas. |
+| Sesi fokus | Mulai, hitung mundur (29:58 setelah 2 detik), judul tab ikut berubah, jeda, lewati bagian (pesan "Waktunya jeda"), selesai sekarang, rating "Berat", simpan: progres tercatat. |
+| Roadmap demo | 4 langkah, langkah pertama selesai, target tanggal dari jadwal. Centang dan batal centang langkah tersimpan. |
+| Roadmap AI | Esai: 8 langkah dengan target 14 dan 15 Desember. |
+| Banyak tugas dari teks | 3 baris, tenggat tiap tugas terbaca (15 Desember untuk yang pertama), 3 alasan kesulitan. Baris kosong manual ditandai "Wajib diisi." dan tidak ada yang tersimpan; setelah dihapus, 3 tugas tersimpan dan muncul di papan. |
+| File PDF | 2 tugas: halaman login (18 Des, kesulitan 3) dan laporan performa (28 Des, kesulitan 4), dengan alasan. |
+| File DOCX | 1 tugas statistika (16 Des, kesulitan 3). |
+| Foto (PNG) | Percobaan pertama: OpenRouter 504 (provider gratis kehabisan waktu, cadangan sedang dibatasi). Sejak itu 502 dan 504 ditampilkan sebagai "model gratis sedang ramai". Percobaan ulang: 2 tugas terbaca dari gambar. |
+| File palsu `.docx` | Ditolak sebelum model dipanggil: "Jenis file ini belum bisa dibaca". |
+| Statistik | Minggu ini 2,5 j, 3 cicilan (3 lewat fokus), 1 tugas selesai, rasa berat 4,3. Tujuh batang, ganti ke minggu lalu, tabel bobot (sedang ×1,08, sangat sulit ×1,35). |
+| Konsultasi | Jawaban menyebut tugas, tenggat, dan langkah roadmap yang benar; tetap ada setelah muat ulang; Hapus percakapan bekerja. |
+| Panduan | 7 bagian, tautan isi menggulir ke bagian, tautan ke halaman Tugas bekerja. |
+| Pengaturan sesi fokus | 45/10 menit tersimpan dan dipakai catatan Jeda hari ini, lalu dikembalikan ke 30/5. |
+| Navigasi | Hari ini, Tugas, Jadwal Cicil, Statistik, Tanya asisten, Panduan, Pengaturan; semua punya halaman. |
+| Lebar 375 dan 320 px | Tidak ada overflow horizontal di keenam halaman aplikasi dan di panel banyak tugas. |
+| Tema gelap dan terang | Hari ini, Statistik, Tugas, Tanya asisten, Panduan diperiksa lewat tangkapan layar. |
+| Console | Tidak ada error. |

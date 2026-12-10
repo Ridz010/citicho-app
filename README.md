@@ -2,7 +2,7 @@
 
 CitiCho membantu pengguna menjawab satu pertanyaan: apa yang bisa saya cicil hari ini dengan waktu yang saya punya? Pengguna mengumpulkan tenggat di satu tempat, melihat jadwal pribadi, dan menyesuaikan rencana ketika waktunya berubah.
 
-Repository ini berisi landing page di `/`, autentikasi (`/login`, `/signup`), dan aplikasi pribadi di `/dashboard` yang tersambung ke Supabase serta asisten AI lewat OpenRouter. Modelnya diatur dari `.env.local`; bawaannya model gratis `nvidia/nemotron-3.5-super-vl:free`, dan `openai/gpt-4o-mini` bisa dipakai setelah akun OpenRouter berisi kredit.
+Repository ini berisi landing page di `/`, autentikasi (`/login`, `/signup`), dan aplikasi pribadi di `/dashboard` yang tersambung ke Supabase serta asisten AI lewat OpenRouter. Halaman aplikasi: Hari ini (cicilan, sesi fokus, catatan kesehatan belajar), Tugas (papan Kanban dan roadmap), Jadwal Cicil, Statistik mingguan, Tanya asisten, Panduan, dan Pengaturan. Modelnya diatur dari `.env.local`; bawaannya model gratis `nvidia/nemotron-3.5-super-vl:free`, dan `openai/gpt-4o-mini` bisa dipakai setelah akun OpenRouter berisi kredit.
 
 ## Menjalankan proyek
 
@@ -13,6 +13,7 @@ Lingkungan pengembangan memakai Node.js 24.9.0 dan npm.
 3. Buat tabel database: buka Supabase Dashboard > SQL Editor, lalu jalankan isi setiap file di [`supabase/migrations/`](supabase/migrations/) secara berurutan menurut namanya:
    1. `20261210000000_personal_planner.sql`: profil, tugas, kapasitas mingguan, kuota asisten.
    2. `20261211000000_task_board_and_progress.sql`: kesulitan, catatan, kolom Kanban, dan riwayat progres.
+   3. `20261212000000_roadmap_focus_and_assistant.sql`: langkah roadmap, panjang sesi fokus, percakapan asisten, dan sumber riwayat progres.
 
    Dengan Supabase CLI yang sudah ditautkan, cukup `npx supabase db push`.
 4. Tambahkan `http://localhost:3000/auth/callback` (dan alamat produksi) ke Supabase > Authentication > URL Configuration > Redirect URLs agar tautan konfirmasi email bekerja.
@@ -38,7 +39,16 @@ Halaman Masuk menampilkan akun demo bersama beserta tombol masuk satu klik:
 | --- | --- |
 | `demo@citicho.app` | `cicil-sedikit-2026` |
 
-Akun dibuat otomatis oleh server pada percobaan masuk pertama, lalu diisi lima tenggat contoh yang tanggalnya relatif terhadap hari ini. Semua layar menampilkan pita **Data simulasi** dengan tombol Reset. Akun ini dipakai bersama, jadi pengunjung bisa saling melihat perubahan. Keputusan dan risikonya dicatat di [arsitektur](docs/ARCHITECTURE.md#akun-demo).
+Akun dibuat otomatis oleh server pada percobaan masuk pertama, lalu diisi enam tugas contoh yang tanggalnya relatif terhadap hari ini, satu roadmap, dan riwayat sesi fokus dua minggu terakhir supaya Statistik dan kebiasaan langsung terisi. Semua layar menampilkan pita **Data simulasi** dengan tombol Reset. Akun ini dipakai bersama, jadi pengunjung bisa saling melihat perubahan. Keputusan dan risikonya dicatat di [arsitektur](docs/ARCHITECTURE.md#akun-demo).
+
+## Asisten AI
+
+Asisten memakai model gratis lewat OpenRouter, dengan batas 20 permintaan per jam per akun. Yang bisa dilakukan:
+
+- **Satu kalimat** menjadi formulir tugas yang terisi.
+- **Beberapa tugas sekaligus** dari daftar teks atau **file tugas** (PDF, Word `.docx`, `.txt`/`.md`, atau foto PNG/JPG/WebP, maks. 4 MB). Tiap tugas mendapat tenggat, jam, dan tingkat kesulitan beserta alasannya; semuanya bisa diubah sebelum disimpan. Jenis file diperiksa dari byte awalnya. Teks PDF dibaca dengan `unpdf`, Word dengan `mammoth`, dan foto dikirim ke model visi. File hanya ada di memori selama permintaan dan tidak disimpan.
+- **Roadmap**: satu tugas dipecah jadi 2 sampai 8 langkah; tanggal tiap langkah diambil dari jadwal cicilan.
+- **Saran mingguan** dan **konsultasi** yang membaca tugas, skor beban, dan kebiasaan dari riwayat sesi fokus.
 
 ## Struktur folder
 

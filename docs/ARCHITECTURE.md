@@ -112,6 +112,19 @@ Mutasi berjalan lewat Server Action: tombol "Selesai dicicil" memanggil `adjustP
 - **Pesan pendaftaran tidak membocorkan akun.** Email baru dan email terdaftar mendapat jawaban yang sama ("cek kotak masuk").
 - **Asisten diperlakukan sebagai sumber tak tepercaya.** Teks pengguna dikirim sebagai pesan user, bukan bagian aturan. Jawaban dibatasi skema JSON, divalidasi ulang dengan zod, dipangkas, dan tanggal di luar rentang dibuang. Asisten hanya mengisi formulir; penyimpanan tetap butuh tombol Simpan. Kuota 20 permintaan per jam per akun dicatat di tabel `ai_requests` sebelum model dipanggil.
 
+- **File tugas tidak disimpan.** `analyzeTaskFile` menerima file lewat `FormData` (batas body Server Action dinaikkan ke 5 MB di `next.config.ts`, file maksimal 4 MB). Jenis file ditentukan dari byte awal, bukan nama atau MIME dari browser; arsip zip hanya diterima bila bernama `.docx`. Teks diekstrak di memori, dipotong 12.000 karakter, dan isi file diberi label data, bukan instruksi.
+- **Riwayat dan langkah hanya untuk tugas sendiri.** Kebijakan insert `progress_logs` dan `task_steps` memeriksa bahwa tugas yang dirujuk milik pengguna yang sama, sehingga `deadline_id` milik orang lain tidak bisa disisipkan.
+
+### Snapshot dan modul baru
+
+`getPlannerSnapshot()` membaca profil, tugas, kapasitas, langkah roadmap, dan riwayat progres 56 hari sekali per permintaan, lalu menghitung di domain: kebiasaan (`summarizeHabits`), bobot pribadi, jadwal dengan bobot itu, tanggal target langkah (`dateSteps`), dan catatan kesehatan belajar (`wellbeingAlerts`). Statistik dihitung di komponen dari riwayat yang sama dengan `weekStats`.
+
+| Modul | Isi |
+| --- | --- |
+| `features/planner/domain/roadmap.ts`, `wellbeing.ts`, `stats.ts` | Aturan roadmap, sesi fokus, kebiasaan, catatan, statistik. |
+| `features/assistant/drafts.ts`, `roadmap.ts`, `consult.ts`, `file-kind.ts` | Prompt, skema JSON, dan pembersihan jawaban untuk banyak tugas, roadmap, konsultasi; deteksi jenis file. |
+| `features/assistant/server/file-text.ts`, `messages.ts` | Ekstraksi teks file (unpdf, mammoth) dan penyimpanan percakapan. |
+
 ### Akun demo
 
 Ruang Demo pada rancangan awal memakai salinan data per pengunjung. Untuk fase ini dipilih **satu akun demo bersama** karena permintaan Product Owner adalah akun demo yang bisa dipakai juri, dan anonymous sign-in Supabase belum aktif di proyek.

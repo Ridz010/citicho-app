@@ -74,3 +74,17 @@ Setiap layar data punya tiga keadaan: skeleton (`PageSkeleton`) selama data di-s
 | Papan | Tiga kolom `board-column` di atas `surface`; kartu `task-card` di atas `paper` dengan bayangan kontrol. Kartu pertama di kolom aktif mendapat bayangan 4 px. | Satu titik fokus per kolom: kartu yang perlu dikerjakan lebih dulu. Kolom menjadi garis putus-putus saat kartu diseret di atasnya. |
 | Skor beban | Angka Archivo Black besar, penggaris 10 ruas berwarna status, lalu arti dalam satu kalimat. | Angka saja tidak bermakna bagi orang awam; penggaris memperlihatkan seberapa penuh, kalimat menjelaskan apa yang harus dilakukan. |
 | Panduan tiga langkah | Lembar `paper-sheet` fokus berisi daftar bernomor; langkah selesai dicoret dan dicentang. | Menunjukkan posisi pengguna baru dan satu tombol untuk langkah berikutnya, lalu hilang sendiri. |
+
+### Roadmap, sesi fokus, catatan, statistik, konsultasi (revisi tahap 2)
+
+Dial tetap ENERGY 2 / RHYTHM 2 / MOTION 2. Aksen kuning tetap satu per layar.
+
+| Komponen | Bentuk | Alasan |
+| --- | --- | --- |
+| Pilihan cara menambah | Dua radio bawaan yang tampil seperti pelat tekan papan/daftar. | Pola yang sudah dikenal di halaman Tugas; tombol panah bergerak di antara keduanya. |
+| Baris tinjauan tugas | Lembar `paper` bergaris tinta, satu per tugas, dengan meter kesulitan di bawah pilihan dan alasan kesulitan sebagai kalimat. | Setiap usulan AI terlihat bisa diubah sebelum disimpan, dan alasannya bisa diperiksa. |
+| Roadmap | Daftar langkah bergaris putus-putus dengan kotak centang bawaan 44 px; langkah berikutnya diberi tag kuning bertinta gelap. | Tag memakai aksen yang sama dengan "hari ini" di grafik, dan teks gelap di atas kuning tetap terbaca di kedua tema. |
+| Sesi fokus | Hitung mundur Archivo Black besar, lalu jalur blok (fokus bergaris penuh, jeda putus-putus, yang sedang berjalan kuning). Rating berupa lima kartu angka dengan kata. | Jalur blok memakai bahasa sel yang sama dengan jadwal; garis putus-putus berarti "bukan kerja" di semua komponen. |
+| Catatan untukmu | Satu lembar di kolom kanan Hari ini. Bila ada peringatan, tepi atasnya putus-putus seperti sobekan blok catatan. | Peringatan tidak mendorong Cicilan hari ini (titik fokus) keluar dari layar pertama. |
+| Grafik jam per hari | Satu seri, batang tipis maks. 36 px dengan ujung atas membulat 4 px di atas garis dasar; hari ini kuning. Nilai ditulis di bawah tiap batang, tanpa legenda; tabel tersembunyi untuk pembaca layar dan `title` per batang. | Satu seri tidak butuh legenda; label langsung dan tabel menjamin angka tidak hanya disampaikan lewat tinggi batang. |
+| Percakapan | Pertanyaan rata kanan di `surface`, jawaban rata kiri di `paper` dengan bayangan kontrol. | Membedakan siapa yang berbicara tanpa warna baru. |
