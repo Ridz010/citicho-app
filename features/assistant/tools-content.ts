@@ -6,9 +6,34 @@ import type { Language } from "@/lib/preferences";
  * codes that only these tools return live here too.
  */
 export interface ToolsContent {
-  composer: { single: string; batch: string; label: string };
+  composer: {
+    label: string;
+    question: string;
+    intro: string;
+    choices: Record<"manual" | "sentence" | "file", { title: string; body: string }>;
+    pickFirst: string;
+    step: (n: number) => string;
+    sentenceStep: string;
+    formStep: string;
+    titleHint: string;
+  };
   batch: {
     intro: string;
+    sourceLabel: string;
+    sources: { file: string; text: string };
+    sourceStep: string;
+    reviewStep: string;
+    notAttached: string;
+    offline: {
+      action: string;
+      hint: string;
+      /** Why the assistant could not read it, keyed by its error code. */
+      reasons: Record<"quota" | "rate_limited" | "other", string>;
+      fellBack: (reason: string) => string;
+      chosen: string;
+      ocrLoading: string;
+      ocrReading: (percent: number) => string;
+    };
     textLabel: string;
     textPlaceholder: string;
     textSubmit: string;
@@ -82,10 +107,52 @@ export interface ToolsContent {
 
 export const toolsContent: Record<Language, ToolsContent> = {
   id: {
-    composer: { single: "Satu tugas", batch: "Beberapa tugas atau file", label: "Cara menambah tugas" },
+    composer: {
+      label: "Cara menambah tugas",
+      question: "Mau menambah tugas dengan cara apa?",
+      intro: "Ketiga cara berakhir di formulir yang bisa kamu periksa dulu. Tidak ada yang tersimpan sebelum kamu menekan Simpan.",
+      choices: {
+        manual: {
+          title: "Isi sendiri",
+          body: "Kamu sudah tahu nama tugas, tenggat, dan kira-kira butuh berapa jam.",
+        },
+        sentence: {
+          title: "Ceritakan ke asisten",
+          body: "Tulis satu kalimat seperti “Laporan basis data kumpul Jumat, 6 jam”. Asisten mengisi formulirnya.",
+        },
+        file: {
+          title: "Dari file atau daftar",
+          body: "Punya file soal (PDF, Word, foto) atau banyak tugas sekaligus. Asisten memecahnya jadi beberapa tugas, dan tetap bisa dibaca tanpa AI saat kuotanya habis.",
+        },
+      },
+      pickFirst: "Pilih salah satu cara di atas untuk mulai.",
+      step: (n) => `Langkah ${n}`,
+      sentenceStep: "Tulis tugasmu dalam satu kalimat",
+      formStep: "Periksa formulir, lalu simpan",
+      titleHint: "Cukup nama singkatnya. File soal tidak diunggah di sini, pakai cara “Dari file atau daftar”.",
+    },
     batch: {
       intro:
         "Tempel daftar tugas atau unggah file tugas. Asisten memisahkan tiap tugas, menebak tenggat dan jamnya, lalu menilai seberapa sulit beserta alasannya. Semua bisa kamu ubah sebelum disimpan.",
+      sourceLabel: "Sumber tugas",
+      sources: { file: "Unggah file soal", text: "Tempel teks daftar" },
+      sourceStep: "Pilih file atau tempel daftar tugasnya",
+      reviewStep: "Periksa tiap tugas, lalu simpan semuanya",
+      notAttached:
+        "File tidak dilampirkan ke tugas. Asisten hanya membaca isinya untuk membuat daftar tugas, lalu file dibuang.",
+      offline: {
+        action: "Baca tanpa AI",
+        hint: "Tanpa kuota asisten: teks dipisah dengan aturan sederhana, foto dibaca dengan OCR di perangkatmu. Tenggat dan jam hanya terisi bila tertulis jelas.",
+        reasons: {
+          quota: "Kuota asisten sedang habis.",
+          rate_limited: "Batas permintaan asisten per jam tercapai.",
+          other: "Asisten sedang tidak bisa dipakai.",
+        },
+        fellBack: (reason) => `${reason} Jadi teksnya dibaca langsung tanpa AI. Periksa tiap baris sebelum menyimpan.`,
+        chosen: "Dibaca tanpa AI di perangkatmu. Tenggat dan jam hanya terisi bila tertulis jelas, jadi periksa tiap baris.",
+        ocrLoading: "Menyiapkan pembaca teks foto. Pertama kali perlu mengunduh beberapa MB…",
+        ocrReading: (percent) => `Membaca teks dari foto… ${percent}%`,
+      },
       textLabel: "Tempel daftar tugas",
       textPlaceholder:
         "Laporan praktikum basis data kumpul Jumat\nKuis kalkulus Senin depan, bab 4 dan 5\nEsai PKN 1.500 kata tanggal 20",
@@ -176,13 +243,58 @@ export const toolsContent: Record<Language, ToolsContent> = {
       not_found: "Tugas tidak ditemukan. Muat ulang halaman.",
       save_failed: "Tidak bisa menyimpan. Coba lagi.",
       too_long_text: "Paling banyak 4.000 karakter.",
+      ocr_failed: "Foto tidak bisa dibaca. Pastikan tulisannya jelas, terang, dan tidak miring.",
+      local_empty: "Tidak ada tugas yang bisa dikenali. Coba tempel teksnya, atau tambah baris kosong dan isi sendiri.",
+      needs_ocr: "File ini perlu dibaca sebagai foto.",
     },
   },
   en: {
-    composer: { single: "One task", batch: "Several tasks or a file", label: "How to add tasks" },
+    composer: {
+      label: "How to add tasks",
+      question: "How do you want to add a task?",
+      intro: "All three ways end in a form you can check first. Nothing is saved until you press Save.",
+      choices: {
+        manual: {
+          title: "Fill it in myself",
+          body: "You already know the task name, the due date and roughly how many hours it needs.",
+        },
+        sentence: {
+          title: "Tell the assistant",
+          body: "Write one sentence like “Database report due Friday, 6 hours”. The assistant fills in the form.",
+        },
+        file: {
+          title: "From a file or a list",
+          body: "Have an assignment file (PDF, Word, photo) or many tasks at once. The assistant splits it into tasks, and it can still be read without the AI when the quota runs out.",
+        },
+      },
+      pickFirst: "Pick one of the ways above to start.",
+      step: (n) => `Step ${n}`,
+      sentenceStep: "Describe your task in one sentence",
+      formStep: "Check the form, then save",
+      titleHint: "Just a short name. Assignment files are not uploaded here; use “From a file or a list”.",
+    },
     batch: {
       intro:
         "Paste a list of tasks or upload an assignment file. The assistant separates each task, guesses its due date and hours, and rates how hard it is with a reason. You can change everything before saving.",
+      sourceLabel: "Where the tasks come from",
+      sources: { file: "Upload an assignment file", text: "Paste a text list" },
+      sourceStep: "Choose a file or paste the task list",
+      reviewStep: "Check each task, then save them all",
+      notAttached:
+        "The file is not attached to a task. The assistant only reads it to make the task list, then the file is discarded.",
+      offline: {
+        action: "Read without AI",
+        hint: "No assistant quota needed: text is split with simple rules and photos are read with OCR on your device. Due dates and hours are only filled in when written plainly.",
+        reasons: {
+          quota: "The assistant's quota is used up.",
+          rate_limited: "The assistant's hourly request limit was reached.",
+          other: "The assistant cannot be used right now.",
+        },
+        fellBack: (reason) => `${reason} So the text was read directly, without the AI. Check every row before saving.`,
+        chosen: "Read without the AI, on your device. Due dates and hours are only filled in when written plainly, so check every row.",
+        ocrLoading: "Getting the photo reader ready. The first time downloads a few MB…",
+        ocrReading: (percent) => `Reading the text in the photo… ${percent}%`,
+      },
       textLabel: "Paste a task list",
       textPlaceholder:
         "Database lab report due Friday\nCalculus quiz next Monday, chapters 4 and 5\nCivics essay 1,500 words on the 20th",
@@ -273,6 +385,9 @@ export const toolsContent: Record<Language, ToolsContent> = {
       not_found: "Task not found. Reload the page.",
       save_failed: "Could not save. Try again.",
       too_long_text: "At most 4,000 characters.",
+      ocr_failed: "The photo could not be read. Make sure the writing is sharp, well lit and straight.",
+      local_empty: "No task could be recognised. Paste the text instead, or add an empty row and fill it in.",
+      needs_ocr: "This file has to be read as a photo.",
     },
   },
 };

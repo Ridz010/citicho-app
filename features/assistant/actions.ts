@@ -28,7 +28,7 @@ import {
   type TaskDraft,
 } from "./drafts";
 import { buildRoadmapPrompt, normalizeRoadmap, roadmapJsonSchema } from "./roadmap";
-import { readAssignmentFile } from "./server/file-text";
+import { readAssignmentFile, readAssignmentText } from "./server/file-text";
 import { appendExchange, clearMessages, listMessages } from "./server/messages";
 import {
   assistantFeature,
@@ -221,6 +221,17 @@ export async function analyzeTaskFile(formData: FormData): Promise<AssistantResu
   const blocked = await reserve(assistantFeature.analyzeFile);
   if (blocked) return { ok: false, code: blocked };
   return draftMany(snapshot, file.content, language, "file");
+}
+
+/**
+ * The text of a PDF, Word or text file without asking the model, for the
+ * offline reader in the browser. It uses no assistant quota, so it keeps
+ * working when the quota or the model is gone. Photos return "needs_ocr":
+ * the browser reads them with OCR instead.
+ */
+export async function extractTaskFileText(formData: FormData): Promise<{ ok: true; text: string } | { ok: false; code: string }> {
+  await requireSessionUser();
+  return readAssignmentText(formData.get("file"));
 }
 
 // ---------------------------------------------------------------------------

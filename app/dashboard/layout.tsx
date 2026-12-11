@@ -8,6 +8,7 @@ import { Toaster } from "@/components/ui/sonner";
 import AccountSlot from "@/features/planner/components/AccountSlot";
 import { DeadlineComposerProvider } from "@/features/planner/components/DeadlineComposer";
 import "@/features/planner/components/planner.css";
+import "@/features/planner/components/progress.css";
 
 /**
  * App shell. Everything here is static except the account slot, which reads

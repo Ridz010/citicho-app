@@ -14,6 +14,7 @@ import {
 import { benefitsContent, type BenefitNote } from "../content/benefits";
 import { sectionIds } from "../content/localized";
 import SectionHeading from "../components/SectionHeading";
+import StickerField from "../components/StickerField";
 import { CapacityGauge, MovedSession } from "../illustrations/BenefitDrawings";
 import { HandArrow } from "../illustrations/Doodles";
 import { flightStopProps, flightStopQuery } from "../model/flight";
@@ -83,6 +84,13 @@ export default function BenefitsSection() {
       className="benefits-section"
       aria-labelledby="benefits-title"
     >
+      <StickerField
+        items={[
+          { kind: "burst", at: { top: "2rem", right: "6%" }, size: 5, rotate: 10 },
+          { kind: "smile", at: { top: "5.5rem", right: "17%" }, size: 3, rotate: 8, wide: true },
+          { kind: "heart", at: { bottom: "1.5rem", left: "-1rem" }, size: 3.25, rotate: -14, wide: true },
+        ]}
+      />
       <SectionHeading
         id="benefits-title"
         tag={content.label}

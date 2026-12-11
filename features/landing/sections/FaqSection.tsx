@@ -12,6 +12,7 @@ import {
   scrollStart,
 } from "@/lib/motion";
 import SectionHeading from "../components/SectionHeading";
+import StickerField from "../components/StickerField";
 import { faqContent } from "../content/faq";
 import { sectionIds } from "../content/localized";
 import { QuestionDoodle } from "../illustrations/Doodles";
@@ -70,6 +71,12 @@ export default function FaqSection() {
       className="faq-section"
       aria-labelledby="faq-title"
     >
+      <StickerField
+        items={[
+          { kind: "burst", at: { bottom: "2.5rem", left: "30%" }, size: 4.5, fill: "var(--first-colors-of-spring)", rotate: -6, wide: true },
+          { kind: "sparkle", at: { bottom: "9rem", left: "22%" }, size: 2.75, fill: "var(--mantis)", rotate: 10, wide: true },
+        ]}
+      />
       <div className="faq-aside">
         <SectionHeading
           id="faq-title"

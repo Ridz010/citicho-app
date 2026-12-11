@@ -12,6 +12,7 @@ export interface PlannerContent {
     deadlines: string;
     schedule: string;
     stats: string;
+    wrapped: string;
     assistant: string;
     guide: string;
     settings: string;
@@ -139,6 +140,7 @@ export const plannerContent: Localized<PlannerContent> = {
       deadlines: "Tugas",
       schedule: "Jadwal Cicil",
       stats: "Statistik",
+      wrapped: "Wrapped",
       assistant: "Tanya asisten",
       guide: "Panduan",
       settings: "Pengaturan",
@@ -323,6 +325,7 @@ export const plannerContent: Localized<PlannerContent> = {
       deadlines: "Tasks",
       schedule: "Installment plan",
       stats: "Statistics",
+      wrapped: "Wrapped",
       assistant: "Ask the assistant",
       guide: "Guide",
       settings: "Settings",

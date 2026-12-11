@@ -19,6 +19,7 @@ export interface HeroContent {
   demoAction: string;
   demoPending: string;
   signUpAction: string;
+  dashboardAction: string;
   planner: {
     taskName: string;
     sampleLabel: string;
@@ -52,6 +53,7 @@ export const heroContent: Localized<HeroContent> = {
     demoAction: "Coba akun demo",
     demoPending: "Membuka akun demo...",
     signUpAction: "Buat akun gratis",
+    dashboardAction: "Lanjut ke Dashboard",
     planner: {
       taskName: "Laporan Basis Data",
       sampleLabel: "Data simulasi",
@@ -102,6 +104,7 @@ export const heroContent: Localized<HeroContent> = {
     demoAction: "Try the demo account",
     demoPending: "Opening the demo account...",
     signUpAction: "Create a free account",
+    dashboardAction: "Continue to Dashboard",
     planner: {
       taskName: "Database report",
       sampleLabel: "Simulated data",

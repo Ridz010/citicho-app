@@ -17,6 +17,7 @@ export interface DemoBandContent {
   action: string;
   pending: string;
   credentialsLink: string;
+  dashboardAction: string;
   preview: {
     sampleLabel: string;
     title: string;
@@ -40,6 +41,7 @@ export const demoBandContent: Localized<DemoBandContent> = {
     action: "Masuk dengan akun demo",
     pending: "Membuka akun demo...",
     credentialsLink: "Lihat email dan kata sandinya",
+    dashboardAction: "Kembali ke Dashboard",
     preview: {
       sampleLabel: "Data simulasi",
       title: "Hari ini",
@@ -63,6 +65,7 @@ export const demoBandContent: Localized<DemoBandContent> = {
     action: "Sign in to the demo account",
     pending: "Opening the demo account...",
     credentialsLink: "See its email and password",
+    dashboardAction: "Back to Dashboard",
     preview: {
       sampleLabel: "Simulated data",
       title: "Today",

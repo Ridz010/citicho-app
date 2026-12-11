@@ -8,6 +8,8 @@ export interface AssistantContent {
     submit: string;
     pending: string;
     filled: string;
+    /** The assistant could not answer, so the sentence was read by rules. */
+    filledLocally: string;
     checkNotes: string;
     missingDate: string;
     missingHours: string;
@@ -38,6 +40,7 @@ export const assistantContent: Record<Language, AssistantContent> = {
       submit: "Isi formulir",
       pending: "Membaca kalimat…",
       filled: "Formulir terisi. Periksa sebelum menyimpan.",
+      filledLocally: "Asisten sedang tidak bisa dipakai, jadi kalimatnya dibaca tanpa AI. Periksa formulirnya sebelum menyimpan.",
       checkNotes: "Perlu dicek:",
       missingDate: "Tanggal tenggat tidak ditemukan, isi sendiri.",
       missingHours: "Perkiraan jam tidak ditemukan, isi sendiri.",
@@ -74,6 +77,7 @@ export const assistantContent: Record<Language, AssistantContent> = {
       submit: "Fill in the form",
       pending: "Reading your sentence…",
       filled: "Form filled in. Check it before saving.",
+      filledLocally: "The assistant cannot be used right now, so the sentence was read without the AI. Check the form before saving.",
       checkNotes: "Worth checking:",
       missingDate: "No due date found, add it yourself.",
       missingHours: "No hour estimate found, add it yourself.",

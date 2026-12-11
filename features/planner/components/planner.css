@@ -494,7 +494,7 @@
   outline-offset: 2px;
 }
 
-/* "atau" between the two inputs, on a ruled line. */
+/* Three ways to add a task: cards that say when each one fits. */
 .batch-or {
   display: flex;
   align-items: center;
@@ -539,15 +539,6 @@
 }
 
 /* One reviewed task: a loose paper slip, lighter than a board card. */
-.batch-row {
-  display: grid;
-  gap: 1rem;
-  padding: 0.85rem;
-  border: 2px solid var(--foreground);
-  border-radius: var(--radius-sm);
-  background: var(--paper);
-}
-
 /* --- Roadmap ------------------------------------------------------------- */
 
 .roadmap {

@@ -12,7 +12,10 @@ import {
   motionStagger,
 } from "@/lib/motion";
 import DeadlinePlanner from "../components/DeadlinePlanner";
+import { Button } from "@/components/ui/button";
+import { useSignedIn } from "@/features/auth/components/SessionHint";
 import DemoSignIn from "../components/DemoSignIn";
+import StickerField from "../components/StickerField";
 import { heroContent } from "../content/hero";
 import { ClockDoodle } from "../illustrations/Doodles";
 import { sectionIds } from "../content/localized";
@@ -36,6 +39,7 @@ const clockPivot = "60 64";
 export default function LandingHero() {
   const language = useLanguage();
   const content = heroContent[language];
+  const signedIn = useSignedIn();
   const heroRef = useRef<HTMLElement>(null);
   // Keep the clock glued to the last word so it never wraps onto its own line.
   const titleBreak = content.titleLine.lastIndexOf(" ");
@@ -118,6 +122,14 @@ export default function LandingHero() {
       className="landing-hero"
       aria-labelledby="hero-title"
     >
+      <StickerField
+        items={[
+          { kind: "bulb", at: { top: "1rem", left: "41%" }, size: 5.5, rotate: -10, wide: true },
+          { kind: "sparkle", at: { top: "-0.25rem", right: "-1rem" }, size: 3.75, rotate: 8 },
+          { kind: "smile", at: { bottom: "1.5rem", left: "38%" }, size: 3, rotate: -6, wide: true },
+          { kind: "burst", at: { bottom: "-1.75rem", right: "38%" }, size: 4, rotate: 14, wide: true },
+        ]}
+      />
       <div className="hero-copy">
         <h1 id="hero-title" className="hero-headline">
           <span className="hero-line">
@@ -137,10 +149,18 @@ export default function LandingHero() {
         </h1>
         <p className="hero-body">{content.body}</p>
         <div className="hero-actions">
-          <DemoSignIn label={content.demoAction} pendingLabel={content.demoPending} />
-          <Link href={routes.signup} className="hero-text-link">
-            {content.signUpAction}
-          </Link>
+          {signedIn ? (
+            <Button asChild variant="secondary" size="lg" className="min-h-11">
+              <Link href={routes.dashboard}>{content.dashboardAction}</Link>
+            </Button>
+          ) : (
+            <>
+              <DemoSignIn label={content.demoAction} pendingLabel={content.demoPending} />
+              <Link href={routes.signup} className="hero-text-link">
+                {content.signUpAction}
+              </Link>
+            </>
+          )}
         </div>
       </div>
       <div className="hero-planner">

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { recentWeekStarts, weekStats, type StatsEntry } from "./stats";
 
 const entry = (overrides: Partial<StatsEntry>): StatsEntry => ({
-  minutes: 30, difficulty: 3, effortRating: null, loggedOn: "2026-12-08", source: "installment", ...overrides,
+  minutes: 30, difficulty: 3, effortRating: null, loggedOn: "2026-12-08", source: "installment", deadlineId: null, ...overrides,
 });
 
 describe("weekStats", () => {

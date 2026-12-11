@@ -3,6 +3,8 @@
 import Link from "next/link";
 import ExpandingStage from "@/components/ui/ExpandingStage";
 import MottoRibbon from "@/components/ui/MottoRibbon";
+import { Button } from "@/components/ui/button";
+import { useSignedIn } from "@/features/auth/components/SessionHint";
 import DemoAppPreview from "../components/DemoAppPreview";
 import DemoSignIn from "../components/DemoSignIn";
 import { demoBandContent } from "../content/demoBand";
@@ -19,6 +21,7 @@ import "./demo-section.css";
 export default function DemoSection() {
   const language = useLanguage();
   const content = demoBandContent[language];
+  const signedIn = useSignedIn();
 
   return (
     <section
@@ -41,14 +44,22 @@ export default function DemoSection() {
           <h2 id="demo-title">{content.heading}</h2>
           <p>{content.body}</p>
           <div className="demo-panel-actions">
-            <DemoSignIn
-              label={content.action}
-              pendingLabel={content.pending}
-              variant="default"
-            />
-            <Link href={routes.login} className="demo-panel-link">
-              {content.credentialsLink}
-            </Link>
+            {signedIn ? (
+              <Button asChild size="lg" className="min-h-11">
+                <Link href={routes.dashboard}>{content.dashboardAction}</Link>
+              </Button>
+            ) : (
+              <>
+                <DemoSignIn
+                  label={content.action}
+                  pendingLabel={content.pending}
+                  variant="default"
+                />
+                <Link href={routes.login} className="demo-panel-link">
+                  {content.credentialsLink}
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </ExpandingStage>

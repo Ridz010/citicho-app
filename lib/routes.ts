@@ -10,7 +10,11 @@ export const routes = {
   stats: "/dashboard/stats",
   assistant: "/dashboard/assistant",
   guide: "/dashboard/guide",
+  wrapped: "/dashboard/wrapped",
 } as const;
+
+/** The focus page of one task. */
+export const taskRoute = (id: string) => `${routes.deadlines}/${encodeURIComponent(id)}`;
 
 export const authRoutes: readonly string[] = [routes.login, routes.signup];
 

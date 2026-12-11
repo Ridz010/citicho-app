@@ -8,6 +8,7 @@ import type { PlannerSnapshot } from "../server/queries";
 import CareNotes from "./CareNotes";
 import { DemoTape, UnplannedList, UpcomingList } from "./PlanSide";
 import { PageHeading } from "./primitives";
+import StreakCard from "./StreakCard";
 import TodayPlan from "./TodayPlan";
 import WeekStrip from "./WeekStrip";
 import { GettingStarted, WorkloadScoreCard } from "./WorkloadScore";
@@ -36,6 +37,7 @@ export default function TodayView({ snapshot }: { snapshot: PlannerSnapshot }) {
           <WorkloadScoreCard snapshot={snapshot} language={language} />
         </div>
         <div className="grid gap-6">
+          <StreakCard streak={snapshot.streak} language={language} />
           <CareNotes snapshot={snapshot} language={language} />
           <PlanCoach language={language} hasActiveDeadlines={hasActive} />
           <UpcomingList deadlines={snapshot.deadlines} today={snapshot.today} language={language} />
