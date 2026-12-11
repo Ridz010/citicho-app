@@ -1,0 +1,188 @@
+/* Auth pages: one sheet of paper in the middle of a quiet page. The form sheet
+   is the focal point (solid border, hard shadow); the demo note under it is
+   the second choice (dashed outline, no shadow). Colours follow the theme
+   tokens, so both themes need no overrides. */
+
+.auth-page {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+}
+
+.auth-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
+}
+
+.auth-home {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  border-radius: var(--radius-sm);
+}
+
+.auth-home img {
+  width: auto;
+  height: 32px;
+}
+
+.auth-main {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  align-content: start;
+  padding: clamp(1rem, 4vw, 3rem) clamp(1rem, 4vw, 2.5rem) 3rem;
+}
+
+.auth-column {
+  display: grid;
+  gap: 1.5rem;
+  width: min(100%, 28rem);
+}
+
+.auth-sheet {
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 2px solid var(--foreground);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  box-shadow: 5px 5px 0 var(--foreground);
+}
+
+.auth-heading {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.9rem, 6vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+}
+
+.auth-heading-emphasis {
+  position: relative;
+  display: inline-block;
+  color: var(--primary);
+}
+
+.auth-marker {
+  position: absolute;
+  left: -2%;
+  bottom: -0.16em;
+  width: 104%;
+  height: 0.24em;
+  color: var(--accent);
+  pointer-events: none;
+}
+
+.auth-intro {
+  margin-top: 0.75rem;
+  color: var(--muted-foreground);
+  line-height: 1.55;
+}
+
+.auth-switch {
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+}
+
+.auth-switch a {
+  color: var(--primary);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-switch a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Demo account: secondary to the form. */
+.demo-note {
+  position: relative;
+  padding: 1.25rem clamp(1rem, 4vw, 1.5rem);
+  border: 2px dashed var(--foreground);
+  border-radius: var(--radius-md);
+  color: var(--foreground);
+}
+
+.demo-note-tag {
+  position: absolute;
+  top: -0.8rem;
+  left: 1rem;
+  padding: 0.05rem 0.55rem;
+  border: 1.5px solid var(--midnight-mirage);
+  background: var(--accent);
+  color: var(--midnight-mirage);
+  font-size: 0.75rem;
+  font-weight: 800;
+  rotate: -2deg;
+}
+
+.demo-note h2 {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.2rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.demo-note p {
+  margin-top: 0.4rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+
+.demo-credentials {
+  display: grid;
+  gap: 0.35rem;
+  margin-block: 0.9rem 1rem;
+}
+
+.demo-credential {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+  padding-left: 0.6rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+
+.demo-credential dt {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--muted-foreground);
+}
+
+.demo-credential dd {
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-copy {
+  display: inline-flex;
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding-inline: 0.6rem;
+  border-left: 1.5px solid var(--border);
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--foreground);
+}
+
+.demo-copy:hover {
+  background: var(--empty);
+}
+
+.demo-submit {
+  width: 100%;
+}

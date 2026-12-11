@@ -13,10 +13,11 @@ import {
 } from "@/lib/motion";
 import { benefitsContent, type BenefitNote } from "../content/benefits";
 import { sectionIds } from "../content/localized";
+import SectionHeading from "../components/SectionHeading";
 import { CapacityGauge, MovedSession } from "../illustrations/BenefitDrawings";
-import { MarkerStroke } from "../InkMarks";
+import { HandArrow } from "../illustrations/Doodles";
 import { flightStopProps, flightStopQuery } from "../model/flight";
-import { useLanguage } from "../preferences";
+import { useLanguage } from "@/lib/preferences";
 import "./benefits-section.css";
 
 const noteDrawings: Record<BenefitNote["id"], () => React.JSX.Element> = {
@@ -24,6 +25,10 @@ const noteDrawings: Record<BenefitNote["id"], () => React.JSX.Element> = {
   adjust: MovedSession,
 };
 
+/*
+ * The paper plane lands on the schedule sheet; the session cells pop in at
+ * that moment, so the task "sent" from the hero arrives as three sessions.
+ */
 export default function BenefitsSection() {
   const language = useLanguage();
   const content = benefitsContent[language];
@@ -45,6 +50,23 @@ export default function BenefitsSection() {
             once: true,
           },
         });
+        gsap.utils.toArray<HTMLElement>(".benefit-arrow").forEach((arrow) => {
+          gsap.from(arrow.querySelectorAll("[data-draw]"), {
+            drawSVG: "0%",
+            duration: motionDuration.shift,
+            ease: motionEase.settle,
+            stagger: motionStagger.loose * 3,
+            scrollTrigger: { trigger: arrow, start: scrollStart.focus, once: true },
+          });
+        });
+        gsap.from(".schedule-week", {
+          scale: 1.8,
+          rotation: -20,
+          autoAlpha: 0,
+          duration: motionDuration.settle,
+          ease: motionEase.slap,
+          scrollTrigger: { trigger: ".schedule-sheet", start: scrollStart.enter, once: true },
+        });
       });
       return () => media.revert();
     },
@@ -61,27 +83,17 @@ export default function BenefitsSection() {
       className="benefits-section"
       aria-labelledby="benefits-title"
     >
-      <div className="benefits-header">
-        <ScrollEntrance entrance="laid">
-          <p className="section-tag">{content.label}</p>
-          <h2 id="benefits-title" className="section-title">
-            {content.headingLead}{" "}
-            <span className="title-emphasis">
-              {content.headingEmphasis}
-              <MarkerStroke />
-            </span>
-          </h2>
-        </ScrollEntrance>
-        <p className="benefits-caption">{content.caption}</p>
-      </div>
+      <SectionHeading
+        id="benefits-title"
+        tag={content.label}
+        lead={content.headingLead}
+        emphasis={content.headingEmphasis}
+        intro={content.caption}
+      />
 
       <div className="benefits-board">
         <article className="schedule-sheet">
-          <span
-            className="sheet-flight-stop"
-            aria-hidden
-            {...flightStopProps("land")}
-          />
+          <span className="sheet-flight-stop" aria-hidden {...flightStopProps("land")} />
           <p className="schedule-week">{content.schedule.week}</p>
           <h3>{content.schedule.title}</h3>
           <p className="schedule-lead">{content.schedule.lead}</p>
@@ -110,11 +122,8 @@ export default function BenefitsSection() {
               delay={index * motionStagger.loose}
               className="benefit-note-slot"
             >
-              <article
-                className="benefit-note"
-                data-note={note.id}
-                data-depth="near"
-              >
+              <HandArrow className="doodle hand-arrow benefit-arrow" />
+              <article className="benefit-note" data-note={note.id} data-depth="near">
                 <Drawing />
                 <div>
                   <h3>{note.title}</h3>

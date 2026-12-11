@@ -75,8 +75,3 @@
     transform: translate(2px, 2px);
   }
 }
-
-[data-theme="dark"] .card-menu .card-nav__logo {
-  background: var(--praxeti-white);
-  border-radius: 4px;
-}

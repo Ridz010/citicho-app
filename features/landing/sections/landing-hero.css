@@ -1,7 +1,9 @@
+/* Hero: headline on the left, the interactive planner on the right. Height
+   follows the content; no full-viewport stretch. */
 .landing-hero {
   display: grid;
-  gap: clamp(3rem, 6vw, 4rem);
-  padding-block: clamp(2.5rem, 7vw, 6rem) clamp(3.5rem, 8vw, 6rem);
+  gap: clamp(2.5rem, 5vw, 3.5rem);
+  padding-block: clamp(2rem, 5vw, 4rem) clamp(2.5rem, 5vw, 4rem);
   scroll-margin-top: 5rem;
 }
 
@@ -49,6 +51,12 @@
   margin-top: 2rem;
 }
 
+.demo-sign-in {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
 .hero-text-link {
   display: inline-flex;
   align-items: center;
@@ -69,12 +77,26 @@
   padding-top: 2.5rem;
 }
 
+/* Yellow sheet under the planner. On the navy page full yellow outshouts the
+   planner, so dark mode mixes it down toward the page colour. */
 .hero-paper {
   position: absolute;
   inset: calc(2.5rem + 10px) -8px -12px 14px;
   border: 2px solid var(--foreground);
   background: var(--accent);
   rotate: -3deg;
+}
+
+[data-theme="dark"] .hero-paper {
+  background: color-mix(in srgb, var(--accent) 38%, var(--background));
+}
+
+.hero-flight-stop {
+  position: absolute;
+  top: 1.4rem;
+  left: 1.5rem;
+  width: 1px;
+  height: 1px;
 }
 
 .hero-planner .deadline-planner {
@@ -108,7 +130,6 @@
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
     align-items: center;
     column-gap: clamp(2rem, 5vw, 5rem);
-    min-height: calc(100svh - 70px);
   }
 
   .hero-planner {
@@ -151,10 +172,25 @@
   }
 }
 
-.hero-flight-stop {
-  position: absolute;
-  top: 1.4rem;
-  left: 1.5rem;
-  width: 1px;
-  height: 1px;
+/* Alarm clock right after "Friday, due.": the deadline gets a face. Sized in
+   em so it scales with the headline. */
+.hero-clock.doodle {
+  display: inline-block;
+  width: 0.82em;
+  height: 0.82em;
+  margin-left: 0.05em;
+  vertical-align: -0.08em;
+  color: var(--foreground);
+}
+
+.clock-face-fill {
+  fill: var(--accent);
+}
+
+[data-theme="dark"] .clock-face-fill {
+  fill: color-mix(in srgb, var(--accent) 38%, var(--background));
+}
+
+.hero-nowrap {
+  white-space: nowrap;
 }

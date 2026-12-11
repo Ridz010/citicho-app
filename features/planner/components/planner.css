@@ -1,0 +1,779 @@
+/* CitiCho app: the same paper-schedule language as the landing page.
+   Paper sheets lie on a white desk, the 30-minute cell is the unit of every
+   chart, and yellow is kept for the one thing that matters on each screen. */
+
+.app-page {
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2.25rem);
+  width: min(100%, 76rem);
+  margin-inline: auto;
+  padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1rem, 3vw, 2.25rem) 4rem;
+}
+
+/* --- Headings ----------------------------------------------------------- */
+
+.app-heading {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.9rem, 4.6vw, 3rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.055em;
+}
+
+.app-heading-emphasis {
+  position: relative;
+  display: inline-block;
+  color: var(--primary);
+}
+
+.app-marker {
+  position: absolute;
+  left: -2%;
+  bottom: -0.15em;
+  width: 104%;
+  height: 0.22em;
+  color: var(--accent);
+  pointer-events: none;
+}
+
+.app-intro {
+  max-width: 40rem;
+  margin-top: 0.6rem;
+  color: var(--muted-foreground);
+  line-height: 1.55;
+}
+
+.sheet-title {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.2rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.sheet-intro {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  line-height: 1.5;
+}
+
+/* --- Paper -------------------------------------------------------------- */
+
+.paper-sheet {
+  min-width: 0;
+  padding: clamp(1rem, 2.6vw, 1.5rem);
+  border: 2px solid var(--foreground);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  box-shadow: 4px 4px 0 var(--foreground);
+}
+
+/* The one sheet per screen that carries the focus. */
+.paper-sheet[data-focus] {
+  box-shadow: 6px 6px 0 var(--foreground);
+}
+
+.paper-plain {
+  min-width: 0;
+  padding: clamp(1rem, 2.6vw, 1.5rem);
+  border: 2px solid var(--foreground);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+/* --- Cells: one rounded square = 30 minutes ---------------------------- */
+
+.cell-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.cell {
+  display: block;
+  width: var(--cell-size, 14px);
+  height: var(--cell-size, 14px);
+  flex-shrink: 0;
+  border: 1.5px solid var(--midnight-mirage);
+  border-radius: 4px;
+  background: var(--primary);
+}
+
+[data-theme="dark"] .cell {
+  border-color: var(--praxeti-white);
+}
+
+.cell[data-state="done"] {
+  background: var(--comfortable);
+  background-image: linear-gradient(
+    135deg,
+    transparent 44%,
+    var(--midnight-mirage) 44% 56%,
+    transparent 56%
+  );
+}
+
+.cell[data-state="empty"] {
+  border-style: dashed;
+  border-color: var(--input);
+  background: transparent;
+}
+
+.cell[data-state="over"] {
+  background: var(--overload);
+}
+
+.cell[data-state="busy"] {
+  background: var(--busy);
+}
+
+.cell[data-state="comfortable"] {
+  background: var(--comfortable);
+}
+
+/* --- Status chip -------------------------------------------------------- */
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.1rem 0.5rem;
+  border: 1.5px solid var(--midnight-mirage);
+  border-radius: var(--radius-sm);
+  background: var(--empty);
+  color: var(--foreground);
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.status-chip[data-status="comfortable"] {
+  background: var(--comfortable);
+  color: var(--comfortable-foreground);
+}
+
+.status-chip[data-status="busy"] {
+  background: var(--busy);
+  color: var(--busy-foreground);
+}
+
+.status-chip[data-status="overload"] {
+  background: var(--overload);
+  color: var(--overload-foreground);
+}
+
+[data-theme="dark"] .status-chip {
+  border-color: var(--praxeti-white);
+}
+
+/* --- Demo tape ---------------------------------------------------------- */
+
+.demo-tape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--midnight-mirage);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--midnight-mirage);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.demo-tape-label {
+  padding: 0.05rem 0.5rem;
+  border: 1.5px solid var(--midnight-mirage);
+  background: var(--praxeti-white);
+  font-weight: 800;
+  rotate: -2deg;
+}
+
+.demo-tape-reset {
+  margin-left: auto;
+  min-height: 44px;
+  padding-inline: 0.75rem;
+  border: 2px solid var(--midnight-mirage);
+  border-radius: var(--radius-sm);
+  background: var(--praxeti-white);
+  font-weight: 800;
+  box-shadow: 2px 2px 0 var(--midnight-mirage);
+}
+
+.demo-tape-reset:active:not(:disabled) {
+  box-shadow: none;
+}
+
+.demo-tape-reset:focus-visible {
+  outline-color: var(--midnight-mirage);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .demo-tape-reset:active:not(:disabled) {
+    translate: 2px 2px;
+  }
+}
+
+/* --- Rows on lined paper ------------------------------------------------- */
+
+.ledger {
+  display: grid;
+}
+
+.ledger-row {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 0.9rem;
+  border-top: 1.5px dashed color-mix(in srgb, var(--foreground) 35%, transparent);
+}
+
+.ledger-row:first-child {
+  border-top: 0;
+}
+
+.due-flag {
+  display: inline-block;
+  padding: 0.05rem 0.4rem;
+  border: 1.5px solid var(--midnight-mirage);
+  border-radius: 3px;
+  background: var(--paper);
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.due-flag[data-urgent] {
+  background: var(--accent);
+  color: var(--midnight-mirage);
+}
+
+[data-theme="dark"] .due-flag {
+  border-color: var(--praxeti-white);
+}
+
+/* --- Empty states ------------------------------------------------------- */
+
+.empty-note {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  padding: 1.25rem;
+  border: 2px dashed var(--input);
+  border-radius: var(--radius-md);
+}
+
+.empty-note h3 {
+  font-weight: 800;
+}
+
+.empty-note p {
+  max-width: 34rem;
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+  line-height: 1.5;
+}
+
+/* --- Sidebar ------------------------------------------------------------ */
+
+.app-nav-link {
+  position: relative;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+.app-nav-link .nav-cell {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  transition: background-color 150ms;
+}
+
+.app-nav-link[data-active="true"] {
+  border: 2px solid var(--midnight-mirage);
+  background: var(--accent) !important;
+  color: var(--midnight-mirage) !important;
+  box-shadow: 2px 2px 0 var(--midnight-mirage);
+}
+
+.app-nav-link[data-active="true"] .nav-cell {
+  background: var(--primary);
+  border-color: var(--midnight-mirage);
+}
+
+[data-theme="dark"] .app-nav-link[data-active="true"] .nav-cell {
+  background: var(--picture-book-green);
+}
+
+/* --- Skeletons ---------------------------------------------------------- */
+
+.skeleton-cell {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: var(--empty);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-cell {
+    animation: skeleton-breathe 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes skeleton-breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* --- Difficulty: the cell square used as a ruler, one to five marks ------ */
+
+.difficulty-meter {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.difficulty-meter > span {
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--foreground);
+  border-radius: 2px;
+}
+
+.difficulty-meter > span[data-on] {
+  background: var(--foreground);
+}
+
+/* --- Priority: ink weight, not a new colour ----------------------------- */
+/* High is a solid ink plate, medium an outline, low a dashed outline: the
+   order reads even in greyscale and keeps the palette to the brand set. */
+
+.priority-tag {
+  display: inline-block;
+  padding: 0.05rem 0.4rem;
+  border: 1.5px solid var(--foreground);
+  border-radius: 3px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.priority-tag[data-level="high"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.priority-tag[data-level="low"] {
+  border-style: dashed;
+  color: var(--muted-foreground);
+  border-color: var(--input);
+}
+
+/* --- Board -------------------------------------------------------------- */
+
+.board {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 64rem) {
+  .board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.board-column {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  min-height: 10rem;
+  padding: 0.85rem;
+  border: 2px solid var(--foreground);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+/* While a card is dragged over it, the column turns into a dashed drop slot. */
+.board-column[data-drop-target] {
+  border-style: dashed;
+  background: var(--paper);
+}
+
+.task-card {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.85rem;
+  border: 2px solid var(--foreground);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  box-shadow: var(--shadow-control);
+}
+
+/* The one card that needs attention first gets the deeper paper shadow. */
+.task-card[data-first] {
+  box-shadow: 4px 4px 0 var(--foreground);
+}
+
+.task-card[draggable="true"] {
+  cursor: grab;
+}
+
+.task-card[data-dragging] {
+  opacity: 0.45;
+}
+
+
+/* --- Workload score ----------------------------------------------------- */
+
+.score-figure {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(2.5rem, 6vw, 3.5rem);
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A ruler of 10 ticks; ticks past 100 are drawn in the overload colour. */
+.score-ruler {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.score-ruler > span {
+  height: 10px;
+  border: 1.5px solid var(--foreground);
+  border-radius: 2px;
+}
+
+.score-ruler > span[data-on="comfortable"] {
+  background: var(--comfortable);
+}
+
+.score-ruler > span[data-on="busy"] {
+  background: var(--busy);
+}
+
+.score-ruler > span[data-on="overload"] {
+  background: var(--overload);
+}
+
+/* --- Composer: one task or several ------------------------------------- */
+
+/* Same pressed-plate look as the board/list switch, built on native radios. */
+.mode-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.mode-switch > label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mode-switch > label:hover {
+  border-color: var(--foreground);
+}
+
+.mode-switch > label[data-checked] {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.mode-switch > label:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* "atau" between the two inputs, on a ruled line. */
+.batch-or {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--muted-foreground);
+}
+
+.batch-or::before,
+.batch-or::after {
+  content: "";
+  flex: 1;
+  border-top: 2px dashed var(--input);
+}
+
+.file-input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.375rem;
+  border: 2px dashed var(--input);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.file-input:hover {
+  border-color: var(--foreground);
+}
+
+.file-input::file-selector-button {
+  min-height: 2rem;
+  margin-right: 0.75rem;
+  padding: 0 0.75rem;
+  border: 2px solid var(--foreground);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--foreground);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* One reviewed task: a loose paper slip, lighter than a board card. */
+.batch-row {
+  display: grid;
+  gap: 1rem;
+  padding: 0.85rem;
+  border: 2px solid var(--foreground);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+
+/* --- Roadmap ------------------------------------------------------------- */
+
+.roadmap {
+  display: grid;
+  gap: 0;
+  counter-reset: step;
+}
+
+.roadmap-step {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-top: 2px dashed var(--input);
+}
+
+.roadmap-step:first-child {
+  border-top: 0;
+}
+
+.roadmap-step > label {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  cursor: pointer;
+}
+
+.roadmap-step input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--foreground);
+  cursor: pointer;
+}
+
+.roadmap-step[data-done] .roadmap-title {
+  text-decoration: line-through;
+  color: var(--muted-foreground);
+}
+
+/* The next step to do carries the single accent, as a tag with dark text. */
+.roadmap-step[data-next] .roadmap-title {
+  font-weight: 800;
+}
+
+.next-tag {
+  display: inline-block;
+  padding: 0 0.375rem;
+  border: 1.5px solid var(--foreground);
+  border-radius: 3px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.next-step {
+  display: flex;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+/* --- Focus session ----------------------------------------------------- */
+
+.focus-clock {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(3rem, 12vw, 5rem);
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.focus-track {
+  display: flex;
+  gap: 3px;
+}
+
+.focus-track > span {
+  height: 12px;
+  border: 1.5px solid var(--foreground);
+  border-radius: 2px;
+}
+
+.focus-track > span[data-kind="break"] {
+  border-style: dashed;
+}
+
+.focus-track > span[data-state="done"] {
+  background: var(--foreground);
+}
+
+.focus-track > span[data-state="now"] {
+  background: var(--accent);
+}
+
+.rating-scale {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(2.75rem, 1fr));
+  gap: 0.375rem;
+}
+
+.rating-scale > label {
+  display: grid;
+  place-items: center;
+  gap: 0.125rem;
+  min-height: 3.25rem;
+  padding: 0.25rem;
+  border: 2px dashed var(--input);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.rating-scale > label:hover {
+  border-color: var(--foreground);
+}
+
+.rating-scale > label[data-checked] {
+  border-style: solid;
+  border-color: var(--foreground);
+  background: var(--surface);
+  box-shadow: var(--shadow-control);
+}
+
+.rating-scale > label:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.rating-scale strong {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.125rem;
+}
+
+/* --- Wellbeing notes --------------------------------------------------- */
+
+/* One row of the notes sheet, divided like a ledger. */
+.care-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.625rem;
+  padding-block: 0.75rem;
+}
+
+.care-note + .care-note {
+  border-top: 1.5px dashed color-mix(in srgb, var(--foreground) 35%, transparent);
+}
+
+/* With warnings, the sheet is a slip torn from the pad: dashed top edge. */
+.care-sheet[data-warning] {
+  border-top-style: dashed;
+  background: var(--paper);
+}
+
+/* --- Weekly statistics ------------------------------------------------- */
+
+.week-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  height: 9rem;
+}
+
+.week-bars > div {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+}
+
+/* Thin bars with rounded tops, sitting on the baseline. */
+.week-bar {
+  align-self: end;
+  justify-self: center;
+  width: min(100%, 2.25rem);
+  min-height: 2px;
+  border: 2px solid var(--foreground);
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  background: var(--surface);
+}
+
+/* The baseline runs along the top of the day labels. */
+.week-bars > div > :last-child {
+  padding-top: 0.25rem;
+  border-top: 2px solid var(--foreground);
+}
+
+.week-bar[data-today] {
+  background: var(--accent);
+}
+
+.stat-figure {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Consultation ------------------------------------------------------ */
+
+.chat-log {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.chat-turn {
+  display: grid;
+  gap: 0.25rem;
+  max-width: min(42rem, 100%);
+  padding: 0.75rem 0.9rem;
+  border: 2px solid var(--foreground);
+  border-radius: var(--radius-sm);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.chat-turn[data-role="user"] {
+  justify-self: end;
+  background: var(--surface);
+}
+
+.chat-turn[data-role="assistant"] {
+  background: var(--paper);
+  box-shadow: var(--shadow-control);
+}

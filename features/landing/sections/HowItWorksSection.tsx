@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef } from "react";
-import ScrollEntrance from "@/components/ui/ScrollEntrance";
 import { useThreadPath } from "@/hooks/useThreadPath";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import {
@@ -10,16 +9,24 @@ import {
   motionDuration,
   motionEase,
   motionQuery,
+  motionStagger,
   scrollScrub,
 } from "@/lib/motion";
 import { howItWorksContent } from "../content/howItWorks";
 import { sectionIds } from "../content/localized";
-import { MarkerStroke } from "../InkMarks";
-import { useLanguage } from "../preferences";
+import SectionHeading from "../components/SectionHeading";
+import { StepIcon, type StepIconId } from "../illustrations/Doodles";
+import { useLanguage } from "@/lib/preferences";
 import "./how-it-works-section.css";
 
+/*
+ * A thread draws from step to step as you read, and each note swings in from
+ * its side when the thread reaches it, so the four steps read as one path.
+ */
 const threadAnchorSelector = "[data-thread-anchor]";
 const reachedClass = "is-reached";
+// One hand-drawn icon per step, in step order.
+const stepIcons: StepIconId[] = ["note", "time", "plan", "shift"];
 
 export default function HowItWorksSection() {
   const content = howItWorksContent[useLanguage()];
@@ -64,16 +71,31 @@ export default function HowItWorksSection() {
               paused: true,
             },
           );
+          const icon = step.querySelectorAll(".step-icon [data-draw]");
+          const sketch = gsap.fromTo(
+            icon,
+            { drawSVG: "0%" },
+            {
+              drawSVG: "100%",
+              duration: motionDuration.shift,
+              ease: motionEase.settle,
+              stagger: motionStagger.base,
+              delay: motionDuration.press,
+              paused: true,
+            },
+          );
           ScrollTrigger.create({
             trigger: step.querySelector(threadAnchorSelector),
             start: scrollScrub.reach,
             onEnter: () => {
               step.classList.add(reachedClass);
               arrival.play();
+              sketch.play();
             },
             onLeaveBack: () => {
               step.classList.remove(reachedClass);
               arrival.reverse();
+              sketch.reverse();
             },
           });
         });
@@ -91,16 +113,12 @@ export default function HowItWorksSection() {
       className="how-section"
       aria-labelledby="how-title"
     >
-      <ScrollEntrance entrance="laid">
-        <p className="section-tag">{content.label}</p>
-        <h2 id="how-title" className="section-title">
-          {content.headingLead}{" "}
-          <span className="title-emphasis">
-            {content.headingEmphasis}
-            <MarkerStroke />
-          </span>
-        </h2>
-      </ScrollEntrance>
+      <SectionHeading
+        id="how-title"
+        tag={content.label}
+        lead={content.headingLead}
+        emphasis={content.headingEmphasis}
+      />
 
       <div ref={boardRef} className="thread-board">
         <svg
@@ -114,11 +132,14 @@ export default function HowItWorksSection() {
           <path className="thread-line" d={thread.d} />
         </svg>
         <ol className="work-steps">
-          {content.steps.map((step) => (
+          {content.steps.map((step, index) => (
             <li key={step.title} className="work-step">
               <span className="step-marker" data-thread-anchor aria-hidden />
               <div className="step-body">
-                <h3>{step.title}</h3>
+                <h3>
+                  <StepIcon id={stepIcons[index] ?? "note"} />
+                  {step.title}
+                </h3>
                 <div className="step-note">
                   <p>{step.description}</p>
                   <p className="step-example">{step.example}</p>
