@@ -25,7 +25,7 @@ import { remainingMinutes } from "../domain/schedule";
 import type { PlannerSnapshot } from "../server/queries";
 import { AddDeadlineButton } from "./DeadlineComposer";
 import FocusSession from "./FocusSession";
-import { CellRow, DueFlag, EmptyNote, minutesToCells } from "./primitives";
+import { CellRow, DueFlag, EmptyNote, minutesToCells, taskTitleLinkClass } from "./primitives";
 import { NextStepLine } from "./Roadmap";
 
 const urgentWithinDays = 2;
@@ -194,7 +194,7 @@ function TodayRow({
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <p className="font-bold wrap-break-word">
-            <Link href={taskRoute(deadlineId)} className="task-title-link">
+            <Link href={taskRoute(deadlineId)} className={taskTitleLinkClass}>
               {title}
             </Link>
           </p>

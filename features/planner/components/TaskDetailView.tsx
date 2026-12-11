@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
 import {
   PiArrowCounterClockwiseBold,
   PiArrowLeftBold,
@@ -26,6 +26,7 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { motionDuration, motionEase, motionQuery } from "@/lib/motion";
 import { useLanguage, type Language } from "@/lib/preferences";
 import { routes } from "@/lib/routes";
+import { cn } from "@/lib/utils";
 import { formatDate, formatDayMonth, formatHours, plannerContent, relativeDue } from "../content";
 import { daysBetween } from "../domain/dates";
 import { nextStep } from "../domain/roadmap";
@@ -70,7 +71,10 @@ export default function TaskDetailView({ snapshot, taskId }: { snapshot: Planner
 
 function BackLink({ label }: { label: string }) {
   return (
-    <Link href={routes.deadlines} className="task-back">
+    <Link
+      href={routes.deadlines}
+      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-extrabold underline-offset-4 hover:underline"
+    >
       <PiArrowLeftBold aria-hidden />
       {label}
     </Link>
@@ -221,9 +225,9 @@ function TaskDetail({ snapshot, task, language }: { snapshot: PlannerSnapshot; t
               {planDays.length === 0 ? (
                 <p className="mt-3 text-sm text-muted-foreground">{content.planEmpty}</p>
               ) : (
-                <ul className="plan-days mt-3">
+                <ul className={cn(planListClass, "mt-3")}>
                   {planDays.map((day) => (
-                    <li key={day.date} data-today={day.date === snapshot.today ? "" : undefined}>
+                    <li key={day.date} className={cn(planRowClass, day.date === snapshot.today && "font-extrabold")}>
                       <span>
                         {formatDate(day.date, language)}
                         {day.date === snapshot.today && ` · ${content.today}`}
@@ -246,9 +250,9 @@ function TaskDetail({ snapshot, task, language }: { snapshot: PlannerSnapshot; t
             {history.length === 0 ? (
               <p className="mt-2 text-sm text-muted-foreground">{content.historyEmpty}</p>
             ) : (
-              <ul className="plan-days mt-3">
+              <ul className={cn(planListClass, "mt-3")}>
                 {history.map((entry, index) => (
-                  <li key={`${entry.loggedOn}-${index}`}>
+                  <li key={`${entry.loggedOn}-${index}`} className={planRowClass}>
                     <span>{formatDayMonth(entry.loggedOn, language)}</span>
                     <span className="text-muted-foreground">
                       {entry.minutes > 0
@@ -287,9 +291,13 @@ function TaskDetail({ snapshot, task, language }: { snapshot: PlannerSnapshot; t
 }
 
 /** A desk lamp, drawn in when the room opens: the "time to focus" sign. */
-function LampDoodle({ className }: { className?: string }) {
+const planListClass = "grid gap-1";
+const planRowClass =
+  "flex items-center justify-between gap-3 border-t-[1.5px] border-dashed border-foreground/30 py-1.5 text-sm first:border-t-0";
+
+function LampDoodle(props: ComponentProps<"svg">) {
   return (
-    <svg viewBox="0 0 64 64" className={className} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg {...props} viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path data-draw d="M14 58h30" />
       <path data-draw d="M22 58l8-22 14-8" />
       <path data-draw d="M40 18l14-4 4 14-14 4Z" fill="var(--secondary)" />
@@ -340,7 +348,7 @@ function FocusRoom({
     () => {
       const media = gsap.matchMedia();
       media.add(motionQuery.full, () => {
-        gsap.from(".room-doodle [data-draw]", {
+        gsap.from("[data-room-doodle] [data-draw]", {
           drawSVG: "0%",
           duration: motionDuration.shift,
           ease: motionEase.settle,
@@ -359,13 +367,23 @@ function FocusRoom({
   }
 
   return (
-    <section ref={roomRef} className="paper-sheet focus-room" data-focus aria-labelledby={`${id}-title`}>
-      <LampDoodle className="room-doodle" />
+    <section
+      ref={roomRef}
+      data-focus
+      aria-labelledby={`${id}-title`}
+      // In full screen the room fills the display and centres the timer.
+      className="paper-sheet relative grid gap-5 overflow-hidden [&:fullscreen]:content-center [&:fullscreen]:justify-items-center [&:fullscreen]:overflow-y-auto [&:fullscreen]:rounded-none [&:fullscreen]:border-0 [&:fullscreen]:bg-paper [&:fullscreen]:p-[clamp(1.5rem,6vw,4rem)] [&:fullscreen]:shadow-none [&:fullscreen_.focus-clock]:text-[clamp(4rem,16vw,9rem)] [&:fullscreen>*]:w-[min(100%,40rem)]"
+    >
+      <LampDoodle data-room-doodle className="pointer-events-none absolute top-3 right-3 w-14" />
       <div className="grid gap-1 pr-16">
         <h2 id={`${id}-title`} className="sheet-title">
           {content.focusTitle}
         </h2>
-        {fullscreen && <p className="focus-room-title wrap-break-word">{task.title}</p>}
+        {fullscreen && (
+          <p className="font-heading text-[clamp(1.3rem,3vw,1.75rem)] leading-[1.1] tracking-[-0.03em] wrap-break-word">
+            {task.title}
+          </p>
+        )}
         <p className="sheet-intro">{finished ? content.finished : content.focusIntro}</p>
       </div>
 
@@ -376,12 +394,16 @@ function FocusRoom({
           </p>
           <fieldset className="grid gap-2">
             <legend className="mb-1 text-sm font-bold">{content.durationLabel}</legend>
-            <div className="duration-picker">
+            <div className="flex flex-wrap gap-1.5">
               {options.map((value) => (
                 <label
                   key={value}
-                  data-checked={minutes === value ? "" : undefined}
-                  data-planned={value === plannedToday ? "" : undefined}
+                  className={cn(
+                    "inline-grid min-h-11 min-w-15 cursor-pointer place-items-center rounded-sm border-2 border-input bg-surface px-3 text-sm font-extrabold hover:border-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
+                    minutes === value
+                      ? "border-foreground bg-foreground text-background"
+                      : value === plannedToday && "border-dashed border-foreground",
+                  )}
                 >
                   <input
                     type="radio"
