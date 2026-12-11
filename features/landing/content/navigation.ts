@@ -14,6 +14,8 @@ export interface NavigationContent {
   homeLabel: string;
   closeLabel: string;
   accountLabel: string;
+  /** Shown instead of accountLabel when the visitor is already signed in. */
+  dashboardLabel: string;
   toDarkTheme: string;
   toLightTheme: string;
   switchLanguage: string;
@@ -27,6 +29,7 @@ export const navigationContent: Localized<NavigationContent> = {
     homeLabel: "CitiCho · Beranda",
     closeLabel: "Tutup",
     accountLabel: "Masuk / Daftar",
+    dashboardLabel: "Buka Dashboard",
     toDarkTheme: "Pakai mode gelap",
     toLightTheme: "Pakai mode terang",
     switchLanguage: "Ganti ke bahasa Inggris",
@@ -63,6 +66,7 @@ export const navigationContent: Localized<NavigationContent> = {
     homeLabel: "CitiCho · Home",
     closeLabel: "Close",
     accountLabel: "Log in / Sign up",
+    dashboardLabel: "Open Dashboard",
     toDarkTheme: "Use dark mode",
     toLightTheme: "Use light mode",
     switchLanguage: "Switch to Indonesian",

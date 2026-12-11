@@ -14,6 +14,7 @@ import {
   scrollStart,
 } from "@/lib/motion";
 import { sectionIds } from "../content/localized";
+import StickerField from "../components/StickerField";
 import { problemContent } from "../content/problem";
 import { CircleScribble, MoonDoodle } from "../illustrations/Doodles";
 import { flightStopProps } from "../model/flight";
@@ -105,6 +106,12 @@ export default function ProblemSection() {
       id={sectionIds.problem}
       className="problem-section"
     >
+      <StickerField
+        items={[
+          { kind: "sparkle", at: { top: "2.5rem", right: "44%" }, size: 3.5, fill: "#f8a5b8", rotate: -12, wide: true },
+          { kind: "scribble", at: { bottom: "1rem", left: "34%" }, size: 7, wide: true },
+        ]}
+      />
       <span className="problem-flight-stop" aria-hidden {...flightStopProps("via")} />
       <div className="problem-lead">
         <p className="section-tag">{content.label}</p>

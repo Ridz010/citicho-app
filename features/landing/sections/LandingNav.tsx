@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import CardMenu, { type CardMenuLink } from "@/components/ui/CardMenu";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
+import { useSignedIn } from "@/features/auth/components/SessionHint";
 import PreferenceToggles from "../components/PreferenceToggles";
 import { sectionIds } from "../content/localized";
 import {
@@ -29,8 +30,6 @@ const toneColors: Record<NavigationTone, { background: string; ink: string }> =
   };
 
 const homeHref = `#${sectionIds.home}`;
-const accountHref = routes.login;
-
 function NavLogo() {
   return <BrandLogo width={120} height={40} preload />;
 }
@@ -39,6 +38,10 @@ export default function LandingNav() {
   const content = navigationContent[useLanguage()];
   const headerRef = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const signedIn = useSignedIn();
+  const account = signedIn
+    ? { label: content.dashboardLabel, href: routes.dashboard }
+    : { label: content.accountLabel, href: routes.login };
   const activeId = useActiveSection(trackedSectionIds);
   const currentHref = activeId ? `#${activeId}` : homeHref;
   useHideOnScroll(headerRef, menuOpen);
@@ -77,7 +80,7 @@ export default function LandingNav() {
         <div className="landing-tools">
           <PreferenceToggles content={content} />
           <Button asChild variant="secondary" className="min-h-11 px-5">
-            <a href={accountHref}>{content.accountLabel}</a>
+            <a href={account.href}>{account.label}</a>
           </Button>
         </div>
       </div>
@@ -91,7 +94,7 @@ export default function LandingNav() {
         links={menuLinks}
         currentHref={currentHref}
         controls={<PreferenceToggles content={content} />}
-        cta={{ label: content.accountLabel, href: accountHref }}
+        cta={account}
         onOpenChange={setMenuOpen}
       />
     </header>

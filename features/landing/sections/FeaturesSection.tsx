@@ -24,6 +24,7 @@ import {
 } from "../content/features";
 import { sectionIds } from "../content/localized";
 import SectionHeading from "../components/SectionHeading";
+import StickerField from "../components/StickerField";
 import { HandArrow } from "../illustrations/Doodles";
 import { useLanguage } from "@/lib/preferences";
 import "./features-section.css";
@@ -164,6 +165,13 @@ export default function FeaturesSection() {
       className="features-section"
       aria-labelledby="features-title"
     >
+      <StickerField
+        items={[
+          { kind: "sparkle", at: { top: "2.25rem", right: "8%" }, size: 4.25, rotate: 14 },
+          { kind: "burst", at: { top: "6rem", right: "22%" }, size: 3.25, fill: "#f8a5b8", rotate: -8, wide: true },
+          { kind: "smile", at: { bottom: "2rem", right: "2%" }, size: 3, rotate: -10, wide: true },
+        ]}
+      />
       <SectionHeading
         id="features-title"
         tag={content.label}

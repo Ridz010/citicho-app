@@ -15,6 +15,7 @@ import {
 import { howItWorksContent } from "../content/howItWorks";
 import { sectionIds } from "../content/localized";
 import SectionHeading from "../components/SectionHeading";
+import StickerField from "../components/StickerField";
 import { StepIcon, type StepIconId } from "../illustrations/Doodles";
 import { useLanguage } from "@/lib/preferences";
 import "./how-it-works-section.css";
@@ -113,6 +114,13 @@ export default function HowItWorksSection() {
       className="how-section"
       aria-labelledby="how-title"
     >
+      <StickerField
+        items={[
+          { kind: "bulb", at: { top: "2rem", right: "5%" }, size: 5, rotate: 8, fill: "var(--mantis)" },
+          { kind: "sparkle", at: { bottom: "3rem", left: "1%" }, size: 3, rotate: -10, wide: true },
+          { kind: "curl", at: { top: "6.5rem", right: "20%" }, size: 6, rotate: 6, wide: true },
+        ]}
+      />
       <SectionHeading
         id="how-title"
         tag={content.label}

@@ -44,3 +44,73 @@
   overflow: visible;
   color: var(--primary);
 }
+
+/* --- Stickers and the sketchbook backdrop ------------------------------- */
+
+.landing-hero,
+.benefits-section,
+.how-section,
+.features-section,
+.faq-section,
+.demo-section {
+  position: relative;
+}
+
+.sticker-field {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.sticker-slot {
+  position: absolute;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  color: var(--foreground);
+  filter: drop-shadow(0 0 0 transparent);
+}
+
+.sticker-slot:active {
+  cursor: grabbing;
+}
+
+.sticker {
+  display: block;
+  overflow: visible;
+}
+
+[data-theme="dark"] .sticker-slot {
+  --sticker-ink: var(--praxeti-white);
+}
+
+/* Touch screens and reduced motion: stickers are still pictures, not handles. */
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .sticker-slot {
+    pointer-events: none;
+    touch-action: auto;
+  }
+}
+
+@media (max-width: 899px) {
+  .sticker-slot[data-wide] {
+    display: none;
+  }
+}
+
+.landing-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.backdrop-loop {
+  position: absolute;
+  aspect-ratio: 1;
+  stroke: var(--foreground);
+  stroke-width: 0.8;
+  opacity: 0.09;
+}

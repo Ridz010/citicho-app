@@ -46,7 +46,7 @@ export const faqContent: Localized<FaqContent> = {
         id: "faq-berkas",
         question: "Berkas apa yang bisa dibaca, dan apakah disimpan?",
         answer:
-          "PDF, DOCX, teks, dan foto (PNG, JPG, WEBP) sampai 4 MB. Isinya dibaca sekali untuk menyiapkan isian tugas, lalu berkasnya dibuang. Yang tersimpan hanya tugas yang kamu periksa dan simpan sendiri.",
+          "PDF, DOCX, teks, dan foto (PNG, JPG, WEBP) sampai 4 MB. Isinya dibaca sekali untuk menyiapkan isian tugas, lalu berkasnya dibuang. Saat kuota asisten habis, pilih Baca tanpa AI: teksnya dipisah dengan aturan sederhana dan foto dibaca dengan OCR di perangkatmu. Yang tersimpan hanya tugas yang kamu periksa dan simpan sendiri.",
       },
       {
         id: "faq-belajar",
@@ -93,7 +93,7 @@ export const faqContent: Localized<FaqContent> = {
         id: "faq-berkas",
         question: "Which files can it read, and are they kept?",
         answer:
-          "PDF, DOCX, plain text and photos (PNG, JPG, WEBP) up to 4 MB. The content is read once to prepare the task form, then the file is dropped. Only the tasks you check and save are stored.",
+          "PDF, DOCX, plain text and photos (PNG, JPG, WEBP) up to 4 MB. The content is read once to prepare the task form, then the file is dropped. When the assistant’s quota runs out, choose Read without AI: the text is split with simple rules and photos are read with OCR on your device. Only the tasks you check and save are stored.",
       },
       {
         id: "faq-belajar",
