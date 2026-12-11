@@ -6,6 +6,7 @@ import { addDays, startOfWeek, todayIn, type IsoDate } from "../domain/dates";
 import { dateSteps, type DatedStep } from "../domain/roadmap";
 import { buildSchedule, type Schedule } from "../domain/schedule";
 import type { StatsEntry } from "../domain/stats";
+import { computeStreak, type Streak } from "../domain/streak";
 import {
   personalWeights,
   summarizeHabits,
@@ -42,6 +43,7 @@ export interface PlannerSnapshot {
   habits: Habits;
   alerts: WellbeingAlert[];
   progress: StatsEntry[];
+  streak: Streak;
 }
 
 export const getPlannerSnapshot = cache(async (): Promise<PlannerSnapshot> => {
@@ -101,5 +103,6 @@ export const getPlannerSnapshot = cache(async (): Promise<PlannerSnapshot> => {
     habits,
     alerts,
     progress,
+    streak: computeStreak({ entries: progress, today, workDays: profile.workDays, historyDays }),
   };
 });

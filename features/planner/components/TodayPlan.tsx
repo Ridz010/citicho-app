@@ -15,7 +15,7 @@ import {
 import { gsap, useGSAP } from "@/lib/gsap";
 import { motionDuration, motionEase, motionQuery, motionStagger } from "@/lib/motion";
 import type { Language } from "@/lib/preferences";
-import { routes } from "@/lib/routes";
+import { routes, taskRoute } from "@/lib/routes";
 import { adjustProgress } from "../actions";
 import { formatDate, formatHours, plannerContent, relativeDue } from "../content";
 import { daysBetween } from "../domain/dates";
@@ -193,7 +193,11 @@ function TodayRow({
     <li className="ledger-row sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="font-bold wrap-break-word">{title}</p>
+          <p className="font-bold wrap-break-word">
+            <Link href={taskRoute(deadlineId)} className="task-title-link">
+              {title}
+            </Link>
+          </p>
           <DueFlag label={`${content.today.due} ${dueLabel}`} urgent={urgent} />
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">

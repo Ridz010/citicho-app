@@ -13,6 +13,7 @@ import { statsContent } from "../stats-content";
 import { taskContent } from "../task-content";
 import { DemoTape } from "./PlanSide";
 import { EmptyNote, PageHeading } from "./primitives";
+import StreakCard from "./StreakCard";
 
 const weeksShown = 6;
 const levels: Difficulty[] = [1, 2, 3, 4, 5];
@@ -94,6 +95,7 @@ export default function StatsView({ snapshot }: { snapshot: PlannerSnapshot }) {
         />
       </dl>
 
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
       <section className="paper-plain" aria-labelledby="week-chart-title">
         <h2 id="week-chart-title" className="sheet-title">
           {content.chartTitle(formatDayMonth(weekStart, language))}
@@ -143,6 +145,8 @@ export default function StatsView({ snapshot }: { snapshot: PlannerSnapshot }) {
           </>
         )}
       </section>
+      <StreakCard streak={snapshot.streak} language={language} />
+      </div>
 
       <Habits snapshot={snapshot} language={language} />
     </div>

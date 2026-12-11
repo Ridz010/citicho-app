@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { createContext, use, useRef, useState, useSyncExternalStore, useTransition, type DragEvent } from "react";
 import {
   PiArrowCounterClockwiseBold,
@@ -28,14 +29,16 @@ import {
   motionStagger,
 } from "@/lib/motion";
 import { useLanguage, type Language } from "@/lib/preferences";
+import { taskRoute } from "@/lib/routes";
 import { cn } from "@/lib/utils";
-import { deleteDeadline, restoreDeadline, setTaskStatus } from "../actions";
+import { setTaskStatus } from "../actions";
 import { formatDate, formatHours, plannerContent, relativeDue } from "../content";
 import { daysBetween } from "../domain/dates";
 import { compareTasks, taskStatuses, type TaskStatus } from "../domain/tasks";
 import type { PlannerSnapshot } from "../server/queries";
 import type { StoredDeadline } from "../server/repository";
 import { taskContent } from "../task-content";
+import { useMoveTask, useRemoveTask } from "./useTaskActions";
 import { AddDeadlineButton } from "./DeadlineComposer";
 import DeadlineForm from "./DeadlineForm";
 import { DemoTape } from "./PlanSide";
@@ -211,63 +214,6 @@ export default function DeadlinesView({ snapshot }: { snapshot: PlannerSnapshot 
 // ---------------------------------------------------------------------------
 // Moving cards
 // ---------------------------------------------------------------------------
-
-function useMoveTask(task: StoredDeadline, language: Language) {
-  const content = plannerContent[language];
-  const tasks = taskContent[language];
-  const [pending, startTransition] = useTransition();
-
-  function move(status: TaskStatus) {
-    startTransition(async () => {
-      const result = await setTaskStatus({ deadlineId: task.id, status });
-      if (!result.ok || !result.data) {
-        toast.error(content.errors[result.ok ? "save_failed" : result.code] ?? content.errors.save_failed);
-        return;
-      }
-      const previous = result.data.previous;
-      if (previous === status) return;
-      toast.success(tasks.move.moved(task.title, tasks.columns[status].title), {
-        action: {
-          label: content.today.undo,
-          onClick: async () => {
-            const undone = await setTaskStatus({ deadlineId: task.id, status: previous });
-            if (!undone.ok) toast.error(content.errors[undone.code] ?? content.errors.save_failed);
-          },
-        },
-      });
-    });
-  }
-
-  return { move, pending };
-}
-
-function useRemoveTask(task: StoredDeadline, language: Language) {
-  const content = plannerContent[language];
-  const [pending, startTransition] = useTransition();
-
-  function remove() {
-    startTransition(async () => {
-      const result = await deleteDeadline({ id: task.id });
-      if (!result.ok || !result.data) {
-        toast.error(content.errors[result.ok ? "save_failed" : result.code] ?? content.errors.save_failed);
-        return;
-      }
-      const removed = result.data;
-      toast.success(content.deadlines.removed(task.title), {
-        action: {
-          label: content.today.undo,
-          onClick: async () => {
-            const restored = await restoreDeadline(removed);
-            if (restored.ok) toast.success(content.deadlines.restored);
-            else toast.error(content.errors[restored.code] ?? content.errors.save_failed);
-          },
-        },
-      });
-    });
-  }
-
-  return { remove, pending };
-}
 
 // ---------------------------------------------------------------------------
 // Board
@@ -446,7 +392,11 @@ function TaskCard({
     >
       <div className="grid gap-1.5">
         <div className="flex items-start justify-between gap-2">
-          <p className="font-bold leading-snug wrap-break-word">{task.title}</p>
+          <p className="font-bold leading-snug wrap-break-word">
+            <Link href={taskRoute(task.id)} className="task-title-link" draggable={false}>
+              {task.title}
+            </Link>
+          </p>
           {column !== "done" && (
             <DueFlag
               label={relativeDue(task.dueDate, today, language)}
@@ -606,7 +556,11 @@ function TaskRow({
     <li data-row className={cn("ledger-row sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center", pending && "opacity-50")}>
       <div className="grid min-w-0 gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="font-bold wrap-break-word">{task.title}</p>
+          <p className="font-bold wrap-break-word">
+            <Link href={taskRoute(task.id)} className="task-title-link">
+              {task.title}
+            </Link>
+          </p>
           <span className="status-chip" data-status={column === "done" ? "comfortable" : undefined}>
             {tasks.columns[column].title}
           </span>

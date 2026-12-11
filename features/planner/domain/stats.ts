@@ -31,6 +31,8 @@ export interface WeekStats {
 
 export interface StatsEntry extends ProgressEntry {
   source: "installment" | "focus";
+  /** Null once the task was deleted; the minutes still count. */
+  deadlineId: string | null;
 }
 
 export function weekStats(

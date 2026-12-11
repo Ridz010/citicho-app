@@ -296,7 +296,7 @@ export async function listProgress(
 ): Promise<StatsEntry[]> {
   const { data, error } = await client
     .from("progress_logs")
-    .select("minutes, difficulty, effort_rating, logged_on, source")
+    .select("minutes, difficulty, effort_rating, logged_on, source, deadline_id")
     .eq("owner_id", userId)
     .gte("logged_on", since)
     .order("logged_on", { ascending: true })
@@ -308,6 +308,7 @@ export async function listProgress(
     effortRating: row.effort_rating,
     loggedOn: row.logged_on,
     source: row.source === "focus" ? "focus" : "installment",
+    deadlineId: row.deadline_id,
   }));
 }
 
