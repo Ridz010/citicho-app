@@ -107,6 +107,10 @@ export function SkeletonBlock({ className }: { className: string }) {
 }
 
 /** "1 · Tulis kalimatnya": a numbered heading for one step inside a form. */
+/** A task title that opens its focus page: underlined only on hover or focus. */
+export const taskTitleLinkClass =
+  "underline decoration-transparent decoration-2 underline-offset-3 transition-[text-decoration-color] duration-150 hover:decoration-current focus-visible:decoration-current motion-reduce:transition-none";
+
 export function StepHeading({
   n,
   label,

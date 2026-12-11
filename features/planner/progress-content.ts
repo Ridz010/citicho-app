@@ -1,6 +1,6 @@
 import type { Language } from "@/lib/preferences";
 import type { StreakDayState } from "./domain/streak";
-import type { WrappedPeriod, WrappedPersona } from "./domain/wrapped";
+import type { Wrapped, WrappedPeriod, WrappedPersona } from "./domain/wrapped";
 
 /**
  * Words for the habit features: the streak card, the Wrapped recap and the
@@ -75,7 +75,24 @@ export interface ProgressContent {
       none: string;
     };
     persona: { kicker: string; names: Record<WrappedPersona, { name: string; body: string }> };
-    share: string;
+    share: {
+      title: string;
+      intro: string;
+      preparing: string;
+      failed: string;
+      previewAlt: string;
+      native: string;
+      whatsapp: string;
+      telegram: string;
+      x: string;
+      download: string;
+      copy: string;
+      instagramHint: string;
+      /** The short post that goes with the image or link. */
+      message: (input: { period: string; hours: string; active: number; total: number; persona: string }) => string;
+      fileName: (period: WrappedPeriod) => string;
+      image: { activeDays: string; finished: string; streak: string; footer: string };
+    };
     copied: string;
     copyFailed: string;
     summary: (lines: string[]) => string;
@@ -198,7 +215,24 @@ export const progressContent: Record<Language, ProgressContent> = {
           installer: { name: "Si Pencicil", body: "Kamu mencicil di beberapa hari. Tambah satu hari lagi untuk naik jadi Si Konsisten." },
         },
       },
-      share: "Salin ringkasan",
+      share: {
+        title: "Bagikan Wrapped-mu",
+        intro: "Kartu rekap di bawah dibuat di perangkatmu. Isinya hanya angka ringkas dan gaya belajarmu, tanpa nama tugas.",
+        preparing: "Menyiapkan gambar…",
+        failed: "Gambar tidak bisa dibuat di browser ini. Tautan dan teks tetap bisa dibagikan.",
+        previewAlt: "Pratinjau kartu Wrapped yang akan dibagikan",
+        native: "Bagikan gambar",
+        whatsapp: "WhatsApp",
+        telegram: "Telegram",
+        x: "X",
+        download: "Unduh gambar",
+        copy: "Salin teks",
+        instagramHint: "Untuk Instagram Story atau status WhatsApp: unduh gambarnya, lalu unggah dari galeri. Di HP, “Bagikan gambar” langsung membuka daftar aplikasi.",
+        message: ({ period, hours, active, total, persona }) =>
+          `Wrapped CitiCho-ku, ${period}: ${hours} dicicil, ${active} dari ${total} hari aktif. Gaya belajarku: ${persona}. Kamu juga bisa mencicil tugas di CitiCho:`,
+        fileName: (period) => `citicho-wrapped-${period === "week" ? "7-hari" : "28-hari"}.png`,
+        image: { activeDays: "hari aktif", finished: "tugas selesai", streak: "hari streak terpanjang", footer: "Dicicil dengan CitiCho" },
+      },
       copied: "Ringkasan tersalin. Tempel di mana saja.",
       copyFailed: "Tidak bisa menyalin. Pilih teksnya secara manual.",
       summary: (lines) => `CitiCho Wrapped\n${lines.join("\n")}`,
@@ -319,7 +353,24 @@ export const progressContent: Record<Language, ProgressContent> = {
           installer: { name: "The Installer", body: "You worked across several days. One more day and you are The Steady One." },
         },
       },
-      share: "Copy summary",
+      share: {
+        title: "Share your Wrapped",
+        intro: "The recap card below is made on your device. It only holds short numbers and your study style, never task names.",
+        preparing: "Preparing the image…",
+        failed: "This browser could not make the image. The link and text can still be shared.",
+        previewAlt: "Preview of the Wrapped card to share",
+        native: "Share image",
+        whatsapp: "WhatsApp",
+        telegram: "Telegram",
+        x: "X",
+        download: "Download image",
+        copy: "Copy text",
+        instagramHint: "For an Instagram story or WhatsApp status: download the image, then post it from your gallery. On a phone, “Share image” opens the list of apps directly.",
+        message: ({ period, hours, active, total, persona }) =>
+          `My CitiCho Wrapped, ${period}: ${hours} done bit by bit, active ${active} of ${total} days. My study style: ${persona}. You can plan your tasks in CitiCho too:`,
+        fileName: (period) => `citicho-wrapped-${period === "week" ? "7-days" : "28-days"}.png`,
+        image: { activeDays: "active days", finished: "tasks finished", streak: "days, longest streak", footer: "Done bit by bit with CitiCho" },
+      },
       copied: "Summary copied. Paste it anywhere.",
       copyFailed: "Could not copy. Select the text by hand.",
       summary: (lines) => `CitiCho Wrapped\n${lines.join("\n")}`,
@@ -359,3 +410,12 @@ export const progressContent: Record<Language, ProgressContent> = {
     },
   },
 };
+
+/** How the hours compare with the period before, as one sentence. */
+export function wrappedTrend(wrapped: Wrapped, language: Language): string {
+  const hours = progressContent[language].wrapped.hours;
+  if (wrapped.changePercent === null) return hours.firstPeriod;
+  if (wrapped.changePercent > 0) return hours.up(wrapped.changePercent);
+  if (wrapped.changePercent < 0) return hours.down(Math.abs(wrapped.changePercent));
+  return hours.same;
+}

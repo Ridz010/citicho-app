@@ -44,7 +44,7 @@ import DeadlineForm from "./DeadlineForm";
 import { DemoTape } from "./PlanSide";
 import { NextStepLine, RoadmapPanel } from "./Roadmap";
 import { DifficultyMeter, PriorityTag } from "./TaskMarks";
-import { CellRow, DueFlag, EmptyNote, PageHeading, minutesToCells } from "./primitives";
+import { CellRow, DueFlag, EmptyNote, PageHeading, minutesToCells, taskTitleLinkClass } from "./primitives";
 
 type View = "board" | "list";
 
@@ -393,7 +393,7 @@ function TaskCard({
       <div className="grid gap-1.5">
         <div className="flex items-start justify-between gap-2">
           <p className="font-bold leading-snug wrap-break-word">
-            <Link href={taskRoute(task.id)} className="task-title-link" draggable={false}>
+            <Link href={taskRoute(task.id)} className={taskTitleLinkClass} draggable={false}>
               {task.title}
             </Link>
           </p>
@@ -557,7 +557,7 @@ function TaskRow({
       <div className="grid min-w-0 gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <p className="font-bold wrap-break-word">
-            <Link href={taskRoute(task.id)} className="task-title-link">
+            <Link href={taskRoute(task.id)} className={taskTitleLinkClass}>
               {task.title}
             </Link>
           </p>
