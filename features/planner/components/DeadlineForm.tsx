@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import QuickAddAssistant from "@/features/assistant/components/QuickAddAssistant";
+import { toolsContent } from "@/features/assistant/tools-content";
 import { FormAlert, TextField } from "@/components/FormFields";
 import { idleState, type ActionState } from "@/lib/action-state";
 import { useLanguage } from "@/lib/preferences";
@@ -15,6 +16,7 @@ import { defaultDifficulty, type Difficulty } from "../domain/tasks";
 import { deadlineLimits } from "../domain/validation";
 import { taskContent } from "../task-content";
 import { DifficultyField } from "./TaskMarks";
+import { StepHeading } from "./primitives";
 
 export interface EditableDeadline {
   id: string;
@@ -46,6 +48,7 @@ export default function DeadlineForm({
   const language = useLanguage();
   const content = plannerContent[language];
   const tasks = taskContent[language];
+  const ways = toolsContent[language].composer;
   const isEdit = Boolean(deadline);
   const [title, setTitle] = useState(deadline?.title ?? "");
   const [dueDate, setDueDate] = useState(deadline?.dueDate ?? "");
@@ -90,7 +93,14 @@ export default function DeadlineForm({
     <form action={formAction} noValidate>
       <FieldGroup className="gap-5">
         {withAssistant && (
+          <StepHeading n={1} label={ways.step(1)}>
+            {ways.sentenceStep}
+          </StepHeading>
+        )}
+        {withAssistant && (
           <QuickAddAssistant
+            today={today}
+            labelHidden
             onDraft={(draft) => {
               setTitle(draft.title);
               if (draft.dueDate) setDueDate(draft.dueDate);
@@ -99,6 +109,11 @@ export default function DeadlineForm({
               if (draft.description) setDescription(draft.description);
             }}
           />
+        )}
+        {withAssistant && (
+          <StepHeading n={2} label={ways.step(2)}>
+            {ways.formStep}
+          </StepHeading>
         )}
         {state.status === "error" && state.code !== "invalid_input" && (
           <FormAlert>{content.errors[state.code] ?? content.errors.save_failed}</FormAlert>
@@ -116,6 +131,7 @@ export default function DeadlineForm({
           placeholder={content.form.titlePlaceholder}
           maxLength={deadlineLimits.titleMaxLength}
           required
+          hint={isEdit ? undefined : ways.titleHint}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           error={fieldError("title")}

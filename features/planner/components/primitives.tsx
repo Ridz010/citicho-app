@@ -105,3 +105,30 @@ export function DueFlag({ label, urgent }: { label: string; urgent?: boolean }) 
 export function SkeletonBlock({ className }: { className: string }) {
   return <span className={`skeleton-cell ${className}`} aria-hidden />;
 }
+
+/** "1 · Tulis kalimatnya": a numbered heading for one step inside a form. */
+export function StepHeading({
+  n,
+  label,
+  children,
+  id,
+}: {
+  n: number;
+  /** Read before the heading by screen readers, e.g. "Langkah 1". */
+  label: string;
+  children: ReactNode;
+  id?: string;
+}) {
+  return (
+    <h3 id={id} className="flex items-center gap-2.5 text-[0.9375rem] font-extrabold">
+      <span
+        aria-hidden
+        className="inline-grid size-7 flex-none place-items-center rounded-full border-2 border-foreground bg-secondary text-[0.8125rem] font-extrabold text-secondary-foreground"
+      >
+        {n}
+      </span>
+      <span className="sr-only">{label}: </span>
+      {children}
+    </h3>
+  );
+}
