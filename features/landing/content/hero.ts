@@ -17,7 +17,8 @@ export interface HeroContent {
   emphasis: string;
   body: string;
   demoAction: string;
-  howItWorksAction: string;
+  demoPending: string;
+  signUpAction: string;
   planner: {
     taskName: string;
     sampleLabel: string;
@@ -26,6 +27,9 @@ export interface HeroContent {
     sliderLabel: string;
     freeTimeNote: string;
     blockedLabel: string;
+    dueDayLabel: string;
+    taskStripLabel: (hours: string) => string;
+    taskStripSplit: string;
     hoursShort: (hours: string) => string;
     dayShort: Record<WeekdayKey, string>;
     dayLong: Record<WeekdayKey, string>;
@@ -44,9 +48,10 @@ export const heroContent: Localized<HeroContent> = {
     titleLine: "Jumat, kumpul.",
     leadLine: "Hari ini,",
     emphasis: "cicil.",
-    body: "Ada laporan yang harus dikumpulkan Jumat? Masukkan tenggat dan perkiraan jamnya. Lihat bagian yang muat di sela kegiatanmu hari ini.",
-    demoAction: "Coba Ruang Demo",
-    howItWorksAction: "Lihat cara kerjanya",
+    body: "Ada laporan yang harus dikumpulkan Jumat? Catat tenggatnya atau unggah berkas soalnya. CitiCho membaginya ke hari-hari sebelum Jumat, sesuai jam luangmu.",
+    demoAction: "Coba akun demo",
+    demoPending: "Membuka akun demo...",
+    signUpAction: "Buat akun gratis",
     planner: {
       taskName: "Laporan Basis Data",
       sampleLabel: "Data simulasi",
@@ -55,6 +60,9 @@ export const heroContent: Localized<HeroContent> = {
       sliderLabel: "Hari tenggat laporan",
       freeTimeNote: "Kotak putus-putus: 3 jam luang per hari",
       blockedLabel: "Praktikum",
+      dueDayLabel: "Kumpul",
+      taskStripLabel: (hours) => `Belum dibagi: ${hours} jam, satu kotak 30 menit`,
+      taskStripSplit: "Sudah dibagi ke hari kerja di bawah",
       hoursShort: (hours) => `${hours} j`,
       dayShort: {
         mon: "Sen",
@@ -90,9 +98,10 @@ export const heroContent: Localized<HeroContent> = {
     titleLine: "Due Friday.",
     leadLine: "One page",
     emphasis: "today.",
-    body: "Got a report due Friday? Add its deadline and the hours you think it’ll take. See what fits between the things you already have on today.",
-    demoAction: "Try the demo room",
-    howItWorksAction: "See how it works",
+    body: "Got a report due Friday? Note the deadline or upload the assignment file. CitiCho spreads it over the days before Friday, within your free time.",
+    demoAction: "Try the demo account",
+    demoPending: "Opening the demo account...",
+    signUpAction: "Create a free account",
     planner: {
       taskName: "Database report",
       sampleLabel: "Simulated data",
@@ -101,6 +110,9 @@ export const heroContent: Localized<HeroContent> = {
       sliderLabel: "Report due day",
       freeTimeNote: "Dashed box: 3 free hours a day",
       blockedLabel: "Lab",
+      dueDayLabel: "Hand in",
+      taskStripLabel: (hours) => `Not split yet: ${hours} hours, one box is 30 minutes`,
+      taskStripSplit: "Split across the work days below",
       hoursShort: (hours) => `${hours} h`,
       dayShort: {
         mon: "Mon",

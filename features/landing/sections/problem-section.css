@@ -1,17 +1,19 @@
 .problem-section {
   position: relative;
-  padding-block: clamp(4rem, 10vw, 8rem);
+  display: grid;
+  gap: 2.5rem 3.5rem;
+  padding-block: clamp(3rem, 7vw, 5.5rem);
   border-top: 2px solid var(--foreground);
 }
 
 .problem-statement.ink-reveal {
-  max-width: 22ch;
-  margin: 1.25rem 0 0;
+  max-width: 24ch;
+  margin: 0;
   font-family: var(--font-display), sans-serif;
-  font-size: clamp(2rem, 4.6vw, 3.9rem);
+  font-size: clamp(1.8rem, 3.6vw, 3rem);
   font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: -0.05em;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
 }
 
 .problem-statement .ink-reveal-text {
@@ -19,59 +21,135 @@
   letter-spacing: inherit;
 }
 
-.problem-pileup {
+/* Week sheet: the problem drawn as a calendar. */
+.pile-week {
+  align-self: center;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 2px solid var(--foreground);
+  background: var(--paper);
+  box-shadow: 4px 4px 0 var(--foreground);
+  rotate: 1.5deg;
+}
+
+.pile-head {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 2.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 2px solid var(--foreground);
 }
 
-.problem-pileup li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.45rem 0.6rem 0.45rem 0.9rem;
-  border: 2px solid var(--midnight-mirage);
-  border-radius: 999px;
-  background: var(--midnight-mirage);
-  color: var(--praxeti-white);
+.pile-head figcaption {
+  font-family: var(--font-display), sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.pile-head span {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.pile-days {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 0.7fr)) repeat(2, minmax(0, 1.45fr));
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+}
+
+.pile-days li {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 0.35rem;
+}
+
+.pile-stack {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  min-height: 9.5rem;
+  padding: 0.3rem;
+  border-bottom: 2px solid var(--foreground);
+}
+
+.pile-days li[data-busy] .pile-stack {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.pile-empty {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 3rem;
+  border: 1.5px dashed var(--input);
+  border-radius: 6px;
+  font-size: 0.7rem;
   font-weight: 700;
-  font-size: 0.95rem;
+  color: var(--muted-foreground);
 }
 
-.problem-pileup li span {
-  padding: 0.05rem 0.5rem;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--midnight-mirage);
-  font-size: 0.8rem;
+.pile-empty span {
+  writing-mode: vertical-rl;
+  rotate: 180deg;
 }
 
-.problem-pileup li:nth-child(1) {
+/* Pills keep a plate in both themes: foreground plate, background ink. */
+.pile-task {
+  padding: 0.35rem 0.4rem;
+  border: 2px solid var(--foreground);
+  border-radius: 8px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.2;
+  hyphens: auto;
+}
+
+.pile-task:nth-child(1) {
   rotate: -4deg;
 }
 
-.problem-pileup li:nth-child(2) {
+.pile-task:nth-child(2) {
   rotate: 3deg;
-  translate: 0 0.4rem;
 }
 
-.problem-pileup li:nth-child(3) {
-  rotate: -2deg;
+.pile-day {
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.pile-days li[data-busy] .pile-day {
+  justify-self: center;
+  padding: 0 0.4rem;
+  border: 1.5px solid var(--midnight-mirage);
+  background: var(--accent);
+  color: var(--midnight-mirage);
+}
+
+.pile-note {
+  margin-top: 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (max-width: 520px) {
+  .pile-days {
+    grid-template-columns: repeat(3, minmax(0, 0.45fr)) repeat(2, minmax(0, 1.6fr));
+  }
+
+  .pile-task {
+    font-size: 0.68rem;
+  }
 }
 
 @media (min-width: 900px) {
-  .problem-pileup {
-    position: absolute;
-    right: 0;
-    bottom: clamp(5rem, 11vw, 9rem);
-    flex-direction: column;
-    align-items: flex-end;
-    margin: 0;
-  }
-
-  .problem-pileup li:nth-child(2) {
-    translate: -2.5rem 0;
+  .problem-section {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: center;
   }
 }
 
@@ -87,4 +165,48 @@
   .problem-flight-stop {
     left: 88%;
   }
+}
+
+.problem-lead .problem-statement.ink-reveal {
+  margin-top: 1rem;
+}
+
+/* Doodles on the week sheet: a loose ring around the two crowded days and a
+   moon over Friday, the late night before the deadline. */
+.pile-board {
+  position: relative;
+}
+
+.circle-scribble {
+  --busy-share: 60%;
+  position: absolute;
+  top: -0.5rem;
+  right: -0.7rem;
+  width: calc(var(--busy-share) + 1.2rem);
+  height: calc(100% - 1.3rem);
+  pointer-events: none;
+}
+
+.moon-doodle {
+  width: 2.6rem;
+  height: auto;
+  margin: 0 auto auto;
+  color: var(--foreground);
+}
+
+@media (max-width: 520px) {
+  .circle-scribble {
+    --busy-share: 68%;
+  }
+
+  .moon-doodle {
+    width: 2rem;
+  }
+}
+
+/* The ring is ink on the sheet: task pills and day labels sit above it. */
+.pile-task,
+.pile-day {
+  position: relative;
+  z-index: 1;
 }

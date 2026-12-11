@@ -92,3 +92,87 @@ Pemeriksaan:
 - Kartu demo melebar dari kartu miring ke layar penuh. Overlay tidak bisa diklik sebelum terlihat, fokus keyboard pada CTA menggulir ke panel penuh, dan CTA membuka dialog demo.
 - Reduced motion: pesawat diam di tempat mendarat, jejak tersembunyi, judul hero tanpa animasi, panel demo langsung penuh, dan tidak ada konten tersembunyi.
 - JavaScript yang dimuat pertama di `/`: 277 KB gzip (sebelumnya 266 KB). CSS: 12,6 KB gzip (sebelumnya 11,8 KB).
+
+## 10 Desember 2026 · PHASE 02 sampai 04
+
+Fase autentikasi, kerangka aplikasi, dan ruang pribadi dikerjakan dalam satu putaran karena ketiganya saling bergantung. Supabase dipilih sebagai backend (bagian penyimpanan dan otorisasi dari PHASE 06), dan asisten memakai GPT-4o mini lewat OpenRouter. Ruang kolektif (PHASE 05) belum dikerjakan.
+
+Yang tersedia:
+
+- Masuk, daftar dengan konfirmasi email, keluar, dan akun demo bersama yang bisa dipakai satu klik. Data demo bisa direset dari strip kuning di dashboard.
+- Dashboard dengan empat halaman: Hari ini, Tenggat, Jadwal Cicil, dan Pengaturan. Tenggat bisa ditambah, diubah, dihapus dengan opsi urungkan, dan dicicil per 30 menit.
+- Jadwal dibagi dari tenggat terdekat ke hari kerja sebelum tanggalnya. Waktu luang bisa diubah khusus untuk satu minggu.
+- Asisten mengisi formulir tenggat dari satu kalimat dan membaca rencana untuk memberi paling banyak tiga langkah. Asisten tidak pernah menyimpan apa pun sendiri, dan pemakaiannya dibatasi 20 permintaan per jam per akun.
+
+Struktur kode, keamanan, dan skema basis data dijelaskan di [arsitektur](ARCHITECTURE.md), [basis data](DATABASE.md), dan [kontrak Server Action](API.md).
+
+Pemeriksaan:
+
+- `npm test` (29 uji unit untuk penjadwalan, validasi, dan normalisasi jawaban asisten), `npm run typecheck`, dan `npm run build` lulus. ESLint: 0 error, satu peringatan `<img>` di CardNav.
+- Edge headless dengan basis data Supabase yang sudah dimigrasi: 20 langkah klik dari masuk demo sampai keluar lulus tanpa error di console. Rinciannya ada di [catatan pengujian](TESTING.md).
+- Uji ini menemukan dan memperbaiki dua masalah: formulir tenggat baru di halaman dan di panel samping memakai `id` yang sama sehingga label menunjuk ke input yang salah, dan tombol tutup panel bernama sama dengan tombol Batal. Catatan "Perlu dicek" dari asisten juga dipersempit agar hanya menjelaskan cara kalimat ditafsirkan.
+
+## 11 Desember 2026 · Revisi dashboard, tahap 1
+
+Product Owner meninjau PHASE 02 sampai 04 dan meminta revisi dalam tiga tahap: fitur dashboard dahulu, lalu wellbeing, statistik, konsultasi, dan panduan, terakhir tampilan landing, autentikasi, dan mode gelap. Ini catatan tahap 1.
+
+**Asisten gagal dipanggil.** Penyebabnya bukan kode: OpenRouter menjawab 402 karena kredit akun habis, sementara UI menampilkannya sebagai "tidak bisa dihubungi". Product Owner memilih model gratis untuk sementara. Model kini diatur lewat `OPENROUTER_MODEL` (bawaan `nvidia/nemotron-3.5-super-vl:free`) dengan cadangan otomatis. Reasoning dimatikan karena model reasoning menghabiskan seluruh jatah token sebelum menjawab. Kuota habis dan model sibuk punya pesan sendiri, dan penyebab teknis dicatat di log server.
+
+Yang ditambahkan:
+
+- Tugas punya tingkat kesulitan (1 sampai 5) dan catatan. Asisten mengusulkan keduanya dari satu kalimat.
+- Jadwal mengurutkan tugas menurut tenggat, lalu kesulitan, dan tetap tidak pernah melebihi jam luang.
+- Label prioritas dengan alasannya ("tenggat 2 hari lagi, tugasnya sulit").
+- Skor beban 0 sampai 100+ per hari dan per minggu, dengan tugas sulit dihitung lebih berat.
+- Halaman Tugas berbentuk papan Kanban (Belum mulai, Dikerjakan, Selesai) atau daftar. Kartu dipindah dengan tombol atau diseret; progres memindahkan kartu otomatis.
+- Jadwal bisa dilihat sebagai kalender minggu atau daftar.
+- Riwayat progres disimpan per cicilan sebagai dasar statistik dan kebiasaan di tahap 2.
+- Untuk orang awam: panduan tiga langkah di halaman Hari ini sampai ketiganya selesai, istilah "tenggat" untuk benda diganti "tugas", dan formulir bertanya "Butuh berapa jam sampai selesai?".
+
+Perbaikan lain: error `Date.now()` saat prerender dari pemeriksaan token Supabase (sekarang ditandai `await io()`), strip Data simulasi yang terjepit satu kata per baris di 375 px, dan kolom kiri Hari ini yang kosong panjang.
+
+Pemeriksaan: `npm test` 42 lulus, typecheck, lint (0 error), dan build lulus. Uji browser dengan migrasi kedua tercatat di [catatan pengujian](TESTING.md).
+
+## 11 Desember 2026 · Revisi dashboard, tahap 2
+
+Product Owner menambahkan empat permintaan sebelum tahap 2: tugas bisa dimasukkan dari file dan dinilai kesulitannya oleh AI, fitur yang membantu menyelesaikan pekerjaan (bukan hanya melihatnya), beberapa tugas sekaligus dengan tenggat masing-masing, dan roadmap pengerjaan dari AI. Keempatnya dikerjakan bersama tahap 2.
+
+Yang ditambahkan:
+
+- **Beberapa tugas atau file.** Panel Tambah tugas punya dua cara: Satu tugas, atau Beberapa tugas atau file. Daftar teks atau file (PDF, Word, teks, foto) menjadi baris tinjauan, satu per tugas, masing-masing dengan tenggat, jam, kesulitan, dan alasan kesulitannya. Baris bisa diubah, dihapus, atau ditambah manual, lalu disimpan sekaligus. File tidak disimpan.
+- **Roadmap.** Tombol Roadmap di setiap kartu tugas. Asisten memecah tugas jadi langkah kecil seukuran sisa jam; tanggal tiap langkah diambil dari jadwal cicilan. Langkah berikutnya tampil di kartu, di Hari ini, dan di sesi fokus.
+- **Sesi fokus** (efisiensi kerja). Tombol Mulai fokus di setiap cicilan hari ini: timer kerja dan jeda terjadwal, jeda panjang tiap empat sesi, hitung mundur di judul tab, lalu rating seberapa berat sesinya. Panjang sesi dan jeda diatur di Pengaturan.
+- **Belajar dari kebiasaan.** Rating sesi mengubah bobot kesulitan di skor beban setelah 3 rating per tingkat.
+- **Catatan untukmu** di Hari ini: peringatan beban berlebih dengan satu tindakan, dan rencana jeda hari ini.
+- **Statistik mingguan**: jam kerja, cicilan, tugas selesai, rasa berat rata-rata, grafik per hari, dan tabel bobot pribadi.
+- **Tanya asisten**: konsultasi yang membaca tugas, skor beban, roadmap, dan kebiasaan, tersimpan sampai dihapus.
+- **Panduan**: alur pemakaian dan semua aturan di balik angka, dengan tautan ke halaman terkait.
+
+Migrasi ketiga `20261212000000_roadmap_focus_and_assistant.sql` sudah dijalankan Product Owner dan diverifikasi.
+
+Pemeriksaan: `npm test` 70 lulus, typecheck, lint (0 error), build lulus. Uji browser tercatat di [catatan pengujian](TESTING.md).
+
+## 11 Desember 2026 · Tahap 3: landing, auth, dan mode gelap
+
+Audit antislop 001 (`anti-slop/audit-001-2026-12-11.md`) mencatat 20 temuan di landing, halaman Masuk/Daftar, dan tema gelap. Product Owner menyetujui semuanya. Rincian per nomor ada di laporan lanjutan `anti-slop/audit-001-2026-12-11-followup.md`.
+
+Ringkasnya:
+
+- Isi landing hanya menyebut fitur yang sudah ada. Peta Beban, Simulator Tanggal, dan "aplikasi masih dibangun" dihapus dari Fitur, FAQ, Demo, dan navigasi.
+- Tombol demo di hero dan section Demo masuk langsung ke akun demo asli.
+- Gerak landing (pesawat kertas, efek React Bits, parallax, pita moto, kartu demo yang melebar, wordmark footer) sempat dipangkas, lalu dikembalikan setelah Product Owner menjelaskan bahwa yang diminta adalah mengisi halaman, bukan mengurangi gerak.
+- Komponen dan animasi baru: lembar "Minggu ini" di Masalah dengan tenggat yang jatuh dan menumpuk, pratinjau Fitur yang bergerak, dan pratinjau Hari ini di dalam kartu demo.
+- Jarak antarsection dirapatkan. Tinggi halaman desktop turun dari 7744 px ke 6715 px dengan isi yang lebih banyak.
+- Tema gelap: logo versi gelap, pil dan chip memakai token tema, kartu pratinjau dan footer tidak lagi menjadi blok terang.
+- Masuk/Daftar menjadi satu kolom tanpa pratinjau penjadwal.
+
+Pemeriksaan: `npm test` 70 lulus, typecheck, lint (0 error), build lulus. Uji klik tercatat di laporan lanjutan.
+
+### Lanjutan: stiker, doodle, dan GSAP
+
+- Stiker kuning di atas judul dikembalikan atas permintaan Product Owner, lewat komponen `SectionHeading` (stiker ditempel, judul naik per kata dengan SplitText, coretan spidol tergambar).
+- Doodle SVG baru: jam weker di hero, lingkaran dan bulan di lembar Masalah, panah tangan di Manfaat dan Fitur, ikon langkah di Cara Kerja, tanda tanya di FAQ. Semua digambar dengan DrawSVG.
+- Komponen React Bits Magnet dipasang pada tombol "Coba akun demo".
+- Kalimat penutup footer dan petunjuk hero ikut dianimasikan.
+
+Pemeriksaan: `npm test` 70 lulus, typecheck, lint (0 error), build lulus, tanpa overflow di 1280/375/320 px pada kedua tema.

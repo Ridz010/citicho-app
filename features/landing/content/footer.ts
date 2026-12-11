@@ -31,7 +31,7 @@ export const footerContent: Localized<FooterContent> = {
   id: {
     closingLine: "Mulai dari tenggat yang paling dekat.",
     navLabel: "Navigasi bawah",
-    links: withDemo("id", "Ruang Demo"),
+    links: withDemo("id", "Akun demo"),
     backToTop: "Kembali ke atas",
     wordmarkLabel: "CitiCho",
     touchHint: "Sentuh atau arahkan kursor ke selnya.",
@@ -41,7 +41,7 @@ export const footerContent: Localized<FooterContent> = {
   en: {
     closingLine: "Start with the deadline that is closest.",
     navLabel: "Footer navigation",
-    links: withDemo("en", "Demo room"),
+    links: withDemo("en", "Demo account"),
     backToTop: "Back to top",
     wordmarkLabel: "CitiCho",
     touchHint: "Touch or point at the cells.",

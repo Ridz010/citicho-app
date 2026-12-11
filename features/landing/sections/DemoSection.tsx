@@ -1,24 +1,29 @@
 "use client";
 
+import Link from "next/link";
 import ExpandingStage from "@/components/ui/ExpandingStage";
-import { Button } from "@/components/ui/button";
 import MottoRibbon from "@/components/ui/MottoRibbon";
-import DemoBackdrop from "../components/DemoBackdrop";
-import { useDemoDialog } from "../components/DemoDialog";
-import { demoContent } from "../content/demo";
+import DemoAppPreview from "../components/DemoAppPreview";
+import DemoSignIn from "../components/DemoSignIn";
 import { demoBandContent } from "../content/demoBand";
 import { sectionIds } from "../content/localized";
-import { useLanguage } from "../preferences";
+import { useLanguage } from "@/lib/preferences";
+import { routes } from "@/lib/routes";
 import "./demo-section.css";
 
+/*
+ * The motto ribbon is the pause before the call to action. Scrolling then
+ * opens a tilted card into a full stage that shows the demo account's Today
+ * page, with a paper panel on top that signs in to the real demo account.
+ */
 export default function DemoSection() {
   const language = useLanguage();
   const content = demoBandContent[language];
-  const { openDemo } = useDemoDialog();
 
   return (
     <section
       id={sectionIds.demo}
+      tabIndex={-1}
       className="demo-section"
       aria-labelledby="demo-title"
     >
@@ -30,20 +35,21 @@ export default function DemoSection() {
       />
       <ExpandingStage
         className="demo-stage"
-        media={<DemoBackdrop content={demoContent[language]} />}
+        media={<DemoAppPreview content={content.preview} />}
       >
         <div className="demo-panel">
           <h2 id="demo-title">{content.heading}</h2>
           <p>{content.body}</p>
-          <Button
-            variant="secondary"
-            size="lg"
-            className="min-h-11"
-            onClick={openDemo}
-          >
-            {content.action}
-          </Button>
-          <p className="demo-panel-note">{content.note}</p>
+          <div className="demo-panel-actions">
+            <DemoSignIn
+              label={content.action}
+              pendingLabel={content.pending}
+              variant="default"
+            />
+            <Link href={routes.login} className="demo-panel-link">
+              {content.credentialsLink}
+            </Link>
+          </div>
         </div>
       </ExpandingStage>
     </section>

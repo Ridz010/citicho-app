@@ -21,7 +21,8 @@ export const howItWorksContent: Localized<HowItWorksContent> = {
     steps: [
       {
         title: "Catat tenggatnya",
-        description: "Tulis judul tugas, tanggal kumpul, dan perkiraan jamnya.",
+        description:
+          "Tulis judul, tanggal kumpul, dan perkiraan jamnya. Atau unggah berkas soalnya, lalu periksa isian yang disiapkan asisten.",
         example: "Laporan Basis Data · Jumat · 6 jam",
       },
       {
@@ -52,7 +53,7 @@ export const howItWorksContent: Localized<HowItWorksContent> = {
       {
         title: "Note the deadline",
         description:
-          "Add the task, the day it’s due and the hours you expect it to take.",
+          "Add the task, the day it’s due and the hours you expect. Or upload the assignment file and check what the assistant fills in.",
         example: "Database report · Friday · 6 hours",
       },
       {

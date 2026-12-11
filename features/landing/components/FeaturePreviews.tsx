@@ -1,5 +1,6 @@
 "use client";
 
+import { PiCheckBold, PiFilePdfBold } from "react-icons/pi";
 import type { FeaturesContent } from "../content/features";
 
 type PreviewProps = { content: FeaturesContent };
@@ -27,55 +28,68 @@ export function PlanPreview({ content }: PreviewProps) {
   );
 }
 
-export function MapPreview({ content }: PreviewProps) {
-  return (
-    <figure className="preview-card">
-      <p className="preview-sample">{content.sampleLabel}</p>
-      <ol className="heatmap">
-        {content.map.weeks.map((week) => (
-          <li key={week.label} className="heat-week" data-status={week.status}>
-            <span className="heat-cell" aria-hidden />
-            <span className="heat-label">
-              <strong>{week.label}</strong>
-              {week.status === "hidden"
-                ? content.map.hiddenShort
-                : content.status[week.status]}
-            </span>
-          </li>
-        ))}
-      </ol>
-      <p className="heat-footnote">{content.map.hiddenLabel}</p>
-      <figcaption>{content.map.caption}</figcaption>
-    </figure>
-  );
-}
-
-export function SimulatorPreview({ content }: PreviewProps) {
-  const { simulator, status } = content;
+/* The file chip, the assistant's estimate, and the roadmap it drafted. */
+export function FilePreview({ content }: PreviewProps) {
+  const { file } = content;
   return (
     <div className="preview-card">
       <p className="preview-sample">{content.sampleLabel}</p>
-      <dl className="simulator-preview">
-        <div>
-          <dt>{simulator.before}</dt>
-          <dd>
-            {simulator.week}
-            <span className="sim-status" data-status="overload">
-              {status.overload}
+      <p className="file-chip">
+        <PiFilePdfBold aria-hidden />
+        {file.fileName}
+      </p>
+      <p className="file-estimate">
+        <span>{file.difficulty}</span>
+        <span>{file.estimate}</span>
+      </p>
+      <ol className="file-steps">
+        {file.steps.map((step) => (
+          <li key={step.title} data-done={step.done ? "" : undefined}>
+            <span className="file-step-box" aria-hidden>
+              {step.done && <PiCheckBold />}
             </span>
-          </dd>
-        </div>
-        <div>
-          <dt>{simulator.after}</dt>
-          <dd>
-            {simulator.week}
-            <span className="sim-status" data-status="busy">
-              {status.busy}
-            </span>
-          </dd>
-        </div>
-      </dl>
-      <p className="sim-proposal">{simulator.proposal}</p>
+            <span>{step.title}</span>
+            <span className="file-step-time">{step.time}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/* The focus timer and a thin seven-day bar chart from the Stats page. */
+export function FocusPreview({ content }: PreviewProps) {
+  const { focus } = content;
+  const most = Math.max(...focus.days.map((entry) => entry.hours));
+  return (
+    <div className="preview-card">
+      <p className="preview-sample">{content.sampleLabel}</p>
+      <div className="focus-preview-clock">
+        <span className="focus-preview-label">{focus.clockLabel}</span>
+        <strong>{focus.clock}</strong>
+        <span className="focus-preview-label">{focus.breakNote}</span>
+      </div>
+      <figure className="focus-preview-week">
+        <figcaption>{focus.weekLabel}</figcaption>
+        <ol>
+          {focus.days.map((entry) => (
+            <li key={entry.day}>
+              <span className="focus-preview-track" aria-hidden>
+                <span
+                  className="focus-preview-bar"
+                  style={{ height: `${(entry.hours / most) * 100}%` }}
+                />
+              </span>
+              <span className="focus-preview-day">
+                {entry.day}
+                <span className="sr-only">
+                  {`: ${entry.hours} ${focus.hoursUnit}`}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </figure>
     </div>
   );
 }

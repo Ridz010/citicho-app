@@ -16,7 +16,7 @@ const stageTurnDeg = -3;
 const stageRadiusPx = 12;
 const stageMediaZoom = 1.2;
 const stageSmoothing = 0.08;
-const stageBackdropShare = 0.92;
+const stageBackdropShare = 0.3;
 
 interface ExpandingStageProps {
   media: ReactNode;

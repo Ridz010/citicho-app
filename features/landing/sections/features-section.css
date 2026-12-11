@@ -1,57 +1,45 @@
 .features-section {
-  padding-block: clamp(4rem, 10vw, 7rem) clamp(1.5rem, 4vw, 2.5rem);
+  padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(1.5rem, 3vw, 2rem);
   border-top: 2px solid var(--foreground);
   scroll-margin-top: 5rem;
 }
 
-.features-header {
-  display: grid;
-  gap: 1.25rem 3rem;
-  align-items: end;
-}
-
-.features-note {
-  max-width: 36ch;
-  padding-left: 0.9rem;
-  border-left: 3px dashed var(--primary);
-  line-height: 1.55;
-  color: var(--muted-foreground);
-}
-
 .feature-ledger {
-  margin-top: clamp(2.5rem, 6vw, 4rem);
+  margin-top: clamp(1.75rem, 4vw, 2.5rem);
   border-top: 2px solid var(--foreground);
 }
 
 .feature-row {
   display: grid;
-  gap: 1rem 2rem;
-  padding-block: clamp(1.75rem, 4vw, 2.75rem);
+  gap: 1.25rem 3rem;
+  padding-block: clamp(1.5rem, 3.5vw, 2.25rem);
   border-bottom: 2px solid var(--foreground);
 }
 
 .feature-row h3 {
   font-family: var(--font-display), sans-serif;
-  font-size: clamp(1.9rem, 4vw, 3.3rem);
+  font-size: clamp(1.7rem, 3.4vw, 2.7rem);
   font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.055em;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
 }
 
 .feature-description {
-  max-width: 40ch;
+  max-width: 46ch;
+  margin-top: 0.6rem;
   line-height: 1.6;
 }
 
+/* Preview cards are paper in both themes: they follow --paper and
+   --foreground, so dark mode gets a dark sheet instead of a white block. */
 .preview-card {
-  position: relative;
   width: 100%;
   max-width: 24rem;
   padding: 1rem 1.1rem;
-  border: 2px solid var(--midnight-mirage);
+  border: 2px solid var(--foreground);
   border-radius: 10px;
-  background: var(--praxeti-white);
-  color: var(--midnight-mirage);
+  background: var(--paper);
+  color: var(--foreground);
   box-shadow: 3px 3px 0 var(--foreground);
 }
 
@@ -59,7 +47,7 @@
   margin-bottom: 0.6rem;
   font-size: 0.72rem;
   font-weight: 700;
-  color: color-mix(in srgb, var(--midnight-mirage) 76%, var(--praxeti-white));
+  color: var(--muted-foreground);
 }
 
 .plan-preview {
@@ -93,180 +81,197 @@
   background: var(--comfortable);
 }
 
-.plan-hours {
+.plan-hours,
+.file-step-time {
   font-variant-numeric: tabular-nums;
 }
 
 .plan-leftover {
   margin-top: 0.75rem;
   padding-top: 0.6rem;
-  border-top: 1.5px dashed var(--midnight-mirage);
+  border-top: 1.5px dashed var(--foreground);
   font-size: 0.85rem;
   font-weight: 800;
 }
 
-.heatmap {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem 6px;
-  align-items: end;
-}
-
-.heat-week {
-  display: grid;
-  gap: 0.35rem;
-}
-
-.heat-cell {
-  display: block;
-  height: 2.5rem;
-  border: 2px solid var(--midnight-mirage);
+.file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.6rem;
+  border: 1.5px solid var(--foreground);
   border-radius: 6px;
-}
-
-.heat-week[data-status="comfortable"] .heat-cell {
-  background: var(--comfortable);
-}
-
-.heat-week[data-status="busy"] .heat-cell {
-  background: var(--busy);
-}
-
-.heat-week[data-status="overload"] .heat-cell {
-  background: var(--overload);
-}
-
-.heat-week[data-status="hidden"] .heat-cell {
-  border-style: dashed;
-  background: repeating-linear-gradient(
-    -45deg,
-    transparent 0 5px,
-    color-mix(in srgb, var(--midnight-mirage) 22%, transparent) 5px 6.5px
-  );
-}
-
-.heat-label {
-  display: grid;
-  font-size: 0.7rem;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-
-.heat-footnote {
-  margin-top: 0.6rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.preview-card figcaption {
-  margin-top: 0.75rem;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: 700;
 }
 
-.simulator-preview {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.6rem;
+.file-chip svg {
+  width: 1rem;
+  height: 1rem;
 }
 
-.simulator-preview > div {
-  padding: 0.6rem 0.7rem;
-  border: 1.5px solid var(--midnight-mirage);
-  border-radius: 8px;
-}
-
-.simulator-preview > div:last-child {
-  border-style: dashed;
-}
-
-.simulator-preview dt {
-  font-size: 0.75rem;
+.file-estimate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
   font-weight: 800;
 }
 
-.simulator-preview dd {
+.file-steps {
   display: grid;
-  gap: 0.35rem;
-  margin-top: 0.3rem;
-  font-size: 0.85rem;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  padding-top: 0.6rem;
+  border-top: 1.5px dashed var(--foreground);
+}
+
+.file-steps li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
-.sim-status {
-  justify-self: start;
-  padding: 0.1rem 0.45rem;
-  border: 1.5px solid var(--midnight-mirage);
-  font-weight: 800;
+.file-steps li[data-done] > span:nth-child(2) {
+  text-decoration: line-through;
+  color: var(--muted-foreground);
 }
 
-.sim-status[data-status="overload"] {
-  background: var(--overload);
-  color: var(--overload-foreground);
+.file-step-box {
+  display: grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  border: 1.5px solid var(--foreground);
+  border-radius: 4px;
 }
 
-.sim-status[data-status="busy"] {
-  background: var(--busy);
-  color: var(--busy-foreground);
+.file-steps li[data-done] .file-step-box {
+  border-color: var(--midnight-mirage);
+  background: var(--comfortable);
+  color: var(--midnight-mirage);
 }
 
-.sim-proposal {
-  display: inline-block;
-  margin-top: 0.75rem;
-  padding: 0.1rem 0.55rem;
-  border: 1.5px solid var(--midnight-mirage);
-  border-radius: 999px;
+.file-step-box svg {
+  width: 0.7rem;
+  height: 0.7rem;
+}
+
+.focus-preview-clock {
+  display: grid;
+  justify-items: start;
+  gap: 0.1rem;
+}
+
+.focus-preview-clock strong {
+  font-family: var(--font-display), sans-serif;
+  font-size: 2.2rem;
+  font-weight: 400;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.focus-preview-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted-foreground);
+}
+
+.focus-preview-week {
+  margin-top: 0.9rem;
+  padding-top: 0.6rem;
+  border-top: 1.5px dashed var(--foreground);
+}
+
+.focus-preview-week figcaption {
   font-size: 0.8rem;
   font-weight: 800;
-  rotate: -2deg;
 }
 
-[data-theme="dark"] .sim-status[data-status="overload"] {
-  color: var(--praxeti-white);
+.focus-preview-week ol {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-top: 0.5rem;
+}
+
+.focus-preview-week li {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+}
+
+/* Thin bars with rounded tops on one shared baseline, as on the Stats page. */
+.focus-preview-track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 3.5rem;
+  border-bottom: 1.5px solid var(--foreground);
+}
+
+.focus-preview-bar {
+  width: 0.7rem;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--primary);
+}
+
+.focus-preview-day {
+  font-size: 0.7rem;
+  font-weight: 700;
 }
 
 @media (min-width: 900px) {
-  .features-header {
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
-  }
-
   .feature-row {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
     align-items: center;
   }
 
+  /* Every other row puts the preview first, so the ledger does not read as
+     three identical stripes. */
   .feature-row:nth-child(even) {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 4fr);
-  }
-
-  .feature-row:nth-child(even) h3 {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .feature-row:nth-child(even) .feature-description {
-    grid-column: 3;
-    grid-row: 1;
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
   }
 
   .feature-row:nth-child(even) .feature-preview {
+    grid-row: 1;
     grid-column: 1;
-    grid-row: 1;
   }
 
-  .feature-preview {
-    justify-self: end;
+  .feature-row[data-feature="file"] .preview-card {
+    rotate: -1.2deg;
   }
 
-  .feature-row:nth-child(even) .feature-preview {
-    justify-self: start;
+  .feature-row[data-feature="focus"] .preview-card {
+    rotate: 1.2deg;
+  }
+}
+
+/* Hand-drawn arrow from the text to its preview, drawn as the row lands
+   (desktop only, where text and preview sit side by side). */
+.doodle.feature-arrow {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .feature-text {
+    position: relative;
   }
 
-  .feature-row[data-feature="map"] .preview-card {
-    rotate: -1.5deg;
+  .doodle.feature-arrow {
+    display: block;
+    width: 5.5rem;
+    height: auto;
+    margin: 1rem 0 0 auto;
   }
 
-  .feature-row[data-feature="simulator"] .preview-card {
-    rotate: 1.5deg;
+  .feature-row:nth-child(even) .feature-arrow {
+    margin: 1rem auto 0 0;
+    scale: -1 1;
   }
 }

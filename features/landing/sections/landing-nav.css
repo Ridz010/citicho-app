@@ -66,44 +66,31 @@
     height: 40px;
   }
 
-  [data-theme="dark"] .brand-link {
-    background: var(--praxeti-white);
-  }
-
   .landing-links ul {
     display: flex;
     justify-content: center;
     gap: clamp(1rem, 2.4vw, 2.25rem);
   }
 
+  /* The current section is underlined; hover thickens the underline. Plain
+     text links, no decoration in front of them. */
   .landing-links a {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
     min-height: 44px;
     font-weight: 700;
-  }
-
-  .nav-slot {
-    width: 0.75rem;
-    height: 0.75rem;
-    border: 2px solid currentColor;
-    border-radius: 3px;
-    transition: background-color 180ms ease-out;
-  }
-
-  .landing-links a:hover .nav-slot {
-    background: var(--comfortable);
-  }
-
-  .landing-links a[aria-current="location"] .nav-slot {
-    background: var(--accent);
-  }
-
-  .landing-links a[aria-current="location"] {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 6px;
+    text-decoration-color: transparent;
+  }
+
+  .landing-links a:hover {
+    text-decoration-color: var(--muted-foreground);
+  }
+
+  .landing-links a[aria-current="location"] {
+    text-decoration-color: var(--primary);
   }
 
   .landing-tools {
@@ -114,11 +101,5 @@
 
   .landing-tools [data-slot="button"] {
     margin-left: 0.5rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nav-slot {
-    transition: none;
   }
 }

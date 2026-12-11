@@ -1,4 +1,36 @@
-# Kontrak API awal
+# Kontrak API
+
+## Yang sudah diimplementasikan: Server Action
+
+Ruang pribadi memakai Server Action Next.js, bukan endpoint REST. Aksi berjalan di server, membaca sesi dari cookie, dan dipanggil langsung dari komponen. Bentuk masukan dan aturannya mengikuti kontrak di bawah.
+
+| Aksi | Lokasi | Padanan kontrak | Hasil |
+| --- | --- | --- | --- |
+| `signIn`, `signUp`, `signOut` | `features/auth/actions.ts` | Autentikasi | Redirect ke `/dashboard`, atau `ActionState` berisi kode error. `signUp` mengembalikan `check_email` bila konfirmasi email aktif. |
+| `signInAsDemo` | `features/auth/actions.ts` | `POST /demo/sessions` | Masuk ke akun demo bersama dan mengisi data awal bila kosong. |
+| `createDeadline`, `updateDeadline` | `features/planner/actions.ts` | `POST/PATCH /me/deadlines` | Form dengan `title`, `dueDate`, `estimatedHours`, `difficulty` (1 sampai 5, bawaan 3), dan `description` opsional. Ubah memerlukan `id` dan `version`. |
+| `deleteDeadline`, `restoreDeadline` | `features/planner/actions.ts` | `DELETE /me/deadlines/{id}` | Hapus mengembalikan salinan tenggat supaya bisa diurungkan. |
+| `adjustProgress` | `features/planner/actions.ts` | Baru | Menambah atau mengurangi menit yang sudah dikerjakan, kelipatan 30, dibatasi 0 sampai estimasi. Memindahkan kartu (Belum mulai ke Dikerjakan ke Selesai) dan mencatat ke `progress_logs`. |
+| `setTaskStatus` | `features/planner/actions.ts` | Baru | Memindah kartu ke `todo`, `doing`, atau `done`. Mengembalikan kolom sebelumnya untuk Urungkan. |
+| `saveProfile` | `features/planner/actions.ts` | `PUT /me/capacity` (bawaan) | Nama, jam luang per minggu, hari kerja. |
+| `saveWeekCapacity` | `features/planner/actions.ts` | `PUT /me/capacity/{weekStart}` | Kapasitas khusus satu minggu; `hours: null` menghapusnya. |
+| `resetDemoData` | `features/planner/actions.ts` | `POST /demo/reset` | Hanya untuk akun demo. |
+| `draftDeadlineFromText` | `features/assistant/actions.ts` | Baru | Kalimat (maks. 300 karakter) menjadi draf `{title, description, dueDate, estimatedHours, difficulty, notes}` beserta nama model yang menjawab. Tidak menyimpan apa pun. |
+| `requestWeeklyBrief` | `features/assistant/actions.ts` | Baru | Judul dan paling banyak tiga saran, diurutkan menurut prioritas, dari jadwal, kesulitan, dan skor beban pengguna. |
+| `draftTasksFromText` | `features/assistant/actions.ts` | Baru | Daftar tugas (maks. 4.000 karakter) menjadi paling banyak 10 draf `{title, description, dueDate, estimatedHours, difficulty, difficultyReason, notes}`. Tidak menyimpan apa pun. |
+| `analyzeTaskFile` | `features/assistant/actions.ts` | Baru | `FormData` berisi `file` dan `language`. PDF, `.docx`, `.txt`/`.md`, PNG, JPG, atau WebP sampai 4 MB, diperiksa dari byte awal. Hasilnya draf seperti di atas. Kode tambahan: `file_missing`, `file_too_large`, `file_type`, `file_empty` (PDF tanpa lapisan teks), `file_unreadable`. |
+| `createDeadlines` | `features/planner/actions.ts` | Baru | Menyimpan 1 sampai 10 tugas sekaligus. Satu baris salah membatalkan semuanya dan mengembalikan `rows`: indeks baris ke kode error per kolom. |
+| `generateRoadmap` | `features/assistant/actions.ts` | Baru | `{deadlineId, language}`. Model mengusulkan langkah; aplikasi menyesuaikan menitnya ke sisa jam tugas lalu mengganti roadmap lama. Kode `task_finished` untuk tugas yang sudah selesai. |
+| `toggleStep` | `features/planner/actions.ts` | Baru | `{stepId, done}`. Tidak mengubah jam tugas. |
+| `finishFocusSession` | `features/planner/actions.ts` | Baru | `{deadlineId, minutes, effortRating}`: menit kelipatan 30 dicatat sebagai progres dengan sumber `focus` dan rating 1 sampai 5 (atau `null`). |
+| `saveFocusSettings` | `features/planner/actions.ts` | Baru | `{focusMinutes, breakMinutes}` sesuai batas di model data. |
+| `sendConsultMessage`, `clearConsultation` | `features/assistant/actions.ts` | Baru | Pertanyaan (maks. 600 karakter) dijawab dari tugas, skor beban, kebiasaan, dan 8 pesan terakhir. Pertanyaan dan jawaban disimpan setelah berhasil. |
+
+Jadwal tidak punya endpoint terpisah: `getPlannerSnapshot()` di server menghitungnya setiap kali halaman dirender.
+
+Kode error dikembalikan sebagai string dan diterjemahkan di UI: `invalid_input` (beserta `fieldErrors`), `invalid_credentials`, `email_not_confirmed`, `rate_limited`, `not_found`, `conflict`, `save_failed`, `forbidden`, `demo_unavailable`, `database_unavailable`, serta kode asisten `not_configured` (401/403), `quota` (402, kredit OpenRouter habis), `busy` (429, 502, 503, 504: model gratis ramai atau provider kehabisan waktu), `timeout` (45 detik), `upstream`, dan `invalid_output`. Penyebab teknisnya dicatat di log server dengan awalan `[assistant]`, tanpa kunci API.
+
+## Rancangan REST awal
 
 Usulan milestone 00.3. Prefix contoh adalah `/api/v1`. ID bersifat opak. Durasi memakai menit bulat, tanggal kalender memakai `YYYY-MM-DD`, dan versi adalah bilangan bulat yang berubah setiap kali sumber diperbarui. Endpoint berikut menjadi acuan bersama untuk mock dan implementasi backend.
 
