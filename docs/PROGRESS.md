@@ -208,3 +208,46 @@ Pemeriksaan: `npm test` 98 lulus (21 uji baru untuk pembaca lokal), typecheck, l
 - **Kualitas kode.** `WrappedView` dipecah menjadi kerangka halaman, `WrappedStory` (kartu dan carousel), dan `WrappedShare`. Kalimat tren jam dipakai bersama oleh kartu story dan gambar (`wrappedTrend`).
 
 Pemeriksaan: `npm test` 98 lulus, typecheck, lint (0 error, satu peringatan `<img>` lama). Edge headless dengan akun demo: gambar 7 dan 28 hari tergambar utuh, keenam tombol bagikan muncul, panel tidak melebar keluar kolom, tidak ada overflow di 375 px, halaman fokus dan streak tampil benar di tema gelap, tanpa error di console.
+
+## 13 Desember 2026 · Streak bersama dan Senggol Teman (digantikan 14 Desember)
+
+Masukan dosen pembimbing: streak pribadi diberi pasangan sosial untuk mahasiswa yang bekerja berkelompok. Yang dibangun:
+
+- **Streak bersama**: buat kelompok, undang 1 sampai 4 teman, terima atau tolak undangan masuk. Hari kelompok terjaga saat setiap anggota mencicil paling tidak 30 menit (dari `progress_logs`) atau sedang libur. Status Terjaga, Berisiko (dengan sisa waktu hari ini), Libur, Terputus, dan Baru mulai. Penyelamat streak, riwayat rangkaian, lencana bersama, kalender 14 hari, dan aktivitas tiga hari terakhir.
+- **Senggol Teman**: hanya untuk anggota yang belum mencicil, satu per teman per hari, tiga per hari. Enam kalimat motivasi, riwayat tujuh hari, dan senggolan balik dari teman yang muncul di Hari ini.
+- **Penempatan**: kartu di Hari ini, menu Streak bersama dengan halaman detail per kelompok. Statistik dan streak pribadi tidak berubah.
+- **Data**: migrasi `20261213000000_social_streak.sql` (lima tabel, RLS pemilik). Teman dan perilakunya disimulasikan dengan aturan tetap karena akun belum bisa saling terhubung; keterbatasannya dicatat di arsitektur. Reset demo mengisi lima teman, satu kelompok yang berjalan sejak tiga hari lalu, satu undangan, dan senggolan kemarin.
+
+Pemeriksaan: `npm test` 114 uji lulus (16 uji baru untuk aturan kelompok, simulasi, senggolan, tampilan, dan seed demo, termasuk uji bahwa streak pribadi tidak berubah). `npm run typecheck`, ESLint pada file yang diubah, dan `npm run build` lulus. Pemeriksaan visual di browser menunggu migrasi dijalankan di Supabase.
+
+## 14 Desember 2026 · Tugas Kelompok: tiga cara menambah dan mengubah
+
+- **Tiga cara menambah**, seperti tugas pribadi: isi sendiri, satu kalimat, atau file/teks soal (PDF, Word, teks, foto). Asisten memetakan materi menjadi satu tugas kelompok dengan bagian-bagiannya sesuai jumlah anggota (`assistant-actions.ts`, `domain/group-task-draft.ts`), lalu mengisi formulir yang sama untuk diperiksa. Tanpa AI (dipilih atau saat kuota habis) teks dibaca di perangkat, dokumen lewat ekstraksi teks dan foto lewat OCR; `readSourceText()` dipisahkan dari `useTaskReader` agar dipakai bersama.
+- **Mengubah**: migrasi `20261214130000_group_task_edits.sql`. Nama, catatan, deadline, dan kesulitan tugas, serta nama dan jam bagian yang belum diambil, oleh pembuat atau pemilik. Planner pemegang tidak ikut berubah; pemegang diberi notifikasi, melihat perbedaannya di tab Tugas, dan menekan Samakan di planner-ku bila mau.
+
+Pemeriksaan: `npm test` lulus (uji draf asisten, pembaca tanpa AI, skema ubah, dan deteksi salinan tertinggal), typecheck, ESLint, dan `npm run build` lulus. Keenam migrasi dijalankan di Postgres 18 lokal, lalu `collaboration.sql` dan `group-tasks.sql` (kini dengan bagian ubah dan samakan) lulus. Belum diperiksa: tampilan di browser dan jawaban model sungguhan untuk prompt kelompok.
+
+## 14 Desember 2026 · Tugas Kelompok
+
+Tugas bersama yang dipecah menjadi bagian, di tab baru **Tugas** pada halaman kelompok.
+
+- Migrasi `20261214120000_group_tasks.sql`: `group_tasks` dan `group_task_parts` dengan RLS, fungsi buat, tambah dan hapus bagian, ambil, dan lepas; trigger sinkronisasi progres dari tugas pribadi, pembukaan ulang bagian, dan pesan sistem; notifikasi `group_task` dengan preferensinya sendiri.
+- Mengambil bagian membuat satu tugas di planner pengambil (estimasi bagian, deadline dan kesulitan tugas), sehingga penjadwalan, Skor Beban, dan Cicilan 30 Menit memakai mesin yang sudah ada. Tidak ada yang menulis ke planner orang lain.
+- Tab Tugas: daftar tugas dengan progres, bagian dengan pemegang dan status, konfirmasi Ambil yang menyebut dampaknya ke planner, Lepas (simpan atau hapus salinan), Bebaskan untuk pemilik, tambah dan hapus bagian, hapus tugas, Pembagian kerja per anggota. Ringkasan kelompok mendapat kartu Tugas, obrolan menampilkan kejadian tugas, lonceng membuka tab Tugas.
+- Dunia demo: "Laporan akhir Basis Data" dengan satu bagian selesai (Alya), satu dipegang Raka (masuk planner Raka), dua terbuka.
+
+Pemeriksaan: `npm test` 127 uji lulus (13 uji Tugas Kelompok), typecheck, ESLint, dan `npm run build` lulus. Kelima migrasi dijalankan pada Postgres 18 lokal sekali pakai, lalu `collaboration.sql` dan [`group-tasks.sql`](../supabase/tests/README.md) lulus. Belum diperiksa: tampilan di browser dan migrasi di proyek Supabase.
+
+## 14 Desember 2026 · Kolaborasi antar akun sungguhan
+
+Menggantikan versi teman simulasi tanggal 13 Desember (migrasi `20261213000000_social_streak.sql` dan modul simulasinya dihapus; migrasi baru menghapus tabelnya bila pernah dijalankan).
+
+- **Akun dan akun demo**: username saat daftar (dan di Pengaturan), `?next=` bertahan melewati Masuk dan Daftar sehingga tautan undangan bisa dipakai pengguna baru. Tiga akun demo sungguhan (Alya, Raka, Nadia) yang saling berteman, dengan kapasitas berbeda.
+- **Teman dan kelompok**: cari username, kirim, terima, tolak, batalkan, dan hapus pertemanan. Buat kelompok, peran Pemilik dan Anggota, undang teman, tautan undangan (hash token, 7 hari, bisa dicabut), keluarkan anggota, keluar, hapus kelompok.
+- **Streak kelompok**: dari `progress_logs` setiap anggota lewat fungsi yang memeriksa keanggotaan; tiap anggota dinilai sendiri. Penyelamat, kalender, lencana, riwayat, dan penanda hari lengkap di database.
+- **Senggol Teman dan notifikasi**: batas di database (kunci unik dan trigger), riwayat, lonceng realtime, preferensi per jenis, obrolan digabung per kelompok.
+- **Obrolan**: realtime, balasan, reaksi, pengumuman pemilik, pesan sistem, kartu progres manual dan otomatis (bawaan mati, tanpa nama tugas).
+- **Peta Beban**: Workload Engine diekstrak ke `runWorkloadEngine()` dan dipakai planner serta kelompok. Tingkat berbagi Privat, Dasar, Rinci; sebaran per minggu dengan nama per status; wawasan overload dan ketimpangan.
+- **Wrapped Bersama**: rentang bebas (maks. 92 hari), snapshot di database, story dan gambar yang bisa diunduh atau dibagikan; menit anggota privat tidak masuk total.
+
+Pemeriksaan: `npm test` 114 uji lulus (16 uji aturan sosial, termasuk streak pribadi tidak berubah dan privasi Wrapped), `npm run typecheck`, ESLint, dan `npm run build` lulus. Migrasi dijalankan pada Postgres 18 lokal sekali pakai bersama tiga migrasi sebelumnya, lalu [`supabase/tests/collaboration.sql`](../supabase/tests/README.md) memeriksa alur tiga akun sampai `ALL CHECKS PASSED`. Belum diperiksa: tampilan di browser, Realtime pada proyek Supabase, dan seed dunia demo terhadap database sungguhan (butuh migrasi dijalankan di Supabase).

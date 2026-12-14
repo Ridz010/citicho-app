@@ -4,9 +4,14 @@ import { getSupabasePublicConfig } from "./config";
 import type { Database } from "./database.types";
 
 /**
- * Service-role client. It bypasses Row Level Security, so it is used for one
- * job only: creating and repairing the shared demo account. Never use it to
- * read or write a signed-in user's data.
+ * Service-role client. It bypasses Row Level Security, so it is used for two
+ * jobs only, both on the server:
+ * - creating, seeding and resetting the demo accounts;
+ * - reading the workload inputs (due dates, estimates, difficulty, free time;
+ *   never titles or notes) of group members who chose to share their
+ *   workload, after the caller's membership was checked with their own
+ *   session (features/social/server/workload.ts). Only the shared summary
+ *   leaves the server.
  */
 export function createSupabaseAdminClient() {
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;

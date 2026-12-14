@@ -25,7 +25,8 @@ import {
   taskStatusInputSchema,
 } from "./domain/validation";
 import { defaultDifficulty, isDifficulty, type Difficulty, type TaskStatus } from "./domain/tasks";
-import { seedDemoData } from "./server/demo";
+import { afterProgress } from "@/features/social/server/progress-hook";
+import { demoKeyFor, seedDemoData } from "./server/demo";
 import {
   RepositoryError,
   deleteDeadline as removeDeadline,
@@ -351,6 +352,8 @@ async function applyProgress(
       source: extra.source,
       effortRating: extra.effortRating ?? null,
     });
+    // Group streaks and optional progress cards; never blocks this save.
+    await afterProgress(supabase, user.id, { source: extra.source, minutes: applied, finished });
     refreshApp();
     return { ok: true, data: { completedMinutes, finished } };
   } catch (error) {
@@ -489,6 +492,7 @@ export async function resetDemoData(input: { language: string }): Promise<Mutati
   try {
     await seedDemoData(supabase, user.id, input.language === "en" ? "en" : "id", {
       onlyIfEmpty: false,
+      account: demoKeyFor(user.email),
     });
     refreshApp();
     return { ok: true };

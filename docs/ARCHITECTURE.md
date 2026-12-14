@@ -45,7 +45,7 @@ Contoh layar untuk lima kontributor menampilkan **12 jam beban / 16 jam kapasita
 
 #### 3. Mencoba aplikasi lewat akun demo
 
-Dari landing page (tombol **Coba akun demo** di hero atau **Masuk dengan akun demo** di bagian demo) atau dari halaman Masuk, pengunjung masuk ke satu akun demo bersama. Isinya lima tenggat contoh, satu roadmap, dan riwayat sesi fokus, semuanya berlabel **Data simulasi**. Pengunjung dapat memakai semua halaman aplikasi. **Reset** di pita kuning mengembalikan data awal untuk semua pengunjung akun itu (lihat bagian akun demo di bawah).
+Dari landing page (tombol **Coba akun demo** di hero atau **Masuk dengan akun demo** di bagian demo) atau dari halaman Masuk, pengunjung masuk ke akun demo utama (Alya), atau ke Raka atau Nadia untuk mencoba alur dua orang. Isinya lima tenggat contoh, satu roadmap, dan riwayat sesi fokus, semuanya berlabel **Data simulasi**. Pengunjung dapat memakai semua halaman aplikasi. **Reset** di pita kuning mengembalikan data awal untuk semua pengunjung akun itu (lihat bagian akun demo di bawah).
 
 **Fokus review pribadi.** Uji apakah pengguna bisa menemukan cicilan hari ini setelah memasukkan satu tugas, memahami bagian yang belum muat, dan menyesuaikan jadwal ketika waktu tersedia berkurang. Pembagian kapasitas bagi pengguna yang bergabung di beberapa ruang dibahas saat mereview fitur kolaborasi.
 
@@ -58,7 +58,7 @@ Halaman App Router menyusun fitur. Komponen presentasi menerima data tampilan da
 | Tenggat pribadi | Layanan memvalidasi pemilik, estimasi, dan tanggal. Perubahan tenggat atau kapasitas memicu penghitungan ulang jadwal pemilik. |
 | Heatmap dan laporan | Layanan agregasi memilih kontributor per ruang dan minggu, memeriksa ambang privasi, lalu menghasilkan respons yang aman untuk disajikan. |
 | Simulator | Layanan memverifikasi peran pengelola dan menghitung dua skenario dari satu versi data. Tombol simpan membuat usulan terpisah dari tenggat. |
-| Demo | Rancangan awal: salinan seed per sesi. Yang dibangun: satu akun demo bersama di Supabase, reset mengisi ulang seed untuk akun itu. |
+| Demo | Rancangan awal: salinan seed per sesi. Yang dibangun: tiga akun demo bersama di Supabase (Alya, Raka, Nadia) yang saling berteman; reset mengisi ulang seed akun pemohon dan dunia sosial demo. |
 
 Session, room membership, dan mode demo ditentukan di sisi server sebelum akses data. Respons pribadi dan kolektif menggunakan cache privat atau `no-store`. Cache lintas sesi berisiko menampilkan data lama setelah izin anggota berubah. Pada tahap mock, gunakan fixture simulasi saja.
 
@@ -66,7 +66,7 @@ Model relasional adalah rancangan logis. Implementasi ruang pribadi di bawah mem
 
 ## Implementasi ruang pribadi (PHASE 02 sampai 04)
 
-Product Owner memilih Supabase (Postgres + Auth) untuk database dan autentikasi, serta OpenRouter untuk asisten. Model awalnya `openai/gpt-4o-mini`; karena kredit akun OpenRouter habis (respons 402), Product Owner memilih model gratis untuk sementara. Model kini dibaca dari `OPENROUTER_MODEL` (bawaan `nvidia/nemotron-3.5-super-vl:free`) dengan cadangan otomatis lewat parameter `models` OpenRouter, sehingga kembali ke GPT-4o mini cukup dengan mengubah env. Ruang kolektif (heatmap kelas, simulator, undangan) belum dibangun.
+Product Owner memilih Supabase (Postgres + Auth) untuk database dan autentikasi, serta OpenRouter untuk asisten. Model awalnya `openai/gpt-4o-mini`; karena kredit akun OpenRouter habis (respons 402), Product Owner memilih model gratis untuk sementara. Model kini dibaca dari `OPENROUTER_MODEL` (bawaan `nvidia/nemotron-3.5-super-vl:free`) dengan cadangan otomatis lewat parameter `models` OpenRouter, sehingga kembali ke GPT-4o mini cukup dengan mengubah env. Ruang kelas dengan heatmap anonim dan simulator tanggal belum dibangun; kolaborasi kelompok kecil antar akun sudah ada (bagian kolaborasi di bawah).
 
 ### Lapisan
 
@@ -107,7 +107,7 @@ Mutasi berjalan lewat Server Action: tombol "Selesai dicicil" memanggil `adjustP
 
 - **Sesi diverifikasi di tiga tempat.** `proxy.ts` hanya menyegarkan cookie dan mengalihkan pengunjung tanpa sesi. Setiap halaman dan setiap Server Action memanggil `requireSessionUser()`, yang memakai `getClaims()` untuk memverifikasi tanda tangan JWT. Database menegakkan Row Level Security.
 - **Row Level Security di semua tabel.** Kebijakan `select/insert/update/delete` hanya mengizinkan baris dengan `owner_id = auth.uid()`. Repository tetap menambahkan filter `owner_id` sebagai pagar kedua. Peran `anon` dicabut aksesnya.
-- **Kunci rahasia tidak pernah ke browser.** `SUPABASE_SERVICE_ROLE_KEY` dan `OPEN_ROUTER_API_KEY` hanya dibaca di modul `server-only`. Kunci service role dipakai untuk satu tugas: membuat atau memperbaiki akun demo.
+- **Kunci rahasia tidak pernah ke browser.** `SUPABASE_SERVICE_ROLE_KEY` dan `OPEN_ROUTER_API_KEY` hanya dibaca di modul `server-only`. Kunci service role dipakai untuk dua tugas: akun demo dan Peta Beban kelompok (lihat bagian kolaborasi).
 - **Input divalidasi di server.** Semua aksi memakai skema zod di domain. Database juga memeriksa panjang judul, kelipatan 30 menit, rentang kapasitas, dan hari kerja.
 - **Konflik penyuntingan terdeteksi.** Tenggat punya kolom `version` yang dinaikkan trigger. Pembaruan dengan versi lama ditolak dengan kode `conflict`.
 - **Redirect setelah login tidak bisa dibajak.** `safeNextPath()` hanya menerima jalur di dalam `/dashboard`.
@@ -129,7 +129,7 @@ Mutasi berjalan lewat Server Action: tombol "Selesai dicicil" memanggil `adjustP
 
 ### Akun demo
 
-Ruang Demo pada rancangan awal memakai salinan data per pengunjung. Untuk fase ini dipilih **satu akun demo bersama** karena permintaan Product Owner adalah akun demo yang bisa dipakai juri, dan anonymous sign-in Supabase belum aktif di proyek.
+Ruang Demo pada rancangan awal memakai salinan data per pengunjung. Untuk fase ini dipilih **akun demo bersama** (kini tiga akun, agar kolaborasi bisa dicoba) karena permintaan Product Owner adalah akun demo yang bisa dipakai juri, dan anonymous sign-in Supabase belum aktif di proyek.
 
 | Aspek | Perilaku |
 | --- | --- |
@@ -142,3 +142,55 @@ Ruang Demo pada rancangan awal memakai salinan data per pengunjung. Untuk fase i
 ### Bahasa dan tema
 
 Server Component hanya mengirim data. Label dipilih di Client Component lewat `useLanguage()`, pola yang sama dengan landing, sehingga shell halaman tetap statis dan pilihan bahasa di landing terbawa ke aplikasi. Teks dari asisten mengikuti bahasa yang dikirim bersama permintaan.
+
+## Kolaborasi: teman, kelompok, streak bersama
+
+Masukan dosen pembimbing: mahasiswa sering mengerjakan tugas berkelompok. Fitur sosial menghubungkan **akun sungguhan**: pertemanan lewat username, kelompok dengan peran Pemilik dan Anggota, undangan ke teman atau lewat tautan, obrolan realtime, streak kelompok dengan Senggol Teman, Peta Beban kelompok, dan Wrapped Bersama. Jadwal cicilan, Skor Beban, sesi fokus, roadmap, Kanban, streak pribadi, dan Wrapped pribadi tidak diubah, dan tidak ada yang mengubah data atau jadwal pribadi orang lain.
+
+### Penempatan
+
+| Tempat | Isi |
+| --- | --- |
+| Header aplikasi | Lonceng notifikasi (realtime) dengan jumlah belum dibaca; klik membuka tempat yang relevan. |
+| Hari ini, kolom kanan | Senggolan masuk hari ini, kelompok yang paling butuh perhatian dan berapa anggota yang belum berkontribusi, jumlah undangan. Di-stream dalam `Suspense` sendiri. |
+| `/dashboard/streak` | Undangan kelompok, permintaan pertemanan, senggolan masuk, daftar kelompok, buat kelompok, cari teman lewat username, daftar teman, perbedaan streak pribadi dan kelompok, aturan. |
+| `/dashboard/streak/[id]` | Header kelompok dengan sub-navigasi **Ringkasan · Tugas · Obrolan · Streak · Peta Beban · Anggota · Wrapped · Pengaturan** (sub-rute `tasks`, `chat`, `streak`, `workload`, `members`, `wrapped`, `settings`). |
+| `/dashboard/invite/[token]` | Pratinjau undangan tautan dan tombol bergabung dengan pilihan tingkat berbagi. Pengunjung tanpa sesi dialihkan proxy ke Masuk dengan `?next=`; tautan Daftar membawa `next` yang sama. |
+| Pengaturan | Username dan preferensi notifikasi sosial. |
+
+### Lapisan dan alur data
+
+| Lapisan | Berkas |
+| --- | --- |
+| Domain murni (+ uji) | `circle.ts` (aturan hari kelompok, penyelamat, status), `group.ts` (anggota dan kontribusi menjadi streak kelompok), `nudge.ts`, `workload-map.ts` (tingkat berbagi, sebaran kelompok, wawasan), `group-wrapped.ts`, `group-tasks.ts` (validasi, progres, pembagian kerja, izin per bagian, salinan yang tertinggal), `group-task-draft.ts` (prompt, skema JSON, dan pembersihan draf asisten; pembaca tanpa AI) |
+| Workload Engine | `features/planner/domain/engine.ts`: `runWorkloadEngine()` adalah satu-satunya jalan dari tugas dan waktu luang ke jadwal, Skor Beban, dan catatan. Hari ini, Jadwal Cicil, Statistik, dan Peta Beban kelompok memanggilnya. |
+| Server | `server/repository.ts` (semua query, memetakan error database ke kode), `server/queries.ts` (snapshot per permintaan dengan `cache()`), `server/workload.ts`, `server/progress-hook.ts`, `server/demo-world.ts` |
+| Aksi | `features/social/actions.ts`, `task-actions.ts` (Tugas Kelompok), dan `assistant-actions.ts` (asisten Tugas Kelompok, memakai `completeJson`, pembaca file, dan kuota asisten yang sama): setiap input divalidasi zod; aturan dihitung ulang di server |
+| UI | `features/social/components/`, Realtime lewat `lib/supabase/client.ts` |
+
+Kontribusi harian setiap anggota dibaca dari `progress_logs` miliknya lewat fungsi `group_contributions()`; streak kelompok lalu dihitung di domain dengan aturan yang sama untuk semua halaman. Setelah sesi fokus atau "Selesai dicicil", `afterProgress()` meminta database menandai hari kelompok lengkap (`mark_group_day_complete()`, yang memeriksa sendiri kontribusi setiap anggota) dan, bila anggota menyalakannya, mengirim kartu progres. Langkah ini tidak pernah menggagalkan penyimpanan progres.
+
+### Keamanan dan privasi
+
+- **Tiga lapis.** Proxy dan `requireSessionUser()` untuk sesi, validasi zod dan aturan domain di setiap Server Action, lalu RLS, trigger, dan fungsi `security definer` di database. Uji SQL [`supabase/tests/collaboration.sql`](../supabase/tests/README.md) menjalankan tiga akun bergantian untuk memeriksa lapis terakhir.
+- **Data pribadi tetap milik pemiliknya.** Kebijakan tabel tugas, langkah, progres, dan kapasitas tidak berubah: anggota kelompok tidak bisa membacanya. Yang terlihat dari anggota lain hanya lewat fungsi yang memeriksa keanggotaan: apakah ia berkontribusi hari itu (bagian dari ikut streak), hari kerja dan zona waktunya, dan menit hanya bila ia berbagi (Dasar atau Rinci).
+- **Peta Beban kelompok.** Setelah keanggotaan pemanggil diperiksa dengan sesinya sendiri, server membaca masukan beban anggota yang berbagi (tenggat, estimasi, kesulitan, waktu luang, menit lampau; tanpa judul dan catatan) dengan client service role, menjalankan Workload Engine, dan hanya mengirim ringkasan yang diizinkan tingkat berbaginya. Anggota Privat tampil "Belum dibagikan".
+- **Peran.** Hanya pemilik yang mengubah nama, membuat tautan, mencabut undangan, mengganti peran (`set_member_role()`), mengeluarkan anggota, menghapus kelompok, dan menulis pengumuman. Kelompok selalu punya paling tidak satu pemilik (trigger `last_owner`). Anggota hanya bisa mengubah kolom berbaginya sendiri (hak kolom).
+- **Undangan.** Undangan ke teman hanya untuk teman yang sudah diterima dan belum menjadi anggota; satu undangan terbuka per orang per kelompok. Tautan memakai token acak 32 byte yang hanya ditampilkan sekali; database menyimpan hash SHA-256-nya. Kedaluwarsa 7 hari, bisa dicabut, dan diperiksa ulang saat dipakai.
+- **Obrolan.** Hanya anggota yang membaca dan menulis; balasan harus ke pesan di kelompok yang sama. Realtime menerapkan RLS yang sama. Notifikasi hanya ditulis trigger, tidak bisa disisipkan dari browser.
+- **Tugas Kelompok tidak menulis ke planner orang lain.** Penulisan ke `deadlines` hanya tiga, semuanya atas tindakan pemilik planner itu sendiri: `claim_group_task_part()` (membuat tugas milik pemanggil), `sync_my_group_task_part()` (pemegang menyamakan salinannya setelah tugas diubah), dan penghapusan salinan yang diminta pemegang saat melepas. Mengubah tugas kelompok tidak pernah mengubah planner pemegang. Progres mengalir lewat trigger dari tugas pribadi ke bagian, tidak sebaliknya. Tautan bagian ke tugas pribadi hanya dikirim ke pemegangnya.
+- **Kunci service role** hanya untuk akun demo dan Peta Beban kelompok (lihat `lib/supabase/admin.ts`).
+
+### Realtime
+
+Migrasi menambahkan `group_messages`, `message_reactions`, dan `notifications` ke publikasi `supabase_realtime`. Obrolan mendengar pesan dan reaksi kelompoknya; lonceng mendengar notifikasi pemiliknya dan menyegarkan halaman untuk undangan, permintaan, dan senggolan baru. Bila kanal Realtime tidak tersambung, obrolan memuat halaman terbaru tiap 15 detik dan lonceng tiap menit, jadi fitur tetap berjalan walau lebih lambat.
+
+### Akun demo
+
+Tiga akun demo sungguhan (Alya, Raka, Nadia) dibuat dan diisi oleh `ensureDemoWorld()` dengan client service role. Isinya data contoh berlabel Data simulasi, tetapi tersimpan di tabel yang sama dan melewati aturan yang sama dengan akun biasa. Masuk sebagai salah satu akun hanya membuat dunia demo bila belum ada; Reset mengembalikan data perencanaan akun yang menekan dan seluruh bagian bersama. Pengunjung demo masih bisa saling melihat perubahan.
+
+### Batasan yang tersisa
+
+- `are_friends()` bisa dipanggil akun mana pun untuk dua id apa pun, sehingga keberadaan pertemanan antar dua id yang diketahui bisa ditebak. Id tidak ditampilkan di aplikasi.
+- Kontribusi dinilai dengan "hari ini" milik pemanggil; anggota di zona waktu berbeda bisa melihat batas hari bergeser beberapa jam.
+- Batas tiga senggolan per hari diperiksa trigger dengan hitungan, bukan kunci; dua senggolan yang tiba pada milidetik yang sama bisa melewatinya satu kali. Satu senggolan per orang per hari dijaga kunci unik.

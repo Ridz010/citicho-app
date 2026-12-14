@@ -4,16 +4,11 @@ import { requireSessionUser } from "@/features/auth/server/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { addDays, startOfWeek, todayIn, type IsoDate } from "../domain/dates";
 import { dateSteps, type DatedStep } from "../domain/roadmap";
-import { buildSchedule, type Schedule } from "../domain/schedule";
+import { runWorkloadEngine } from "../domain/engine";
+import type { Schedule } from "../domain/schedule";
 import type { StatsEntry } from "../domain/stats";
 import { computeStreak, type Streak } from "../domain/streak";
-import {
-  personalWeights,
-  summarizeHabits,
-  wellbeingAlerts,
-  type Habits,
-  type WellbeingAlert,
-} from "../domain/wellbeing";
+import type { Habits, WellbeingAlert } from "../domain/wellbeing";
 import {
   getProfile,
   listDeadlines,
@@ -60,17 +55,13 @@ export const getPlannerSnapshot = cache(async (): Promise<PlannerSnapshot> => {
     listProgress(supabase, user.id, addDays(today, -historyDays)),
   ]);
 
-  // The schedule weighs difficulty by how heavy past sessions really felt.
-  const habits = summarizeHabits(progress, today);
-  const schedule = buildSchedule({
+  const { habits, schedule, alerts } = runWorkloadEngine({
     today,
+    workDays: profile.workDays,
+    weeklyCapacityMinutes: profile.weeklyCapacityMinutes,
+    weeklyOverrides,
     deadlines,
-    settings: {
-      workDays: profile.workDays,
-      defaultWeeklyMinutes: profile.weeklyCapacityMinutes,
-      weeklyOverrides,
-      difficultyWeights: personalWeights(habits),
-    },
+    progress,
   });
 
   const steps: Record<string, DatedStep[]> = {};
@@ -82,15 +73,6 @@ export const getPlannerSnapshot = cache(async (): Promise<PlannerSnapshot> => {
     );
     steps[deadlineId] = dateSteps(list, plannedDays);
   }
-
-  const alerts = wellbeingAlerts({
-    today,
-    days: schedule.days,
-    weeks: schedule.weeks,
-    workDays: profile.workDays,
-    unplannedMinutes: schedule.unallocated.reduce((sum, item) => sum + item.minutes, 0),
-    habits,
-  });
 
   return {
     account: { email: user.email, isDemo: user.isDemo },

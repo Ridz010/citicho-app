@@ -101,11 +101,39 @@ const plan: {
   { daysAhead: 8, estimatedMinutes: 120, completedMinutes: 120, difficulty: 3, status: "done" },
 ];
 
-export function buildDemoSeed(today: IsoDate, language: Language): DemoSeed {
-  return {
-    displayName: language === "en" ? "Demo account" : "Akun Demo",
-    weeklyCapacityMinutes: 960,
+/**
+ * The three demo accounts differ in free time and rhythm, so the group
+ * workload map shows a real spread: Alya is busy, Raka has little free time
+ * this month (overload), Nadia is comfortable. Raka and Nadia worked on most
+ * recent days, which keeps the demo group streak alive.
+ */
+export type DemoVariant = "alya" | "raka" | "nadia";
+
+const variants: Record<
+  DemoVariant,
+  { name: string; weeklyCapacityMinutes: number; workDays: IsoWeekday[]; sessions: typeof sessions }
+> = {
+  alya: { name: "Alya", weeklyCapacityMinutes: 960, workDays: [1, 2, 3, 4, 5, 6], sessions },
+  raka: {
+    name: "Raka",
+    weeklyCapacityMinutes: 480,
     workDays: [1, 2, 3, 4, 5, 6],
+    sessions: [1, 2, 3, 4, 5, 6, 8, 9].map((daysAgo) => ({ deadlineIndex: 4, daysAgo, minutes: 60, effortRating: 4 })),
+  },
+  nadia: {
+    name: "Nadia",
+    weeklyCapacityMinutes: 1500,
+    workDays: [1, 2, 3, 4, 5],
+    sessions: [1, 2, 3, 4, 5, 7, 8].map((daysAgo) => ({ deadlineIndex: 1, daysAgo, minutes: 30, effortRating: 3 })),
+  },
+};
+
+export function buildDemoSeed(today: IsoDate, language: Language, variant: DemoVariant = "alya"): DemoSeed {
+  const profile = variants[variant];
+  return {
+    displayName: profile.name,
+    weeklyCapacityMinutes: profile.weeklyCapacityMinutes,
+    workDays: profile.workDays,
     deadlines: plan.map((item, index) => ({
       ...copy[language][index],
       dueDate: addDays(today, item.daysAhead),
@@ -119,7 +147,7 @@ export function buildDemoSeed(today: IsoDate, language: Language): DemoSeed {
       { weekStart: addDays(startOfWeek(today), 7), capacityMinutes: 480 },
     ],
     steps: steps.map((step, index) => ({ deadlineIndex: 1, title: stepCopy[language][index], ...step })),
-    progress: sessions.map((session) => ({
+    progress: profile.sessions.map((session) => ({
       deadlineIndex: session.deadlineIndex,
       minutes: session.minutes,
       difficulty: plan[session.deadlineIndex].difficulty,

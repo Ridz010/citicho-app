@@ -26,6 +26,8 @@ export interface AuthContent {
     passwordHint: string;
   };
   fields: {
+    username: string;
+    usernameHint: string;
     displayName: string;
     email: string;
     password: string;
@@ -33,6 +35,9 @@ export interface AuthContent {
     hidePassword: string;
   };
   demo: {
+    accounts: string;
+    pickHint: string;
+    as: (name: string) => string;
     tag: string;
     title: string;
     body: string;
@@ -74,6 +79,8 @@ export const authContent: Localized<AuthContent> = {
       passwordHint: "Minimal 8 karakter.",
     },
     fields: {
+      username: "Username",
+      usernameHint: "3 sampai 20 huruf kecil, angka, atau garis bawah. Teman mencarimu dengan ini.",
       displayName: "Nama panggilan",
       email: "Email",
       password: "Kata sandi",
@@ -81,6 +88,9 @@ export const authContent: Localized<AuthContent> = {
       hidePassword: "Sembunyikan kata sandi",
     },
     demo: {
+      accounts: "Tiga akun demo",
+      pickHint: "Masuk sebagai akun berbeda di jendela lain (atau mode penyamaran) untuk mencoba pertemanan, chat, dan streak bersama antarakun.",
+      as: (name) => `Masuk sebagai ${name}`,
       tag: "Akun demo",
       title: "Mau lihat dulu?",
       body: "Masuk ke akun bersama berisi lima tenggat contoh berlabel Data simulasi. Pengunjung lain memakai akun yang sama, jadi isinya bisa berubah. Tombol Reset di pita kuning mengembalikan data awal.",
@@ -113,6 +123,7 @@ export const authContent: Localized<AuthContent> = {
       password_short: "Kata sandi minimal 8 karakter.",
       password_weak: "Kata sandi terlalu mudah ditebak. Tambahkan angka atau simbol.",
       too_long: "Terlalu panjang.",
+      invalid_username: "Pakai 3 sampai 20 huruf kecil, angka, atau garis bawah.",
     },
   },
   en: {
@@ -141,6 +152,8 @@ export const authContent: Localized<AuthContent> = {
       passwordHint: "At least 8 characters.",
     },
     fields: {
+      username: "Username",
+      usernameHint: "3 to 20 lowercase letters, digits or underscores. Friends find you with it.",
       displayName: "Nickname",
       email: "Email",
       password: "Password",
@@ -148,6 +161,9 @@ export const authContent: Localized<AuthContent> = {
       hidePassword: "Hide password",
     },
     demo: {
+      accounts: "Three demo accounts",
+      pickHint: "Sign in as a different account in another window (or a private window) to try friends, chat and shared streaks between accounts.",
+      as: (name) => `Sign in as ${name}`,
       tag: "Demo account",
       title: "Want a look first?",
       body: "Sign in to a shared account with five sample deadlines labelled Simulated data. Other visitors use the same account, so its contents may change. The Reset button on the yellow strip restores the starting data.",
@@ -178,6 +194,7 @@ export const authContent: Localized<AuthContent> = {
       password_short: "Use at least 8 characters.",
       password_weak: "That password is too easy to guess. Add numbers or symbols.",
       too_long: "Too long.",
+      invalid_username: "Use 3 to 20 lowercase letters, digits or underscores.",
     },
   },
 };

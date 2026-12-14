@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useActionState, useState, useTransition } from "react";
 import { PiSignOutBold } from "react-icons/pi";
 import { toast } from "sonner";
@@ -21,7 +22,7 @@ import type { PlannerSnapshot } from "../server/queries";
 import { DemoTape } from "./PlanSide";
 import { CellRow, PageHeading, minutesToCells } from "./primitives";
 
-export default function SettingsView({ snapshot }: { snapshot: PlannerSnapshot }) {
+export default function SettingsView({ snapshot, social }: { snapshot: PlannerSnapshot; social?: ReactNode }) {
   const language = useLanguage();
   const content = plannerContent[language];
   const { profile } = snapshot;
@@ -184,6 +185,7 @@ export default function SettingsView({ snapshot }: { snapshot: PlannerSnapshot }
           </section>
         </div>
       </div>
+      {social}
     </div>
   );
 }

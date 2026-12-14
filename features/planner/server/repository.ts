@@ -427,7 +427,10 @@ export async function hasPlannerData(
   return (count ?? 0) > 0;
 }
 
-/** Replaces everything the user has with the demo seed. */
+/**
+ * Replaces everything the user has with the demo seed. Every row names its
+ * owner, so the server can also seed the other demo accounts.
+ */
 export async function replaceWithSeed(
   client: Client,
   userId: string,
@@ -453,6 +456,7 @@ export async function replaceWithSeed(
         .from("deadlines")
         .insert(
           seed.deadlines.map((deadline) => ({
+          owner_id: userId,
           title: deadline.title,
           description: deadline.description,
           due_date: deadline.dueDate,
@@ -471,6 +475,7 @@ export async function replaceWithSeed(
     () =>
       client.from("weekly_capacities").insert(
         seed.weeklyOverrides.map((override) => ({
+          owner_id: userId,
           week_start: override.weekStart,
           capacity_minutes: override.capacityMinutes,
         })),
@@ -478,6 +483,7 @@ export async function replaceWithSeed(
     () =>
       client.from("task_steps").insert(
         seed.steps.map((step, position) => ({
+          owner_id: userId,
           deadline_id: ids[step.deadlineIndex],
           position,
           title: step.title,
@@ -489,6 +495,7 @@ export async function replaceWithSeed(
     () =>
       client.from("progress_logs").insert(
         seed.progress.map((entry) => ({
+          owner_id: userId,
           deadline_id: ids[entry.deadlineIndex],
           minutes: entry.minutes,
           difficulty: entry.difficulty,

@@ -117,3 +117,77 @@ Catatan "Jeda hari ini" selalu tampil bila ada cicilan hari ini: jumlah sesi fok
 ## Statistik mingguan
 
 Aturan di [`features/planner/domain/stats.ts`](../features/planner/domain/stats.ts), diuji di `stats.test.ts`. Untuk minggu Senin sampai Minggu yang dipilih (6 minggu terakhir): jam kerja bersih per hari (pembatalan mengurangi, tidak pernah di bawah nol), jumlah cicilan dan berapa yang lewat sesi fokus, rata-rata rating, tugas selesai (menurut `completed_at` di zona waktu profil) dan berapa yang sebelum tenggat, serta jam yang tersisa dari tugas yang selesai lebih cepat dari perkiraan.
+
+## Kolaborasi: streak kelompok, Senggol Teman, Peta Beban, Wrapped Bersama
+
+Aturan di [`features/social/domain/`](../features/social/domain/), diuji di `social.test.ts`; aturan yang dijaga database diuji di [`supabase/tests/collaboration.sql`](../supabase/tests/README.md). Streak pribadi (`features/planner/domain/streak.ts`) tidak berubah; ada uji yang memastikan hasilnya sama sebelum dan sesudah streak kelompok dihitung.
+
+### Pertemanan dan kelompok
+
+- Username 3 sampai 20 karakter (huruf kecil, angka, garis bawah), dipilih saat daftar atau dibuat dari email. Pencarian mencocokkan awal username.
+- Permintaan pertemanan: satu baris per pasangan. Bila orang itu sudah meminta lebih dulu, mengirim permintaan berarti menerimanya. Permintaan yang ditolak boleh dikirim ulang.
+- Kelompok paling banyak 12 anggota; satu orang paling banyak di 10 kelompok. Pembuat menjadi Pemilik. Kelompok selalu punya paling tidak satu pemilik; anggota terakhir yang keluar menghapus kelompok.
+- Undangan ke teman dikirim anggota mana pun, hanya ke teman yang sudah diterima. Tautan undangan hanya dibuat pemilik, berlaku 7 hari, bisa dipakai beberapa orang sampai dicabut.
+- Saat bergabung, orang memilih tingkat berbagi Peta Beban: **Privat** (bawaan), **Dasar**, atau **Rinci**. Bagikan progres otomatis selalu mati sampai ia menyalakannya.
+
+### Streak kelompok
+
+**Kontribusi harian.** Seorang anggota berkontribusi pada satu hari bila menit bersih sesi fokus dan cicilannya hari itu paling sedikit 30 menit (satu sel), dari `progress_logs` miliknya. Membatalkan cicilan menarik kontribusinya kembali. Setiap anggota dinilai dari kontribusinya sendiri: kerja satu orang tidak pernah menggantikan orang lain.
+
+| Keadaan hari kelompok | Syarat | Pengaruh ke streak |
+| --- | --- | --- |
+| Terjaga | Setiap anggota yang sudah bergabung berkontribusi atau sedang libur, dan paling tidak satu berkontribusi. | +1 |
+| Libur bersama | Semua anggota libur. | Berhenti sejenak |
+| Terputus | Paling tidak satu anggota melewatkan hari kerjanya. | Kembali ke 0 |
+| Diselamatkan | Hari terputus yang dijembatani penyelamat. | Berhenti sejenak, tidak putus |
+| Hari ini | Hari masih berjalan dan belum semua berkontribusi. | Belum dihitung |
+
+- Streak dimulai pada hari anggota kedua bergabung. Hari sebelum seseorang bergabung tidak pernah dihitung sebagai kesalahannya. Hari libur mengikuti hari kerja di Pengaturan masing-masing.
+- Apakah seseorang berkontribusi terlihat oleh kelompok (itu inti streak bersama). Jumlah menitnya hanya terlihat bila ia berbagi Dasar atau Rinci.
+- **Status**: Terjaga hari ini, Berisiko, Libur, Terputus (ada hari terputus dalam dua hari terakhir), atau Baru mulai.
+- **Penyelamat**: mulai 1, +1 setiap 7 hari terjaga, saldo maks. 2. Hanya hari terputus terakhir, paling lambat sampai akhir hari setelahnya. Server menghitung ulang sebelum menyimpan.
+- **Hari lengkap** ditandai database sekali per hari setelah memeriksa kontribusi setiap anggota; kelompok mendapat pesan sistem dan notifikasi.
+- Lencana memakai tonggak streak pribadi: 3, 7, 14, 21, 30, 50 hari. Riwayat mencatat setiap rangkaian yang putus.
+
+### Senggol Teman
+
+- Hanya untuk anggota yang belum berkontribusi hari ini; tidak untuk yang sudah selesai atau sedang libur.
+- Satu senggolan per orang per hari (kunci unik) dan paling banyak tiga per hari (trigger). Database juga menolak senggolan ke orang yang sudah berkontribusi, dan memakai tanggal hari ini milik pengirim.
+- Pesan dipilih dari enam kalimat positif tanpa menyalahkan; indeksnya disimpan agar riwayat menampilkan kalimat yang sama. Penerima bisa mematikan notifikasi senggolan.
+
+### Obrolan dan notifikasi
+
+- Pesan teks maks. 2000 karakter, balasan ke pesan di kelompok yang sama, reaksi dari enam emoji. Pengumuman hanya oleh pemilik.
+- Pesan sistem: kelompok dibuat, anggota bergabung atau keluar, hari lengkap, penyelamat dipakai, tugas kelompok dibuat, bagian diambil, dilepas, atau selesai, semua bagian selesai, dan tugas diubah.
+- Kartu progres hanya berisi jenis kerja dan menit (atau angka streak pribadi), tidak pernah nama tugas atau catatan. Kartu otomatis hanya bila anggota menyalakannya di kelompok itu.
+- Notifikasi: permintaan dan penerimaan pertemanan, undangan, anggota baru, obrolan, pengumuman, kartu progres, senggolan, hari lengkap, tugas kelompok (baru, bagian diambil, diubah, selesai). Obrolan yang belum dibaca digabung menjadi satu notifikasi per kelompok dengan hitungan. Setiap jenis bisa dimatikan di Pengaturan.
+
+### Tugas Kelompok
+
+- Satu tugas kelompok punya judul, catatan, deadline, tingkat kesulitan, dan 1–12 bagian. Estimasi bagian dibulatkan ke 30 menit seperti tugas pribadi; deadline dari hari ini sampai setahun ke depan.
+- Membuat tugas kelompok tidak mengubah planner siapa pun. Bagian masuk ke planner seseorang hanya ketika orang itu menekan **Ambil** dan mengonfirmasi; tugas pribadinya berjudul "bagian · tugas" dengan estimasi bagian serta deadline dan kesulitan tugas. Dari sana ia tugas biasa: dijadwalkan Cicilan 30 Menit, masuk Skor Beban, dikerjakan dengan sesi fokus, dan ikut streak.
+- Progres mengalir satu arah: dari tugas pribadi ke bagian (menit selesai, estimasi, status). Progres bagian terlihat oleh kelompok; layar konfirmasi Ambil menyebutnya.
+- Bagian terbuka bisa diambil siapa pun di kelompok, kecuali deadline tugas sudah lewat. Satu bagian satu pemegang.
+- Melepas: pemegang memilih menyimpan atau menghapus tugas pribadinya. Pemilik kelompok bisa membebaskan bagian orang lain tanpa menyentuh planner orang itu. Menghapus tugas pribadi, atau keluar dari kelompok, membuat bagian yang belum selesai terbuka lagi.
+- Pembuat tugas atau pemilik kelompok menambah dan menghapus bagian terbuka, dan menghapus tugas kelompok; tugas yang sudah masuk planner anggota tetap ada.
+- **Pembagian kerja** menampilkan jam bagian yang dipegang dan yang selesai per anggota, semua anggota termasuk yang belum mengambil apa pun.
+- **Tiga cara menambah**, sama seperti tugas pribadi: *Isi sendiri*; *Ceritakan dalam satu kalimat* (asisten mengisi nama, deadline, kesulitan, dan pembagian bagian); *Dari file atau teks soal* (PDF, Word, teks, atau foto). Asisten diberi tahu jumlah anggota dan memecah tugas per hasil kerja (bab, komponen, presentasi, penyuntingan), sekitar satu sampai dua bagian per anggota, maks. 12, tanpa pernah menunjuk orang. Hasilnya hanya mengisi formulir yang sama dengan cara manual; tugas baru dibuat saat ditekan Buat tugas. Permintaan memakai kuota asisten yang sama (20 per jam).
+- **Tanpa AI** (dipilih, atau otomatis saat kuota habis atau model tidak tersedia): teks dibaca di perangkat dengan pembaca aturan yang sama dengan tugas pribadi, dokumen lewat ekstraksi teks dan foto lewat OCR. Beberapa tugas yang ditemukan menjadi bagian dari satu tugas kelompok (deadline paling akhir, kesulitan tertinggi); satu tugas dibagi rata ke semua anggota.
+- **Mengubah**: pembuat atau pemilik mengubah nama, catatan, deadline, dan kesulitan, serta nama dan jam bagian yang belum diambil. Deadline yang dipindah mengikuti aturan tugas pribadi. Salinan di planner pemegang tidak ikut berubah: pemegang mendapat notifikasi, tab Tugas menunjukkan perbedaannya, dan ia sendiri memilih **Samakan di planner-ku** (deadline dan judul).
+
+Aturan murni di [`features/social/domain/group-tasks.ts`](../features/social/domain/group-tasks.ts), diuji di `group-tasks.test.ts`.
+
+### Peta Beban kelompok
+
+- Angka setiap anggota adalah hasil Workload Engine miliknya sendiri (Skor Beban, bobot kesulitan pribadi, batas aman 70%, cicilan 30 menit, overflow, proyeksi empat minggu). Tidak ada rumus kedua.
+- **Dasar**: skor dan status hari ini dan empat minggu. **Rinci**: ditambah peta harian 28 hari, jam terjadwal dibanding waktu luang, dan beban yang belum muat. **Privat**: "Belum dibagikan".
+- Tampilan kelompok per minggu menyebut nama anggota di setiap kelompok status (Lega, Padat, Overload, waktu luang belum diisi, belum dibagikan). Nilai tengah hanya tampil di samping hitungan itu, tidak pernah sendirian, jadi anggota yang overload tidak tertutup rata-rata.
+- Wawasan: siapa overload pada minggu apa, minggu yang tidak merata, semua lega, berapa yang belum berbagi, siapa yang belum mengisi waktu luang.
+- Peta kelompok hanya untuk dilihat; jadwal siapa pun tidak pernah diubah dari sana. Peta pribadi pemanggil selalu tampil lengkap untuknya sendiri.
+
+### Wrapped Bersama
+
+- Rentang tanggal bebas, paling panjang 92 hari, tidak melewati hari ini, dalam satu tahun terakhir. Setiap anggota bisa membuat, melihat, dan membagikannya; pembuat atau pemilik bisa menghapus.
+- Isi dihitung di server dari data yang tercatat: total waktu dan waktu fokus, sesi fokus, cicilan, hari aktif, hari terjaga dan rangkaian terpanjang, hari diselamatkan, lencana yang diraih, hari terbaik, kontribusi per anggota, dan sebaran beban saat dibuat.
+- Menit anggota Privat tidak masuk total mana pun (termasuk pembuatnya sendiri); hari kontribusinya tetap dihitung.
+- Disimpan sebagai snapshot, sehingga semua anggota melihat angka yang sama. Gambar story 1080 × 1920 dibuat di perangkat dan bisa diunduh atau dibagikan.
