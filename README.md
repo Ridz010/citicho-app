@@ -2,7 +2,7 @@
 
 CitiCho membantu pengguna menjawab satu pertanyaan: apa yang bisa saya cicil hari ini dengan waktu yang saya punya? Pengguna mengumpulkan tenggat di satu tempat, melihat jadwal pribadi, dan menyesuaikan rencana ketika waktunya berubah.
 
-Repository ini berisi landing page di `/`, autentikasi (`/login`, `/signup`), dan aplikasi pribadi di `/dashboard` yang tersambung ke Supabase serta asisten AI lewat OpenRouter. Halaman aplikasi: Hari ini (cicilan, sesi fokus, catatan kesehatan belajar), Tugas (papan Kanban dan roadmap), Jadwal Cicil, Statistik mingguan, Tanya asisten, Panduan, dan Pengaturan. Modelnya diatur dari `.env.local`; bawaannya model gratis `nvidia/nemotron-3.5-super-vl:free`, dan `openai/gpt-4o-mini` bisa dipakai setelah akun OpenRouter berisi kredit.
+Repository ini berisi landing page di `/`, autentikasi (`/login`, `/signup`), dan aplikasi pribadi di `/dashboard` yang tersambung ke Supabase serta asisten AI lewat OpenRouter. Halaman aplikasi: Hari ini (cicilan, sesi fokus, catatan kesehatan belajar), Tugas (papan Kanban dan roadmap), Jadwal Cicil, Statistik mingguan, Streak bersama (teman, kelompok, obrolan realtime, streak kelompok, Senggol Teman, Peta Beban kelompok, dan Wrapped Bersama antar akun sungguhan), Tanya asisten, Panduan, dan Pengaturan. Modelnya diatur dari `.env.local`; bawaannya model gratis `nvidia/nemotron-3.5-super-vl:free`, dan `openai/gpt-4o-mini` bisa dipakai setelah akun OpenRouter berisi kredit.
 
 ## Menjalankan proyek
 
@@ -14,6 +14,11 @@ Lingkungan pengembangan memakai Node.js 24.9.0 dan npm.
    1. `20261210000000_personal_planner.sql`: profil, tugas, kapasitas mingguan, kuota asisten.
    2. `20261211000000_task_board_and_progress.sql`: kesulitan, catatan, kolom Kanban, dan riwayat progres.
    3. `20261212000000_roadmap_focus_and_assistant.sql`: langkah roadmap, panjang sesi fokus, percakapan asisten, dan sumber riwayat progres.
+   4. `20261214000000_collaboration.sql`: profil publik (username), pertemanan, kelompok dan peran, undangan (ke teman dan lewat tautan), obrolan, reaksi, notifikasi dan preferensinya, senggolan, penyelamat streak, dan snapshot Wrapped Bersama, semuanya dengan RLS. Tanpa migrasi ini fitur perencanaan tetap berjalan; halaman Streak bersama menampilkan petunjuk menjalankannya.
+   5. `20261214120000_group_tasks.sql`: Tugas Kelompok (tugas bersama yang dipecah menjadi bagian), fungsi ambil dan lepas bagian, sinkronisasi progres dari tugas pribadi, dan jenis notifikasi `group_task`. Tanpa migrasi ini tab Tugas menampilkan petunjuk menjalankannya; fitur lain tetap berjalan.
+   6. `20261214130000_group_task_edits.sql`: mengubah nama, catatan, deadline, dan kesulitan tugas kelompok, mengubah bagian yang belum diambil, dan menyamakan salinan di planner pemegang atas pilihannya sendiri.
+
+   Obrolan dan notifikasi memakai Supabase Realtime. Migrasi menambahkan tabelnya ke publikasi `supabase_realtime`; pastikan Realtime aktif di Project Settings. Tanpa Realtime, obrolan memuat ulang tiap 15 detik dan notifikasi tiap menit.
 
    Dengan Supabase CLI yang sudah ditautkan, cukup `npx supabase db push`.
 4. Tambahkan `http://localhost:3000/auth/callback` (dan alamat produksi) ke Supabase > Authentication > URL Configuration > Redirect URLs agar tautan konfirmasi email bekerja.
@@ -25,7 +30,9 @@ Next.js mengunduh Plus Jakarta Sans dan Archivo Black saat kompilasi pertama, la
 | --- | --- |
 | `npm run build` | Memeriksa TypeScript dan membuat build produksi. |
 | `npm start` | Menjalankan hasil build produksi. |
-| `npm test` | Menjalankan uji unit Vitest (jadwal, validasi, asisten). |
+| `npm test` | Menjalankan uji unit Vitest (jadwal, validasi, asisten, aturan sosial, Tugas Kelompok). |
+
+Aturan sosial di database (RLS, undangan, batas senggolan, privasi menit, Tugas Kelompok) diuji dengan [`supabase/tests/collaboration.sql` dan `group-tasks.sql`](supabase/tests/README.md) pada Postgres lokal sekali pakai.
 | `npm run lint` | Memeriksa repository dengan ESLint. |
 | `npm run typecheck` | Menghasilkan tipe route dan memeriksa TypeScript. |
 | `npm run format -- <file>` | Memformat file yang dipilih dengan Prettier. |
@@ -33,13 +40,15 @@ Next.js mengunduh Plus Jakarta Sans dan Archivo Black saat kompilasi pertama, la
 
 ## Akun demo
 
-Halaman Masuk menampilkan akun demo bersama beserta tombol masuk satu klik:
+Halaman Masuk menampilkan tiga akun demo dengan tombol masuk satu klik. Ketiganya akun sungguhan yang saling berteman, sehingga alur dua orang (undangan, obrolan, senggolan) bisa dicoba dengan masuk sebagai akun lain di jendela privat.
 
-| Email | Kata sandi |
-| --- | --- |
-| `demo@citicho.app` | `cicil-sedikit-2026` |
+| Akun | Email | Username | Kata sandi |
+| --- | --- | --- | --- |
+| Alya (utama) | `demo@citicho.app` | `alya_demo` | `cicil-sedikit-2026` |
+| Raka | `raka.demo@citicho.app` | `raka_demo` | `cicil-sedikit-2026` |
+| Nadia | `nadia.demo@citicho.app` | `nadia_demo` | `cicil-sedikit-2026` |
 
-Akun dibuat otomatis oleh server pada percobaan masuk pertama, lalu diisi enam tugas contoh yang tanggalnya relatif terhadap hari ini, satu roadmap, dan riwayat sesi fokus dua minggu terakhir supaya Statistik dan kebiasaan langsung terisi. Semua layar menampilkan pita **Data simulasi** dengan tombol Reset. Akun ini dipakai bersama, jadi pengunjung bisa saling melihat perubahan. Keputusan dan risikonya dicatat di [arsitektur](docs/ARCHITECTURE.md#akun-demo).
+Akun dibuat otomatis oleh server pada percobaan masuk pertama, lalu diisi enam tugas contoh yang tanggalnya relatif terhadap hari ini, satu roadmap, dan riwayat sesi fokus dua minggu terakhir supaya Statistik dan kebiasaan langsung terisi. Ketiga akun punya kapasitas dan ritme berbeda (Alya padat, Raka overload, Nadia lega) sehingga Peta Beban kelompok menunjukkan sebaran nyata. Dunia demo berisi kelompok **Kelompok Basis Data** (Alya pemilik, berbagi Rinci; Raka berbagi Dasar dan membagikan progres otomatis; Nadia Privat) dengan riwayat obrolan, satu permintaan pertemanan Raka ke Nadia, dan undangan Raka untuk Alya ke kelompok kedua. Streak kelompok dihitung dari sesi contoh yang benar-benar tersimpan, bukan angka karangan. Semua layar menampilkan pita **Data simulasi** dengan tombol Reset: Reset mengembalikan data perencanaan akun yang menekannya serta seluruh bagian bersama (kelompok, pertemanan, obrolan, notifikasi akun demo); data perencanaan dua akun lainnya hanya diisi ulang bila kosong. Akun demo dipakai bersama, jadi pengunjung bisa saling melihat perubahan. Kunci `SUPABASE_SERVICE_ROLE_KEY` wajib untuk akun demo dan untuk Peta Beban kelompok. Keputusan dan risikonya dicatat di [arsitektur](docs/ARCHITECTURE.md#akun-demo).
 
 ## Asisten AI
 
@@ -58,7 +67,8 @@ Kode mengikuti pembagian lapisan: **domain** (aturan murni, tanpa I/O), **server
 app/                        Rute App Router; tiap page hanya menyusun fitur
   login/ signup/            Halaman autentikasi (statis)
   auth/callback/            Penerima tautan konfirmasi email
-  dashboard/                Shell aplikasi, Hari ini, Tenggat, Jadwal Cicil, Pengaturan
+  dashboard/                Shell aplikasi, Hari ini, Tenggat, Jadwal Cicil, Pengaturan,
+                            streak/ (kelompok dan sub-halamannya), invite/[token] (tautan undangan)
 proxy.ts                    Menyegarkan sesi Supabase dan menjaga rute /dashboard
 components/                 Chrome aplikasi (sidebar, header, menu akun), field form bersama
 components/ui/              Primitif shadcn yang disesuaikan, wrapper React Bits, InkMarks
@@ -70,11 +80,14 @@ features/
     actions.ts              Tenggat, progres, kapasitas, profil, reset demo
     components/             Halaman aplikasi dan primitif sel 30 menit
     content.ts              Teks Indonesia dan Inggris
+  social/                   Kolaborasi: aturan streak, senggolan, Peta Beban, Wrapped Bersama (+ uji), repository,
+                            snapshot per request, dunia demo, aksi, UI kelompok dan obrolan realtime
   assistant/                Prompt, skema JSON, client OpenRouter, kuota, UI asisten
   landing/                  Landing page (lihat bagian berikut)
 hooks/                      Hook perilaku: media query, reduced motion, parallax, navbar
 lib/                        GSAP, token gerak, status beban, preferensi, rute, client Supabase
 supabase/migrations/        Skema database dan Row Level Security
+supabase/tests/             Uji perilaku SQL multi-akun untuk migrasi kolaborasi
 docs/                       Dokumentasi produk, desain, arsitektur, dan progres
 ```
 

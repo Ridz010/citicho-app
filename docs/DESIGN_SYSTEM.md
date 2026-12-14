@@ -90,3 +90,23 @@ Dial tetap ENERGY 2 / RHYTHM 2 / MOTION 2. Aksen kuning tetap satu per layar.
 | Catatan untukmu | Satu lembar di kolom kanan Hari ini. Bila ada peringatan, tepi atasnya putus-putus seperti sobekan blok catatan. | Peringatan tidak mendorong Cicilan hari ini (titik fokus) keluar dari layar pertama. |
 | Grafik jam per hari | Satu seri, batang tipis maks. 36 px dengan ujung atas membulat 4 px di atas garis dasar; hari ini kuning. Nilai ditulis di bawah tiap batang, tanpa legenda; tabel tersembunyi untuk pembaca layar dan `title` per batang. | Satu seri tidak butuh legenda; label langsung dan tabel menjamin angka tidak hanya disampaikan lewat tinggi batang. |
 | Percakapan | Pertanyaan rata kanan di `surface`, jawaban rata kiri di `paper` dengan bayangan kontrol. | Membedakan siapa yang berbicara tanpa warna baru. |
+
+### Kolaborasi: streak kelompok, obrolan, Peta Beban
+
+Dial tetap ENERGY 2 / RHYTHM 2 / MOTION 2. Fitur ini memakai lembar kertas, sel, chip status, dan Sheet yang sudah ada; tidak ada warna atau font baru.
+
+| Komponen | Bentuk | Alasan |
+| --- | --- | --- |
+| `SharedFlame` | Dua api bersandar: kiri hijau Mantis, kanan kuning, percikan kecil. Hanya garis putus-putus saat streak belum menyala. | Dibuat dari bentuk api streak pribadi, jadi terbaca sebagai "streak yang sama, tapi berdua". Kedip pelan yang sama, mati pada reduced motion. |
+| `FriendAvatar` | Sel persegi membulat dengan inisial; centang hijau kecil di pojok saat sudah mencicil hari ini. Pengguna sendiri berpelat tinta. | Memakai sel 30 menit dari logo, bukan foto atau lingkaran gaya media sosial. Isian selalu terang agar inisial navy terbaca di kedua tema. |
+| `NudgeMark` | Sel dengan tiga garis gerak. Bergoyang sekali saat senggolan terkirim. | "Senggol" sebagai sentuhan kecil, bukan lonceng notifikasi. |
+| Kartu senggolan masuk | Pelat kuning muda bergaris tinta dengan kalimat dalam tanda kutip dan tautan ke Hari ini. | Satu-satunya aksen kuning di kolom kanan Hari ini; mengarah langsung ke tindakan. |
+| Chip status kelompok | `status-chip`: Terjaga hijau, Berisiko kuning, Terputus biru, lainnya polos. Selalu berupa kata. | Bahasa warna yang sama dengan Lega, Padat, Overload. |
+| Kalender kelompok | Tabel 14 hari: satu baris per anggota (kotak), baris kelompok di bawah garis tinta (bulat). Isi hijau mencicil, putus-putus libur, abu terlewat, garis kuning hari ini, garis hijau diselamatkan. | Titik yang sama dengan kalender streak pribadi; tabel asli dengan label tiap sel untuk pembaca layar, bisa digeser pada layar sempit. |
+| `BadgeSticker` | Stiker bergerigi miring, kuning saat tercapai, garis putus-putus saat belum. | Mengikuti stiker landing dan lencana streak pribadi. |
+| `TogetherDoodle` | Dua kertas tersambung benang putus-putus dengan api kecil. | Keadaan kosong yang menjelaskan konsepnya tanpa kata. |
+| Sub-navigasi kelompok | Tab bergaris tinta di bawah header kelompok; tab aktif menyatu dengan latar seperti map kertas. Bisa digeser pada layar sempit. | Tujuh bagian kelompok tanpa menambah item sidebar. |
+| Obrolan | Gelembung bergaris tinta: milik sendiri rata kanan di `accent`, orang lain di `surface`, pengumuman kuning dengan bayangan kontrol, kartu progres hijau muda. Pesan sistem teks kecil di tengah. Reaksi berupa pil. | Membedakan pengirim dan jenis pesan tanpa warna baru; kuning tetap untuk hal yang perlu dibaca. |
+| Lonceng notifikasi | Tombol persegi 44 px di header dengan lencana jumlah kuning. | Mengikuti tombol preferensi di sebelahnya. |
+| Pilihan berbagi | Tiga kartu radio Privat, Dasar, Rinci; yang dipilih bergaris penuh dengan bayangan kontrol. | Sama dengan pilihan rating sesi fokus; privasi dijelaskan di setiap pilihan. |
+| Peta Beban kelompok | Per minggu: chip status dengan hitungan diikuti nama anggota; nilai tengah kecil di pojok. Peta harian 7 kolom memakai warna status. | Nama per status, bukan rata-rata, sehingga yang overload terlihat. |
