@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { authRoutes, routes } from "@/lib/routes";
+import { authRoutes, routes, safeNextPath } from "@/lib/routes";
 import { getSupabasePublicConfig } from "./config";
 import type { Database } from "./database.types";
 
@@ -45,9 +45,8 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (signedIn && authRoutes.includes(pathname)) {
-    const appUrl = request.nextUrl.clone();
-    appUrl.pathname = routes.dashboard;
-    appUrl.search = "";
+    // Keep an invitation link (?next=) working for someone already signed in.
+    const appUrl = new URL(safeNextPath(request.nextUrl.searchParams.get("next")), request.url);
     return redirectWithCookies(appUrl, response);
   }
 

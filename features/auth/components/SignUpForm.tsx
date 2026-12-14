@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useActionState, useState } from "react";
 import { PiEnvelopeSimpleOpenBold } from "react-icons/pi";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
@@ -17,6 +18,7 @@ export default function SignUpForm() {
   const content = authContent[useLanguage()];
   const [state, formAction, pending] = useActionState(signUp, idleState);
   const [displayName, setDisplayName] = useState("");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const fieldErrors = state.status === "error" ? state.fieldErrors : undefined;
   const fieldError = (name: string) => {
@@ -52,6 +54,23 @@ export default function SignUpForm() {
           {state.status === "error" && state.code !== "invalid_input" && (
             <FormAlert>{content.errors[state.code] ?? content.errors.auth_unavailable}</FormAlert>
           )}
+          <Suspense fallback={null}>
+            <NextField />
+          </Suspense>
+          <TextField
+            id="sign-up-username"
+            name="username"
+            label={content.fields.username}
+            hint={content.fields.usernameHint}
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={20}
+            required
+            value={username}
+            onChange={(event) => setUsername(event.target.value.toLowerCase())}
+            error={fieldError("username")}
+          />
           <TextField
             id="sign-up-name"
             name="displayName"
@@ -96,4 +115,10 @@ export default function SignUpForm() {
       </p>
     </section>
   );
+}
+
+/** Carries ?next= (an invitation link) through sign-up and the email confirmation. */
+function NextField() {
+  const next = useSearchParams().get("next") ?? "";
+  return <input type="hidden" name="next" value={next} />;
 }

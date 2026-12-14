@@ -70,7 +70,9 @@ export default function SignInForm() {
 
       <p className="auth-switch mt-5">
         {content.signIn.switchPrompt}{" "}
-        <Link href={routes.signup}>{content.signIn.switchAction}</Link>
+        <Suspense fallback={<Link href={routes.signup}>{content.signIn.switchAction}</Link>}>
+          <SignUpLink label={content.signIn.switchAction} />
+        </Suspense>
       </p>
     </section>
   );
@@ -94,4 +96,10 @@ function SearchParamsBridge() {
       )}
     </>
   );
+}
+
+/** Keeps an invitation link (?next=) when the visitor still needs an account. */
+function SignUpLink({ label }: { label: string }) {
+  const next = useSearchParams().get("next");
+  return <Link href={next ? `${routes.signup}?next=${encodeURIComponent(next)}` : routes.signup}>{label}</Link>;
 }

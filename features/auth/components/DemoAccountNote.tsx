@@ -7,12 +7,16 @@ import { idleState } from "@/lib/action-state";
 import { useLanguage } from "@/lib/preferences";
 import { signInAsDemo } from "../actions";
 import { authContent } from "../content";
-import { demoAccount } from "../domain";
+import { demoAccount, demoAccounts } from "../domain";
 import { FormAlert } from "@/components/FormFields";
 
 const copiedResetMs = 1600;
 
-/** Sticky note with the shared demo account and a one-click sign-in. */
+/**
+ * Sticky note with the demo accounts and a one-click sign-in for each. All
+ * three share the public password; each is a separate account with its own
+ * data, so two windows can play two friends.
+ */
 export default function DemoAccountNote() {
   const language = useLanguage();
   const content = authContent[language];
@@ -35,10 +39,12 @@ export default function DemoAccountNote() {
         </div>
       )}
 
-      <form action={formAction}>
+      <form action={formAction} className="grid gap-2">
         <input type="hidden" name="language" value={language} />
         <Button
           type="submit"
+          name="account"
+          value={demoAccounts[0].key}
           size="lg"
           variant="outline"
           className="demo-submit h-11"
@@ -46,6 +52,23 @@ export default function DemoAccountNote() {
         >
           {pending ? content.demo.pending : content.demo.submit}
         </Button>
+        <p className="mt-2 text-xs font-bold">{content.demo.accounts}</p>
+        <p className="text-xs leading-relaxed">{content.demo.pickHint}</p>
+        <div className="flex flex-wrap gap-2">
+          {demoAccounts.slice(1).map((account) => (
+            <Button
+              key={account.key}
+              type="submit"
+              name="account"
+              value={account.key}
+              variant="outline"
+              className="min-h-11"
+              disabled={pending}
+            >
+              {content.demo.as(`${account.name} (@${account.username})`)}
+            </Button>
+          ))}
+        </div>
       </form>
     </section>
   );
