@@ -8,11 +8,6 @@ import { PageHeading } from "./primitives";
 const linkClass =
   "inline-flex min-h-11 items-center text-sm font-extrabold underline underline-offset-4 hover:decoration-2";
 
-/**
- * The guide reads like a handout: the five-step flow first (the one sheet
- * with the focus shadow), then one plain sheet per rule, each ending with a
- * link to the page where that rule shows up.
- */
 export default function GuideView() {
   const content = guideContent[useLanguage()];
 
