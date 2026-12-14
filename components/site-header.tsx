@@ -5,15 +5,17 @@ import { Suspense } from "react";
 import PreferenceButtons from "@/components/PreferenceButtons";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { plannerContent } from "@/features/planner/content";
+import NotificationBell from "@/features/social/components/NotificationBell";
 import { useLanguage } from "@/lib/preferences";
 import { routes } from "@/lib/routes";
 
-type Section = "today" | "deadlines" | "schedule" | "stats" | "wrapped" | "assistant" | "guide" | "settings";
+type Section = "today" | "deadlines" | "schedule" | "stats" | "social" | "wrapped" | "assistant" | "guide" | "settings";
 
 const sectionByPath: Record<string, Section> = {
   [routes.deadlines]: "deadlines",
   [routes.schedule]: "schedule",
   [routes.stats]: "stats",
+  [routes.social]: "social",
   [routes.wrapped]: "wrapped",
   [routes.assistant]: "assistant",
   [routes.guide]: "guide",
@@ -46,7 +48,10 @@ export function SiteHeader() {
           <Crumb />
         </Suspense>
       </p>
-      <PreferenceButtons className="ml-auto" />
+      <div className="ml-auto flex items-center gap-2">
+        <NotificationBell />
+        <PreferenceButtons />
+      </div>
     </header>
   );
 }

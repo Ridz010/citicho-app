@@ -44,27 +44,9 @@ export function useTaskReader({ today, language }: { today: IsoDate; language: L
   const [ocr, setOcr] = useState<OcrProgress | null>(null);
 
   async function readLocally(source: ReadSource, reason: string | null): Promise<Result> {
-    let text: string;
-    if (source.kind === "text") {
-      text = source.text;
-    } else {
-      const extracted = isImageFile(source.file) ? { ok: false as const, code: "needs_ocr" } : await extractFileText(source.file);
-      if (extracted.ok) {
-        text = extracted.text;
-      } else if (extracted.code === "needs_ocr") {
-        try {
-          text = await readImageText(source.file, setOcr);
-        } catch (error) {
-          console.error("[assistant] ocr_failed", error);
-          return { ok: false, code: "ocr_failed" };
-        } finally {
-          setOcr(null);
-        }
-      } else {
-        return { ok: false, code: extracted.code };
-      }
-    }
-    const drafts = draftTasksLocally(text, { today, language });
+    const read = await readSourceText(source, setOcr);
+    if (!read.ok) return read;
+    const drafts = draftTasksLocally(read.text, { today, language });
     return drafts.length ? { ok: true, drafts, outcome: { via: "local", reason } } : { ok: false, code: "local_empty" };
   }
 
@@ -86,7 +68,30 @@ export function useTaskReader({ today, language }: { today: IsoDate; language: L
   return { read, reading, ocr };
 }
 
-function fileForm(file: File, language: Language) {
+/**
+ * The plain text of a source without the assistant: pasted text as is,
+ * documents through the text-only server action (no quota), photos through
+ * OCR in the browser. Also used by the group task composer.
+ */
+export async function readSourceText(
+  source: ReadSource,
+  onOcr: (progress: OcrProgress | null) => void,
+): Promise<{ ok: true; text: string } | { ok: false; code: string }> {
+  if (source.kind === "text") return { ok: true, text: source.text };
+  const extracted = isImageFile(source.file) ? { ok: false as const, code: "needs_ocr" } : await extractFileText(source.file);
+  if (extracted.ok) return { ok: true, text: extracted.text };
+  if (extracted.code !== "needs_ocr") return { ok: false, code: extracted.code };
+  try {
+    return { ok: true, text: await readImageText(source.file, onOcr) };
+  } catch (error) {
+    console.error("[assistant] ocr_failed", error);
+    return { ok: false, code: "ocr_failed" };
+  } finally {
+    onOcr(null);
+  }
+}
+
+export function fileForm(file: File, language: Language) {
   const formData = new FormData();
   formData.set("file", file);
   formData.set("language", language);

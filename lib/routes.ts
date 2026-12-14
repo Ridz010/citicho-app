@@ -8,6 +8,7 @@ export const routes = {
   schedule: "/dashboard/schedule",
   settings: "/dashboard/settings",
   stats: "/dashboard/stats",
+  social: "/dashboard/streak",
   assistant: "/dashboard/assistant",
   guide: "/dashboard/guide",
   wrapped: "/dashboard/wrapped",
@@ -15,6 +16,9 @@ export const routes = {
 
 /** The focus page of one task. */
 export const taskRoute = (id: string) => `${routes.deadlines}/${encodeURIComponent(id)}`;
+
+/** The detail page of one shared streak group. */
+export const circleRoute = (id: string) => `${routes.social}/${encodeURIComponent(id)}`;
 
 export const authRoutes: readonly string[] = [routes.login, routes.signup];
 
@@ -30,3 +34,13 @@ export function safeNextPath(value: string | null | undefined): string {
   if (rest !== "" && !/^[/?#]/.test(rest)) return routes.dashboard;
   return value;
 }
+
+/** The tabs of a group page, in navigation order. */
+export const groupTabs = ["overview", "tasks", "chat", "streak", "workload", "members", "wrapped", "settings"] as const;
+export type GroupTab = (typeof groupTabs)[number];
+
+export const groupTabRoute = (id: string, tab: GroupTab) =>
+  tab === "overview" ? circleRoute(id) : `${circleRoute(id)}/${tab}`;
+
+/** Where an invitation link points. The token is in the path, never stored in plain text. */
+export const inviteRoute = (token: string) => `${routes.dashboard}/invite/${encodeURIComponent(token)}`;
