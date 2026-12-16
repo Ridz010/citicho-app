@@ -39,6 +39,15 @@ export interface GroupWrappedData {
   workload: { comfortable: number; busy: number; overload: number; noCapacity: number; hidden: number } | null;
 }
 
+/**
+ * A recap with 0 shared minutes ("0j 0m") is not made or shared: there is
+ * nothing to celebrate yet. Older snapshots saved before this rule are shown
+ * as empty too.
+ */
+export function wrappedIsEmpty(data: Pick<GroupWrappedData, "totals">): boolean {
+  return data.totals.minutes <= 0;
+}
+
 export function wrappedRangeProblem(from: IsoDate, to: IsoDate, today: IsoDate): "order" | "future" | "too_long" | null {
   if (to < from) return "order";
   if (to > today) return "future";

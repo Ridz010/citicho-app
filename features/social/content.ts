@@ -331,6 +331,14 @@ export interface SocialContent {
     empty: string;
     markAll: string;
     seeSettings: string;
+    remove: (text: string) => string;
+    removeRead: string;
+    removeAll: string;
+    removeAllConfirm: string;
+    removeAllYes: string;
+    cancel: string;
+    removed: (count: number) => string;
+    removeFailed: string;
     kinds: Record<
       NotificationKind,
       (actor: string, group: string, extra: { count: number; preview: string; event?: string; title?: string; part?: string }) => string
@@ -458,7 +466,7 @@ const id: SocialContent = {
   },
   create: {
     title: "Buat kelompok",
-    intro: "Kamu menjadi pemilik. Setelah dibuat, undang teman dari tab Anggota.",
+    intro: "Kamu menjadi pemilik. Setelah dibuat, kamu langsung dibawa ke tab Anggota untuk mengundang teman, lalu bisa membagi tugas di tab Tugas.",
     nameLabel: "Nama kelompok",
     namePlaceholder: "Contoh: Kelompok Basis Data",
     descriptionLabel: "Deskripsi (opsional)",
@@ -657,7 +665,7 @@ const id: SocialContent = {
     roleChanged: "Peran diubah.",
     removed: "Anggota dikeluarkan.",
     inviteTitle: "Undang teman",
-    inviteIntro: "Teman yang sudah punya akun langsung menerima undangan di aplikasinya.",
+    inviteIntro: "Teman yang sudah punya akun langsung menerima undangan di aplikasinya. Setelah mereka menerima, namanya muncul di daftar anggota dan streak bersama mulai dihitung.",
     inviteNoFriends: "Semua temanmu sudah di sini atau sudah diundang. Tambah teman dari halaman streak bersama.",
     invite: "Undang",
     invited: (name) => `Undangan terkirim ke ${name}.`,
@@ -769,12 +777,21 @@ const id: SocialContent = {
     empty: "Belum ada notifikasi.",
     markAll: "Tandai semua dibaca",
     seeSettings: "Atur notifikasi",
+    remove: (text) => `Hapus notifikasi: ${text}`,
+    removeRead: "Hapus yang sudah dibaca",
+    removeAll: "Hapus semua",
+    removeAllConfirm: "Hapus semua notifikasi? Ini tidak bisa dibatalkan.",
+    removeAllYes: "Ya, hapus semua",
+    cancel: "Batal",
+    removed: (count) => (count ? `${count} notifikasi dihapus.` : "Tidak ada notifikasi untuk dihapus."),
+    removeFailed: "Notifikasi belum terhapus. Coba lagi.",
     kinds: {
       friend_request: (actor) => `${actor} ingin berteman`,
       friend_accepted: (actor) => `${actor} menerima permintaan pertemananmu`,
       group_invite: (actor, group) => `${actor} mengajakmu ke ${group}`,
       member_joined: (actor, group) => `${actor} bergabung dengan ${group}`,
       chat: (actor, group, extra) => (extra.count > 1 ? `${extra.count} pesan baru di ${group}` : `${actor} di ${group}: ${extra.preview}`),
+      mention: (actor, group, extra) => `${actor} menandaimu di ${group}: ${extra.preview}`,
       announcement: (actor, group, extra) => `Pengumuman ${group}: ${extra.preview}`,
       progress: (actor, group) => `${actor} membagikan progres di ${group}`,
       nudge: (actor, group) => `${actor} menyenggolmu dari ${group}`,
@@ -858,6 +875,8 @@ const id: SocialContent = {
     range_future: "Tanggal akhir tidak boleh melewati hari ini.",
     range_too_long: "Rentang maksimal 92 hari.",
     range_too_old: "Rentang harus dalam satu tahun terakhir.",
+    nothing_to_share: "Belum ada progres hari ini untuk dibagikan. Selesaikan satu cicilan atau sesi fokus dulu.",
+    nothing_to_wrap: "Belum ada kontribusi (0j 0m) di rentang ini, jadi Wrapped belum bisa dibuat.",
     demo_locked: "Username akun demo tidak bisa diubah.",
     unavailable: "Fitur sosial belum disiapkan di database.",
     save_failed: "Belum tersimpan. Periksa koneksi lalu coba lagi.",
@@ -961,7 +980,7 @@ const en: SocialContent = {
   },
   create: {
     title: "Create a group",
-    intro: "You become the owner. Then invite friends from the Members tab.",
+    intro: "You become the owner. Once created, you go straight to the Members tab to invite friends, then you can split work in the Tasks tab.",
     nameLabel: "Group name",
     namePlaceholder: "e.g. Database study group",
     descriptionLabel: "Description (optional)",
@@ -1160,7 +1179,7 @@ const en: SocialContent = {
     roleChanged: "Role changed.",
     removed: "Member removed.",
     inviteTitle: "Invite friends",
-    inviteIntro: "Friends who have an account get the invitation in the app right away.",
+    inviteIntro: "Friends who have an account get the invitation in the app right away. Once they accept, they show up in the members list and the shared streak starts counting.",
     inviteNoFriends: "All your friends are here or already invited. Add friends from the shared streaks page.",
     invite: "Invite",
     invited: (name) => `Invitation sent to ${name}.`,
@@ -1272,12 +1291,21 @@ const en: SocialContent = {
     empty: "No notifications yet.",
     markAll: "Mark all as read",
     seeSettings: "Notification settings",
+    remove: (text) => `Delete notification: ${text}`,
+    removeRead: "Delete read ones",
+    removeAll: "Delete all",
+    removeAllConfirm: "Delete every notification? This cannot be undone.",
+    removeAllYes: "Yes, delete all",
+    cancel: "Cancel",
+    removed: (count) => (count ? `${count} notifications deleted.` : "No notifications to delete."),
+    removeFailed: "Notifications were not deleted. Try again.",
     kinds: {
       friend_request: (actor) => `${actor} wants to be friends`,
       friend_accepted: (actor) => `${actor} accepted your friend request`,
       group_invite: (actor, group) => `${actor} invited you to ${group}`,
       member_joined: (actor, group) => `${actor} joined ${group}`,
       chat: (actor, group, extra) => (extra.count > 1 ? `${extra.count} new messages in ${group}` : `${actor} in ${group}: ${extra.preview}`),
+      mention: (actor, group, extra) => `${actor} tagged you in ${group}: ${extra.preview}`,
       announcement: (_actor, group, extra) => `${group} announcement: ${extra.preview}`,
       progress: (actor, group) => `${actor} shared progress in ${group}`,
       nudge: (actor, group) => `${actor} nudged you from ${group}`,
@@ -1361,6 +1389,8 @@ const en: SocialContent = {
     range_future: "The end date cannot be after today.",
     range_too_long: "The range is at most 92 days.",
     range_too_old: "The range must be within the last year.",
+    nothing_to_share: "No progress today to share yet. Finish one installment or a focus session first.",
+    nothing_to_wrap: "No contribution (0h 0m) in this range, so there is no Wrapped to make yet.",
     demo_locked: "Demo account usernames cannot be changed.",
     unavailable: "Social features are not set up in the database yet.",
     save_failed: "Not saved yet. Check your connection and try again.",

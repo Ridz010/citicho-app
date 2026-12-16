@@ -8,6 +8,7 @@ export const sectionIds = {
   benefits: "manfaat",
   howItWorks: "cara-kerja",
   features: "fitur",
+  together: "bersama",
   demo: "demo",
   faq: "faq",
   accountQuestion: "faq-akun",

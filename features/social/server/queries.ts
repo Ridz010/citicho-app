@@ -21,6 +21,7 @@ import {
   listGroupInvitations,
   listGroupMembers,
   listGroupMemberships,
+  listDirectory,
   listGroups,
   listGroupTasks,
   listMyPartDeadlines,
@@ -166,6 +167,20 @@ export interface SocialHome {
   groups: GroupListEntry[];
   invitations: InvitationEntry[];
   nudges: NudgeEntry[];
+  /** First page of people to add as friends (not friends, no open request). */
+  directory: { people: PersonRef[]; hasMore: boolean };
+}
+
+export const directoryPageSize = 12;
+
+/** Everyone the caller is linked to: friends and pending requests either way. */
+export function directoryExclusions(
+  friendships: readonly { requesterId: string; addresseeId: string; status: string }[],
+  userId: string,
+): string[] {
+  return friendships
+    .filter((row) => row.status === "accepted" || row.status === "pending")
+    .map((row) => (row.requesterId === userId ? row.addresseeId : row.requesterId));
 }
 
 export const getSocialHome = cache(async (): Promise<Loaded<SocialHome>> => {
@@ -178,10 +193,14 @@ export const getSocialHome = cache(async (): Promise<Loaded<SocialHome>> => {
       listNudges(supabase, user.id, addDays(today, -6)),
     ]);
     const groupIds = memberships.map((member) => member.groupId);
-    const [groups, allMembers, streaks] = await Promise.all([
+    const [groups, allMembers, streaks, directory] = await Promise.all([
       listGroups(supabase, groupIds),
       listGroupMemberships(supabase, groupIds),
       Promise.all(groupIds.map((id) => loadStreak(supabase, id, user.id, today).catch(() => null))),
+      listDirectory(supabase, user.id, directoryExclusions(friendships, user.id), { offset: 0, limit: directoryPageSize }).catch(() => ({
+        people: [],
+        hasMore: false,
+      })),
     ]);
 
     const people = await listPeople(supabase, [
@@ -245,6 +264,7 @@ export const getSocialHome = cache(async (): Promise<Loaded<SocialHome>> => {
           expiresAt: row.expiresAt,
         })),
         nudges: nudges.map((row) => toNudgeEntry(row, user.id, people, groupById)),
+        directory,
       },
     };
   } catch (error) {

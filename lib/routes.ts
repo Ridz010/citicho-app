@@ -12,6 +12,8 @@ export const routes = {
   assistant: "/dashboard/assistant",
   guide: "/dashboard/guide",
   wrapped: "/dashboard/wrapped",
+  /** The public, step-by-step guide to the dashboard (no account needed). */
+  publicGuide: "/panduan",
 } as const;
 
 /** The focus page of one task. */

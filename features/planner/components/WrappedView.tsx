@@ -38,7 +38,8 @@ export default function WrappedView({ snapshot }: { snapshot: PlannerSnapshot })
     [period, snapshot],
   );
   const slides = useMemo(() => buildSlides(wrapped, language), [wrapped, language]);
-  const hasAnything = snapshot.progress.some((entry) => entry.minutes > 0);
+  // A period with no worked minutes has nothing to recap or share (no "0j 0m" card).
+  const hasAnything = wrapped.totalMinutes > 0;
 
   return (
     <div className="app-page">

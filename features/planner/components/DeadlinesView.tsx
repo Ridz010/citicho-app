@@ -301,6 +301,7 @@ function BoardColumn({
     startTransition(async () => {
       const result = await setTaskStatus({ deadlineId: dragged.id, status });
       if (!result.ok) toast.error(content.errors[result.code] ?? content.errors.save_failed);
+      else if (result.data?.filledMinutes) toast.success(tasks.move.finished(dragged.title, formatHours(result.data.filledMinutes, language)));
       else toast.success(tasks.move.moved(dragged.title, tasks.columns[status].title));
     });
   }

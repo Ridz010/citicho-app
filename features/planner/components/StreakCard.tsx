@@ -10,6 +10,7 @@ import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { formatDayMonth } from "../content";
 import { streakMilestones, type Streak, type StreakDayState } from "../domain/streak";
+import HelpTip from "./HelpTip";
 import { progressContent } from "../progress-content";
 
 /** A hand-drawn flame. Lit when the streak is alive, an outline when it is not. */
@@ -115,9 +116,12 @@ export default function StreakCard({
       <div className="flex items-start gap-3">
         <StreakFlame lit={lit} className="size-14 shrink-0" />
         <div className="grid min-w-0 gap-0.5">
-          <h2 id="streak-title" className="text-sm font-extrabold text-muted-foreground">
-            {content.title}
-          </h2>
+          <div className="flex items-center gap-2">
+            <h2 id="streak-title" className="text-sm font-extrabold text-muted-foreground">
+              {content.title}
+            </h2>
+            <HelpTip topic="streak" />
+          </div>
           <p className="font-heading text-4xl leading-none tracking-[-0.04em]">
             <span className="tabular-nums">{streak.current}</span>{" "}
             <span className="font-sans text-sm font-extrabold tracking-normal">{content.unit(streak.current)}</span>

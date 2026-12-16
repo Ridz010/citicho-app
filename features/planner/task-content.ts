@@ -27,6 +27,7 @@ export interface TaskContent {
     toTodo: string;
     reopen: string;
     moved: (title: string, column: string) => string;
+    finished: (title: string, hours: string) => string;
     dropHere: string;
     cardLabel: (title: string) => string;
   };
@@ -92,6 +93,7 @@ export const taskContent: Record<Language, TaskContent> = {
       toTodo: "Belum mulai",
       reopen: "Buka lagi",
       moved: (title, column) => `${title} pindah ke ${column}.`,
+      finished: (title, hours) => `${title} selesai. Sisa ${hours} dicatat sebagai kontribusimu hari ini.`,
       dropHere: "Lepas di sini",
       cardLabel: (title) => `Tugas ${title}`,
     },
@@ -163,6 +165,7 @@ export const taskContent: Record<Language, TaskContent> = {
       toTodo: "Not started",
       reopen: "Reopen",
       moved: (title, column) => `${title} moved to ${column}.`,
+      finished: (title, hours) => `${title} is done. The remaining ${hours} counts as your contribution today.`,
       dropHere: "Drop here",
       cardLabel: (title) => `Task ${title}`,
     },

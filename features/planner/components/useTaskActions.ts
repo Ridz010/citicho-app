@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import { toast } from "sonner";
 import type { Language } from "@/lib/preferences";
 import { deleteDeadline, restoreDeadline, setTaskStatus } from "../actions";
-import { plannerContent } from "../content";
+import { formatHours, plannerContent } from "../content";
 import type { TaskStatus } from "../domain/tasks";
 import type { StoredDeadline } from "../server/repository";
 import { taskContent } from "../task-content";
@@ -25,13 +25,18 @@ export function useMoveTask(task: StoredDeadline, language: Language) {
         toast.error(content.errors[result.ok ? "save_failed" : result.code] ?? content.errors.save_failed);
         return;
       }
-      const previous = result.data.previous;
+      const { previous, filledMinutes } = result.data;
       if (previous === status) return;
-      toast.success(tasks.move.moved(task.title, tasks.columns[status].title), {
+      const message =
+        filledMinutes > 0
+          ? tasks.move.finished(task.title, formatHours(filledMinutes, language))
+          : tasks.move.moved(task.title, tasks.columns[status].title);
+      toast.success(message, {
         action: {
           label: content.today.undo,
           onClick: async () => {
-            const undone = await setTaskStatus({ deadlineId: task.id, status: previous });
+            // Undo also takes back the minutes the finish recorded.
+            const undone = await setTaskStatus({ deadlineId: task.id, status: previous, takeBackMinutes: filledMinutes });
             if (!undone.ok) toast.error(content.errors[undone.code] ?? content.errors.save_failed);
           },
         },

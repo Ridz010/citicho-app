@@ -7,8 +7,10 @@ import { usernameSchema } from "@/features/auth/domain";
 import { addDays, daysBetween } from "@/features/planner/domain/dates";
 import { getPlannerSnapshot } from "@/features/planner/server/queries";
 import { routes } from "@/lib/routes";
+import type { Json } from "@/lib/supabase/database.types";
 import { computeGroupStreak } from "./domain/group";
-import { buildGroupWrapped, wrappedRangeProblem } from "./domain/group-wrapped";
+import { buildGroupWrapped, wrappedIsEmpty, wrappedRangeProblem } from "./domain/group-wrapped";
+import { mentionPayload } from "./domain/mentions";
 import { nudgeBlock, nudgeMessageCount, nudgeMessageIndex, type NudgeBlock } from "./domain/nudge";
 import {
   SocialError,
@@ -19,6 +21,7 @@ import {
   createLinkInvitation,
   deleteFriendship,
   deleteGroup,
+  deleteNotifications,
   deleteWrapped,
   findByUsername,
   findFriendship,
@@ -29,6 +32,8 @@ import {
   insertWrapped,
   inviteFriend,
   listContributions,
+  listDirectory,
+  listFriendships,
   listGroupMembers,
   listRepairs,
   markNotificationsRead,
@@ -46,6 +51,8 @@ import {
   type PersonRef,
 } from "./server/repository";
 import {
+  directoryExclusions,
+  directoryPageSize,
   getGroupSnapshot,
   getSocialContext,
   loadChatPage,
@@ -109,6 +116,25 @@ export async function searchUsers(input: { query: string }): Promise<SocialResul
   const { user, supabase } = await getSocialContext();
   try {
     return { ok: true, data: await searchPeople(supabase, user.id, query.data.replace(/^@/, "")) };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+/** Next page of the people list for adding friends; friends and open requests are left out. */
+export async function browseUsers(input: { offset: number }): Promise<SocialResult<{ people: PersonRef[]; hasMore: boolean }>> {
+  const parsed = z.object({ offset: z.number().int().min(0).max(5000) }).safeParse(input);
+  if (!parsed.success) return { ok: false, code: "invalid_input" };
+  const { user, supabase } = await getSocialContext();
+  try {
+    const friendships = await listFriendships(supabase, user.id);
+    return {
+      ok: true,
+      data: await listDirectory(supabase, user.id, directoryExclusions(friendships, user.id), {
+        offset: parsed.data.offset,
+        limit: directoryPageSize,
+      }),
+    };
   } catch (error) {
     return failure(error);
   }
@@ -313,27 +339,53 @@ export async function joinWithLink(input: { token: string; workloadSharing: stri
 // Chat
 // ---------------------------------------------------------------------------
 
+/**
+ * Sends a chat message. Tags (`mentions`, or `mentionAll` for "@semua")
+ * are kept only for people who are members of this group and not the
+ * sender; the database checks the same again before storing the message.
+ */
 export async function sendMessage(input: {
   groupId: string;
   body: string;
   replyTo?: string | null;
   announcement?: boolean;
-}): Promise<SocialResult<{ id: string }>> {
+  mentions?: string[];
+  mentionAll?: boolean;
+}): Promise<SocialResult<{ id: string; payload: Json }>> {
   const parsed = z
-    .object({ groupId: id, body: messageBody, replyTo: id.nullish(), announcement: z.boolean().default(false) })
+    .object({
+      groupId: id,
+      body: messageBody,
+      replyTo: id.nullish(),
+      announcement: z.boolean().default(false),
+      mentions: z.array(id).max(50).default([]),
+      mentionAll: z.boolean().default(false),
+    })
     .safeParse(input);
   if (!parsed.success) return { ok: false, code: "invalid_input" };
   const { user, supabase } = await getSocialContext();
   try {
+    let payload: Json = {};
+    if (parsed.data.mentionAll || parsed.data.mentions.length) {
+      const snapshot = await getGroupSnapshot(parsed.data.groupId);
+      if (snapshot.status !== "ok") return { ok: false, code: "not_member" };
+      payload = { ...mentionPayload({
+        memberIds: snapshot.data.members.map((member) => member.userId),
+        senderId: user.id,
+        mentions: parsed.data.mentions,
+        all: parsed.data.mentionAll,
+      }) };
+    }
     const messageId = await insertMessage(supabase, {
       groupId: parsed.data.groupId,
       senderId: user.id,
       kind: parsed.data.announcement ? "announcement" : "text",
       body: parsed.data.body,
       replyTo: parsed.data.replyTo ?? null,
+      payload,
     });
     // The chat updates live; no page refresh needed.
-    return { ok: true, data: { id: messageId } };
+    return { ok: true, data: { id: messageId, payload } };
   } catch (error) {
     return failure(error);
   }
@@ -355,11 +407,16 @@ export async function shareProgressCard(input: {
   const { user, supabase, today } = await getSocialContext();
   const planner = await getPlannerSnapshot();
   const todayEntries = planner.progress.filter((entry) => entry.loggedOn === today);
+  const minutes = Math.max(0, todayEntries.reduce((sum, entry) => sum + entry.minutes, 0));
+  // Nothing to celebrate yet: no card with "0 jam" or a streak of 0.
+  if (parsed.data.kind === "today" ? minutes <= 0 : planner.streak.current <= 0) {
+    return { ok: false, code: "nothing_to_share" };
+  }
   const payload =
     parsed.data.kind === "today"
       ? {
           source: "summary",
-          minutes: Math.max(0, todayEntries.reduce((sum, entry) => sum + entry.minutes, 0)),
+          minutes,
           sessions: todayEntries.filter((entry) => entry.source === "focus" && entry.minutes > 0).length,
         }
       : { source: "achievement", streak: planner.streak.current, best: planner.streak.longest };
@@ -502,6 +559,7 @@ export async function createGroupWrapped(input: {
       streak,
       distribution: workload.status === "ok" ? (workload.data.distribution[0] ?? null) : null,
     });
+    if (wrappedIsEmpty(data)) return { ok: false, code: "nothing_to_wrap" };
     const wrappedId = await insertWrapped(supabase, {
       groupId: group.id,
       userId: user.id,
@@ -543,6 +601,25 @@ export async function readNotifications(input: { ids?: string[] }): Promise<Soci
   try {
     await markNotificationsRead(supabase, user.id, parsed.data.ids);
     return { ok: true };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+/** Clears notifications: some by id, every read one, or all. Only the caller's own. */
+export async function removeNotifications(input: {
+  ids?: string[];
+  scope?: "read" | "all";
+}): Promise<SocialResult<{ removed: number }>> {
+  const parsed = z
+    .object({ ids: z.array(id).min(1).max(100).optional(), scope: z.enum(["read", "all"]).optional() })
+    .refine((value) => (value.ids ? !value.scope : Boolean(value.scope)))
+    .safeParse(input);
+  if (!parsed.success) return { ok: false, code: "invalid_input" };
+  const { user, supabase } = await getSocialContext();
+  try {
+    const removed = await deleteNotifications(supabase, user.id, parsed.data.ids ? { ids: parsed.data.ids } : parsed.data.scope!);
+    return { ok: true, data: { removed } };
   } catch (error) {
     return failure(error);
   }

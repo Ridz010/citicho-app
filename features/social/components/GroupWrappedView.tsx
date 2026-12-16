@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useState, useTransition } from "react";
+import Link from "next/link";
 import { PiDownloadSimpleBold, PiShareNetworkBold, PiTrashBold } from "react-icons/pi";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -9,12 +10,14 @@ import { renderWrappedCard, type WrappedCard } from "@/features/planner/componen
 import { formatDayMonth, formatHours, plannerContent } from "@/features/planner/content";
 import { addDays, type IsoDate } from "@/features/planner/domain/dates";
 import { useLanguage, type Language } from "@/lib/preferences";
+import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { createGroupWrapped, removeGroupWrapped } from "../actions";
 import { socialContent, socialError } from "../content";
-import type { GroupWrappedData } from "../domain/group-wrapped";
+import { wrappedIsEmpty, type GroupWrappedData } from "../domain/group-wrapped";
 import type { SavedWrapped } from "../server/queries";
-import { BadgeSticker, FriendAvatar } from "./illustrations";
+import { socialUxContent } from "../ux-content";
+import { BadgeSticker, FriendAvatar, TogetherDoodle } from "./illustrations";
 
 type ImageState = { status: "loading" } | { status: "ready"; file: File; url: string } | { status: "failed" };
 
@@ -42,6 +45,8 @@ export default function GroupWrappedView({
   const [to, setTo] = useState<IsoDate>(today);
   const [selected, setSelected] = useState<string | null>(saved[0]?.id ?? null);
   const [pending, startTransition] = useTransition();
+  // Set when the chosen range had no contribution: shown instead of a "0j 0m" story.
+  const [emptyRange, setEmptyRange] = useState(false);
   const fromId = useId();
   const toId = useId();
 
@@ -49,7 +54,9 @@ export default function GroupWrappedView({
     event.preventDefault();
     startTransition(async () => {
       const result = await createGroupWrapped({ groupId, from, to });
+      if (!result.ok && result.code === "nothing_to_wrap") return void setEmptyRange(true);
       if (!result.ok || !result.data) return void toast.error(socialError(language, result.ok ? "save_failed" : result.code));
+      setEmptyRange(false);
       toast.success(content.created);
       setSelected(result.data.id);
     });
@@ -69,15 +76,18 @@ export default function GroupWrappedView({
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <div className="grid gap-6">
-        {current ? (
+        {emptyRange ? (
+          <WrappedEmpty language={language} />
+        ) : current && !wrappedIsEmpty(current.data) ? (
           <>
             <WrappedStory data={current.data} language={language} />
             <ShareImage key={current.id} data={current.data} language={language} />
           </>
+        ) : current ? (
+          // Saved before the 0-minute rule: kept, but never shown or shared as a recap.
+          <WrappedEmpty language={language} hidden={current.data.hiddenMembers} note={socialUxContent[language].wrapped.oldEmpty} />
         ) : (
-          <section className="paper-sheet" data-focus>
-            <p className="text-sm text-muted-foreground">{content.savedEmpty}</p>
-          </section>
+          <WrappedEmpty language={language} />
         )}
       </div>
 
@@ -95,6 +105,7 @@ export default function GroupWrappedView({
                 ["quarter", 89],
               ] as const).map(([key, back]) => (
                 <Button
+                  aria-pressed={from === addDays(today, -back) && to === today}
                   key={key}
                   type="button"
                   size="sm"
@@ -103,6 +114,7 @@ export default function GroupWrappedView({
                   onClick={() => {
                     setFrom(addDays(today, -back));
                     setTo(today);
+                    setEmptyRange(false);
                   }}
                 >
                   {content.presets[key]}
@@ -164,6 +176,25 @@ export default function GroupWrappedView({
         </section>
       </div>
     </div>
+  );
+}
+
+/** No contribution yet: an invitation to start instead of an empty recap. */
+function WrappedEmpty({ language, hidden = 0, note }: { language: Language; hidden?: number; note?: string }) {
+  const copy = socialUxContent[language].wrapped;
+  return (
+    <section className="paper-sheet grid justify-items-center gap-3 py-6 text-center" data-focus aria-labelledby="wrapped-empty-title" role="status">
+      <TogetherDoodle className="h-24 w-auto" />
+      <h2 id="wrapped-empty-title" className="sheet-title">
+        {copy.emptyTitle}
+      </h2>
+      {note && <p className="text-sm font-bold">{note}</p>}
+      <p className="max-w-md text-sm text-muted-foreground">{copy.emptyBody}</p>
+      {hidden > 0 && <p className="max-w-md text-xs text-muted-foreground">{copy.emptyHidden(hidden)}</p>}
+      <Button asChild variant="secondary" className="min-h-11">
+        <Link href={routes.dashboard}>{copy.emptyAction}</Link>
+      </Button>
+    </section>
   );
 }
 

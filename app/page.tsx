@@ -13,6 +13,7 @@ import LandingFooter from "@/features/landing/sections/LandingFooter";
 import LandingHero from "@/features/landing/sections/LandingHero";
 import LandingNav from "@/features/landing/sections/LandingNav";
 import ProblemSection from "@/features/landing/sections/ProblemSection";
+import TogetherSection from "@/features/landing/sections/TogetherSection";
 import "@/features/landing/sections/landing-shared.css";
 
 export default function Home() {
@@ -33,6 +34,7 @@ export default function Home() {
         </PaperPlaneFlight>
         <HowItWorksSection />
         <FeaturesSection />
+        <TogetherSection />
         <DemoSection />
         <FaqSection />
         <ClosingSection />

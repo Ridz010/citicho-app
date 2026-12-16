@@ -1,5 +1,9 @@
 # Arsitektur CitiCho
 
+![Arsitektur CitiCho](images/arsitektur.svg)
+
+Ringkasnya: browser hanya memanggil Server Action dan membaca halaman yang dirender server. Aturan dihitung di lapisan domain murni, dan data dijaga database lewat RLS, trigger, dan fungsi `security definer`. Versi untuk pembaca non-teknis ada di [Alur pengguna](USER_FLOW.md).
+
 ## Rancangan fondasi 00.3
 
 ### User flow dari sisi pengguna
@@ -194,3 +198,18 @@ Tiga akun demo sungguhan (Alya, Raka, Nadia) dibuat dan diisi oleh `ensureDemoWo
 - `are_friends()` bisa dipanggil akun mana pun untuk dua id apa pun, sehingga keberadaan pertemanan antar dua id yang diketahui bisa ditebak. Id tidak ditampilkan di aplikasi.
 - Kontribusi dinilai dengan "hari ini" milik pemanggil; anggota di zona waktu berbeda bisa melihat batas hari bergeser beberapa jam.
 - Batas tiga senggolan per hari diperiksa trigger dengan hitungan, bukan kunci; dua senggolan yang tiba pada milidetik yang sama bisa melewatinya satu kali. Satu senggolan per orang per hari dijaga kunci unik.
+
+## Pembaruan 15–16 Desember: kontribusi, tag, direktori, notifikasi
+
+| Bagian | Berkas | Catatan |
+| --- | --- | --- |
+| Tandai selesai mencatat kerja | `features/planner/actions.ts` (`setTaskStatus`) | Memindah tugas ke Selesai mengisi sisa menit, mencatatnya ke `progress_logs` (sumber `installment`), lalu memanggil `afterProgress()`. Mengembalikan `{previous, filledMinutes}`; Urungkan mengirim `takeBackMinutes`. |
+| Kontribusi anggota | `features/social/domain/contribution.ts` (+ uji), `components/ContributionCard.tsx` | Jendela 7 hari dari `group_contributions()` yang sudah ada. Menit anggota Privat bernilai `null` kecuali untuk dirinya sendiri. |
+| Tag di obrolan | `domain/mentions.ts` (+ uji), migrasi `20261216000000_chat_mentions.sql`, `GroupChat.tsx` | Aksi memvalidasi tag terhadap anggota; trigger `clean_message_mentions` memangkasnya lagi di database; `on_message_created` mengirim notifikasi `mention` (ikut saklar obrolan) dan notifikasi obrolan biasa ke yang lain. |
+| Daftar pengguna | `server/repository.ts` (`listDirectory`), `server/queries.ts`, aksi `browseUsers` | Membaca view `public_profiles` (id, username, nama), 12 per halaman, tanpa teman dan permintaan tertunda. |
+| Penjaga angka 0 | `shareProgressCard` (`nothing_to_share`), `createGroupWrapped` (`nothing_to_wrap`, `wrappedIsEmpty`) | Tombol di UI nonaktif, dan server tetap menolak. |
+| Hapus notifikasi | aksi `removeNotifications`, `deleteNotifications` di repository, `NotificationBell.tsx` | Tanpa migrasi baru: kebijakan `notifications: recipient deletes` sudah ada sejak migrasi 4. Query selalu memfilter `recipient_id` milik sesi, dan RLS menolak sisanya. |
+| Panduan publik dan bantuan | `app/panduan/`, `PublicGuide.tsx`, `HelpTip.tsx`, `help-content.ts` | `/panduan` dirender statis. HelpTip adalah popover yang ditutup dengan Esc atau klik di luar. |
+| Landing "Bersama" | `features/landing/sections/TogetherSection.tsx`, `illustrations/TogetherDrawings.tsx` | Animasi GSAP dengan `gsap.matchMedia()` dan `motionQuery.full`. |
+
+Tidak ada rumus beban baru. Peta Beban, kontribusi, dan Wrapped tetap membaca Workload Engine dan `progress_logs` yang sama.

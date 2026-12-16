@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
-import { PiArrowRightBold, PiMagnifyingGlassBold, PiPlusBold, PiUserPlusBold } from "react-icons/pi";
+import { PiArrowRightBold, PiCheckBold, PiMagnifyingGlassBold, PiPlusBold, PiUserPlusBold } from "react-icons/pi";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +15,9 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { motionDuration, motionEase, motionQuery, motionStagger } from "@/lib/motion";
 import { useLanguage, type Language } from "@/lib/preferences";
 import { circleRoute, routes } from "@/lib/routes";
+import { cn } from "@/lib/utils";
 import {
+  browseUsers,
   createGroup,
   removeFriendship,
   respondFriendRequest,
@@ -24,6 +26,7 @@ import {
   sendFriendRequest,
 } from "../actions";
 import { socialContent, socialError } from "../content";
+import { socialUxContent } from "../ux-content";
 import type { SharingLevel } from "../domain/group";
 import type { PersonRef } from "../server/repository";
 import type { GroupListEntry, InvitationEntry, Loaded, SocialHome } from "../server/queries";
@@ -84,6 +87,8 @@ function HomeBody({ home, personalStreak, language }: { home: SocialHome; person
             {content.demoNote}
           </p>
         )}
+
+        <GettingStarted home={home} language={language} />
 
         {hasIncoming && (
           <section className="paper-plain" aria-labelledby="incoming-title">
@@ -169,6 +174,61 @@ function HomeBody({ home, personalStreak, language }: { home: SocialHome; person
         </section>
       </div>
     </div>
+  );
+}
+
+/**
+ * The four steps from nothing to a working group, each ticked off from the
+ * real state of the account, with the next one highlighted. Hidden once
+ * everything is done, so it never gets in the way of a running group.
+ */
+function GettingStarted({ home, language }: { home: SocialHome; language: Language }) {
+  const copy = socialUxContent[language].steps.social;
+  const done = [
+    home.friends.length > 0,
+    home.groups.length > 0,
+    home.groups.some((group) => group.memberCount > 1),
+    home.groups.some((group) => (group.streak?.current ?? 0) > 0),
+  ];
+  if (done.every(Boolean)) return null;
+  const next = done.findIndex((step) => !step);
+
+  return (
+    <section className="paper-plain grid gap-3" aria-labelledby="getting-started-title">
+      <div className="grid gap-1">
+        <h2 id="getting-started-title" className="sheet-title">
+          {copy.title}
+        </h2>
+        <p className="sheet-intro">{copy.intro}</p>
+      </div>
+      <ol className="grid gap-2 sm:grid-cols-2">
+        {copy.items.map((item, index) => (
+          <li
+            key={item.title}
+            aria-current={index === next ? "step" : undefined}
+            className={cn(
+              "grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-sm border-2 p-3",
+              index === next ? "border-foreground bg-secondary shadow-control" : done[index] ? "border-foreground bg-surface" : "border-dashed border-input",
+            )}
+          >
+            <span
+              className={cn(
+                "grid size-8 place-items-center rounded-full border-2 border-foreground text-sm font-extrabold",
+                done[index] ? "bg-comfortable" : "bg-background",
+              )}
+              aria-hidden
+            >
+              {done[index] ? <PiCheckBold /> : index + 1}
+            </span>
+            <span className="grid content-start gap-0.5">
+              <span className="text-sm font-extrabold">{item.title}</span>
+              <span className="text-xs">{done[index] ? item.done : item.body}</span>
+              {index === next && <span className="text-[0.7rem] font-extrabold uppercase">{copy.next}</span>}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -395,6 +455,8 @@ function FriendsPanel({ home, language }: { home: SocialHome; language: Language
         )}
       </div>
 
+      <Directory home={home} known={known} pending={pending} onAdd={add} language={language} />
+
       {home.outgoing.length > 0 && (
         <div className="mt-4">
           <h3 className="text-sm font-extrabold">{content.outgoingTitle}</h3>
@@ -445,6 +507,98 @@ function FriendsPanel({ home, language }: { home: SocialHome; language: Language
         )}
       </div>
     </section>
+  );
+}
+
+/**
+ * The people list: pick someone without knowing their username. Friends,
+ * people with an open request and the caller never appear (the server
+ * leaves them out); someone who just got a request here is marked at once.
+ */
+function Directory({
+  home,
+  known,
+  pending,
+  onAdd,
+  language,
+}: {
+  home: SocialHome;
+  known: Map<string, "friend" | "outgoing" | "incoming">;
+  pending: boolean;
+  onAdd: (person: PersonRef) => void;
+  language: Language;
+}) {
+  const copy = socialUxContent[language].directory;
+  const [extra, setExtra] = useState<PersonRef[]>([]);
+  const [hasMore, setHasMore] = useState(home.directory.hasMore);
+  const [filter, setFilter] = useState("");
+  const [loading, startLoading] = useTransition();
+  const filterId = useId();
+  const people = [...home.directory.people, ...extra].filter(
+    (person, index, list) => list.findIndex((item) => item.id === person.id) === index && known.get(person.id) !== "friend",
+  );
+  const needle = filter.trim().toLowerCase().replace(/^@/, "");
+  const shown = needle
+    ? people.filter((person) => person.displayName.toLowerCase().includes(needle) || person.username.includes(needle))
+    : people;
+
+  function more() {
+    startLoading(async () => {
+      const result = await browseUsers({ offset: home.directory.people.length + extra.length });
+      if (!result.ok || !result.data) return void toast.error(socialError(language, result.ok ? "save_failed" : result.code));
+      setExtra((current) => [...current, ...result.data!.people]);
+      setHasMore(result.data.hasMore);
+    });
+  }
+
+  return (
+    <div className="mt-4 grid gap-2 rounded-sm border-2 border-foreground bg-surface p-3">
+      <div className="grid gap-0.5">
+        <h3 className="text-sm font-extrabold">{copy.title}</h3>
+        <p className="text-xs text-muted-foreground">{copy.intro}</p>
+      </div>
+      {people.length > 0 && (
+        <div className="grid gap-1">
+          <label htmlFor={filterId} className="sr-only">
+            {copy.filter}
+          </label>
+          <Input id={filterId} value={filter} onChange={(event) => setFilter(event.target.value)} placeholder={copy.filterPlaceholder} autoComplete="off" />
+        </div>
+      )}
+      {people.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{copy.empty}</p>
+      ) : shown.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{copy.noMatch}</p>
+      ) : (
+        <ul className="grid max-h-80 gap-1 overflow-y-auto pr-1">
+          {shown.map((person, index) => {
+            const state = known.get(person.id);
+            return (
+              <li key={person.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-sm px-1 py-1 hover:bg-accent">
+                <FriendAvatar name={person.displayName} index={index} size="sm" />
+                <span className="grid min-w-0">
+                  <span className="font-bold break-words">{person.displayName}</span>
+                  <span className="truncate text-xs text-muted-foreground">@{person.username}</span>
+                </span>
+                {state === "outgoing" ? (
+                  <span className="text-xs font-bold text-muted-foreground">{socialContent[language].friends.requested}</span>
+                ) : (
+                  <Button type="button" size="sm" variant="secondary" className="min-h-11" disabled={pending} onClick={() => onAdd(person)}>
+                    <PiUserPlusBold aria-hidden />
+                    {state === "incoming" ? copy.accept : copy.add}
+                  </Button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {hasMore && (
+        <Button type="button" variant="outline" size="sm" className="min-h-11 justify-self-start" disabled={loading} onClick={more}>
+          {loading ? copy.loading : copy.more}
+        </Button>
+      )}
+    </div>
   );
 }
 

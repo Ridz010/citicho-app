@@ -5,9 +5,11 @@ import { PiChatsCircleBold, PiListChecksBold, PiMegaphoneBold, PiUserPlusBold } 
 import { useLanguage } from "@/lib/preferences";
 import { groupTabRoute, routes } from "@/lib/routes";
 import { socialContent } from "../content";
+import { contributionBoard } from "../domain/contribution";
 import { taskProgress, type GroupTask } from "../domain/group-tasks";
 import { groupTaskContent } from "../task-content";
 import type { GroupSnapshot } from "../server/queries";
+import ContributionCard from "./ContributionCard";
 import { StreakHero, TodayMembers } from "./GroupStreakView";
 import { formatStamp, linkClass } from "./shared";
 
@@ -31,6 +33,10 @@ export default function GroupOverview({
       <div className="grid gap-6">
         <StreakHero snapshot={snapshot} language={language} />
         {snapshot.members.length > 1 && <TodayMembers snapshot={snapshot} language={language} />}
+        <ContributionCard
+          board={contributionBoard({ members: snapshot.members, contributions: snapshot.contributions, today: snapshot.today, tasks })}
+          memberIndex={(userId) => Math.max(0, snapshot.members.findIndex((member) => member.userId === userId))}
+        />
       </div>
       <div className="grid gap-6">
         <section className="paper-plain grid gap-2" aria-labelledby="my-day-title">

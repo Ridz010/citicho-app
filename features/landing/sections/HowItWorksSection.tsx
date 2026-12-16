@@ -14,6 +14,8 @@ import {
 } from "@/lib/motion";
 import { howItWorksContent } from "../content/howItWorks";
 import { sectionIds } from "../content/localized";
+import Link from "next/link";
+import { routes } from "@/lib/routes";
 import SectionHeading from "../components/SectionHeading";
 import StickerField from "../components/StickerField";
 import { StepIcon, type StepIconId } from "../illustrations/Doodles";
@@ -157,6 +159,12 @@ export default function HowItWorksSection() {
           ))}
         </ol>
       </div>
+      <p className="how-guide">
+        {content.guideLead}{" "}
+        <Link href={routes.publicGuide} className="how-guide-link">
+          {content.guideLink} →
+        </Link>
+      </p>
     </section>
   );
 }

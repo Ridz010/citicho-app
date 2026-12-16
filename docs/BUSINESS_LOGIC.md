@@ -191,3 +191,12 @@ Aturan murni di [`features/social/domain/group-tasks.ts`](../features/social/dom
 - Isi dihitung di server dari data yang tercatat: total waktu dan waktu fokus, sesi fokus, cicilan, hari aktif, hari terjaga dan rangkaian terpanjang, hari diselamatkan, lencana yang diraih, hari terbaik, kontribusi per anggota, dan sebaran beban saat dibuat.
 - Menit anggota Privat tidak masuk total mana pun (termasuk pembuatnya sendiri); hari kontribusinya tetap dihitung.
 - Disimpan sebagai snapshot, sehingga semua anggota melihat angka yang sama. Gambar story 1080 × 1920 dibuat di perangkat dan bisa diunduh atau dibagikan.
+
+### Kontribusi, tag, dan angka nol (16 Desember)
+
+- **Tandai selesai = kerja hari ini.** Memindah tugas ke Selesai mengisi sisa menitnya dan mencatatnya sebagai cicilan hari ini, sehingga streak pribadi, kontribusi kelompok, bagian Tugas Kelompok, dan Wrapped ikut naik. **Urungkan** menarik menit itu kembali. Menyeret kartu keluar dari Selesai tidak menariknya.
+- **Kartu Kontribusi anggota**: 7 hari terakhir, jam per anggota, hari yang dikerjakan, dan anggota paling aktif. Menit anggota Privat tidak ditampilkan ke orang lain, tetapi hari kontribusinya tetap terlihat, karena itu inti streak bersama.
+- **Pembagian tugas**: setiap batang mewakili jam yang dipegang anggota itu sendiri, dengan bagian selesai dan sisanya. Batang tidak dibandingkan antaranggota, supaya anggota dengan bagian kecil yang sudah selesai tidak tampak tertinggal.
+- **Tag**: `@nama` untuk satu anggota, `@semua` untuk semua anggota kecuali pengirim. Hanya anggota kelompok yang bisa ditag, dan kartu progres tidak membawa tag.
+- **Angka nol tidak dibagikan.** Kartu progres tidak bisa dikirim bila menit hari ini atau streak pribadinya 0. Wrapped Bersama tidak bisa dibuat bila total kontribusi rentangnya 0 jam. Wrapped pribadi menampilkan ajakan, bukan kartu kosong.
+- **Notifikasi** bisa dihapus satu per satu, semua yang sudah dibaca, atau semuanya setelah konfirmasi. Penghapusan hanya berlaku untuk notifikasi sendiri.

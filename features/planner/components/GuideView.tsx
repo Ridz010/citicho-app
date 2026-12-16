@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRef } from "react";
+import { gsap, useGSAP } from "@/lib/gsap";
+import { entranceDistance, motionDuration, motionEase, motionQuery, motionStagger } from "@/lib/motion";
 import { useLanguage } from "@/lib/preferences";
 import { guideContent } from "../guide-content";
 import { PageHeading } from "./primitives";
@@ -8,11 +11,41 @@ import { PageHeading } from "./primitives";
 const linkClass =
   "inline-flex min-h-11 items-center text-sm font-extrabold underline underline-offset-4 hover:decoration-2";
 
+/**
+ * The guide: the order to do things in, then the rules behind every number.
+ * Used inside the dashboard and, unchanged, on the public /panduan page, so
+ * both always say the same thing. The steps slide in once (full motion only).
+ */
 export default function GuideView() {
-  const content = guideContent[useLanguage()];
+  const language = useLanguage();
+  const content = guideContent[language];
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const media = gsap.matchMedia();
+      media.add(motionQuery.full, () => {
+        gsap.from("[data-guide-step]", {
+          x: -entranceDistance.near,
+          autoAlpha: 0,
+          duration: motionDuration.settle,
+          ease: motionEase.settle,
+          stagger: motionStagger.base,
+        });
+        gsap.from("[data-guide-number]", {
+          scale: 0,
+          duration: motionDuration.settle,
+          ease: motionEase.slap,
+          stagger: motionStagger.base,
+        });
+      });
+      return () => media.revert();
+    },
+    { scope: rootRef, dependencies: [language], revertOnUpdate: true },
+  );
 
   return (
-    <div className="app-page">
+    <div ref={rootRef} className="app-page">
       <PageHeading lead={content.title} emphasis={content.emphasis} intro={content.intro} />
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
@@ -23,8 +56,12 @@ export default function GuideView() {
             </h2>
             <ol className="ledger mt-3">
               {content.flow.map((step, index) => (
-                <li key={step.title} className="ledger-row grid-cols-[2rem_minmax(0,1fr)] items-start">
-                  <span className="font-heading text-xl leading-none tabular-nums" aria-hidden>
+                <li key={step.title} data-guide-step className="ledger-row grid-cols-[2.5rem_minmax(0,1fr)] items-start">
+                  <span
+                    data-guide-number
+                    className="grid size-9 place-items-center rounded-full border-2 border-foreground bg-secondary font-heading text-lg leading-none tabular-nums"
+                    aria-hidden
+                  >
                     {index + 1}
                   </span>
                   <div className="min-w-0">

@@ -1,0 +1,203 @@
+.together-section {
+  position: relative;
+  padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(2rem, 4vw, 3rem);
+  border-top: 2px solid var(--foreground);
+  scroll-margin-top: 5rem;
+}
+
+.together-head {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.together-scene {
+  width: min(100%, 22rem);
+  height: auto;
+  justify-self: center;
+  color: var(--foreground);
+}
+
+@media (min-width: 900px) {
+  .together-head {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+}
+
+.together-flow {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: clamp(1.5rem, 4vw, 2.25rem);
+  counter-reset: flow;
+}
+
+@media (min-width: 700px) {
+  .together-flow {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.together-flow li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.7rem;
+  align-items: start;
+  padding: 0.8rem 0.9rem;
+  border: 2px solid var(--foreground);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.together-flow li > span:last-child {
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.together-flow strong {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.together-flow-number {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 2px solid var(--foreground);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 800;
+}
+
+.together-grid {
+  display: grid;
+  gap: 1rem;
+  margin-top: clamp(1.5rem, 4vw, 2.25rem);
+}
+
+@media (min-width: 640px) {
+  .together-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  .together-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.together-card {
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  padding: 1.1rem 1.15rem 1.2rem;
+  border: 2px solid var(--foreground);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 3px 3px 0 var(--foreground);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .together-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--foreground);
+  }
+}
+
+.together-icon {
+  width: 3.25rem;
+  height: 3.25rem;
+  color: var(--foreground);
+}
+
+.together-card h3 {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.together-card p {
+  line-height: 1.55;
+}
+
+.together-example {
+  justify-self: start;
+  margin-top: 0.2rem;
+  padding: 0.25rem 0.6rem;
+  border: 2px dashed var(--foreground);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 45%, var(--paper));
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.together-footer {
+  display: grid;
+  gap: 1rem;
+  margin-top: clamp(1.5rem, 4vw, 2.25rem);
+}
+
+@media (min-width: 800px) {
+  .together-footer {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+}
+
+.together-privacy,
+.together-guide {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  padding: 1rem 1.15rem;
+  border: 2px solid var(--foreground);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.together-privacy-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 800;
+}
+
+.together-privacy ul {
+  display: grid;
+  gap: 0.35rem;
+  padding-left: 1.2rem;
+  list-style: disc;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.together-guide p {
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.together-guide-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-self: start;
+  gap: 0.5rem;
+  padding-inline: 1rem;
+  border: 2px solid var(--foreground);
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 800;
+  box-shadow: 3px 3px 0 var(--foreground);
+}
+
+.together-guide-link:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}

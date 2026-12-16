@@ -26,6 +26,30 @@ Ruang pribadi memakai Server Action Next.js, bukan endpoint REST. Aksi berjalan 
 | `saveFocusSettings` | `features/planner/actions.ts` | Baru | `{focusMinutes, breakMinutes}` sesuai batas di model data. |
 | `sendConsultMessage`, `clearConsultation` | `features/assistant/actions.ts` | Baru | Pertanyaan (maks. 600 karakter) dijawab dari tugas, skor beban, kebiasaan, dan 8 pesan terakhir. Pertanyaan dan jawaban disimpan setelah berhasil. |
 
+### Kolaborasi (`features/social/`)
+
+Semua aksi memeriksa sesi, memvalidasi input dengan zod, dan mengembalikan `{ ok: true, data }` atau `{ ok: false, code }`. Database tetap memeriksa ulang lewat RLS dan fungsi `security definer`.
+
+| Aksi | Hasil |
+| --- | --- |
+| `searchUsers`, `browseUsers({offset})` | Cari dari awal username; daftar pengguna 12 per halaman tanpa teman dan permintaan tertunda. |
+| `sendFriendRequest`, `respondFriendRequest`, `removeFriendship`, `changeUsername` | Pertemanan dan username. |
+| `createGroup`, `renameGroup`, `removeGroup`, `saveMySharing`, `changeMemberRole`, `removeGroupMember`, `leaveGroup` | Kelompok, peran, dan tingkat berbagi sendiri. |
+| `inviteFriendToGroup`, `createInviteLink`, `revokeInvitation`, `respondGroupInvitation`, `previewInviteLink`, `joinWithLink` | Undangan ke teman dan lewat tautan (token hanya ditampilkan sekali). |
+| `sendMessage({groupId, body, replyTo, announcement, mentions, mentionAll})` | Pesan teks atau pengumuman. Tag divalidasi terhadap anggota kelompok. Mengembalikan `{id, payload}`. |
+| `shareProgressCard` | Kartu progres hari ini atau streak pribadi. Ditolak `nothing_to_share` bila angkanya 0. |
+| `toggleReaction`, `loadMessages` | Reaksi dan halaman pesan sebelumnya. |
+| `nudgeMember`, `repairGroupStreak` | Senggol Teman, penyelamat streak. |
+| `createGroupWrapped`, `removeGroupWrapped` | Wrapped Bersama. Ditolak `nothing_to_wrap` bila kontribusi pada rentang itu 0. |
+| `fetchNotifications`, `readNotifications` | Daftar dan tandai dibaca. |
+| `removeNotifications({ids?} \| {scope: "read" \| "all"})` | Menghapus notifikasi milik sendiri: yang dipilih, semua yang sudah dibaca, atau semuanya. Mengembalikan `{removed}`. |
+| `saveNotificationPreferences` | Saklar per jenis notifikasi. |
+| `createGroupTask`, `updateGroupTask`, `removeGroupTask`, `addTaskPart`, `updateTaskPart`, `removeTaskPart` | Tugas Kelompok (`task-actions.ts`). |
+| `claimTaskPart`, `releaseTaskPart`, `syncMyTaskPart` | Ambil, lepas, dan samakan bagian di planner sendiri. |
+| `draftGroupTaskFromText`, `draftGroupTaskFromFile` | Draf tugas kelompok dari asisten (`assistant-actions.ts`). Tidak menyimpan apa pun. |
+
+`setTaskStatus` (planner) kini juga mengembalikan `filledMinutes`, yaitu menit yang dicatat saat tugas ditandai selesai, dan menerima `takeBackMinutes` untuk Urungkan.
+
 Jadwal tidak punya endpoint terpisah: `getPlannerSnapshot()` di server menghitungnya setiap kali halaman dirender.
 
 Kode error dikembalikan sebagai string dan diterjemahkan di UI: `invalid_input` (beserta `fieldErrors`), `invalid_credentials`, `email_not_confirmed`, `rate_limited`, `not_found`, `conflict`, `save_failed`, `forbidden`, `demo_unavailable`, `database_unavailable`, serta kode asisten `not_configured` (401/403), `quota` (402, kredit OpenRouter habis), `busy` (429, 502, 503, 504: model gratis ramai atau provider kehabisan waktu), `timeout` (45 detik), `upstream`, dan `invalid_output`. Penyebab teknisnya dicatat di log server dengan awalan `[assistant]`, tanpa kunci API.
