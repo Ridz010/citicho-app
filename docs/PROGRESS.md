@@ -251,3 +251,15 @@ Menggantikan versi teman simulasi tanggal 13 Desember (migrasi `20261213000000_s
 - **Wrapped Bersama**: rentang bebas (maks. 92 hari), snapshot di database, story dan gambar yang bisa diunduh atau dibagikan; menit anggota privat tidak masuk total.
 
 Pemeriksaan: `npm test` 114 uji lulus (16 uji aturan sosial, termasuk streak pribadi tidak berubah dan privasi Wrapped), `npm run typecheck`, ESLint, dan `npm run build` lulus. Migrasi dijalankan pada Postgres 18 lokal sekali pakai bersama tiga migrasi sebelumnya, lalu [`supabase/tests/collaboration.sql`](../supabase/tests/README.md) memeriksa alur tiga akun sampai `ALL CHECKS PASSED`. Belum diperiksa: tampilan di browser, Realtime pada proyek Supabase, dan seed dunia demo terhadap database sungguhan (butuh migrasi dijalankan di Supabase).
+
+## 15–16 Desember 2026 · Revisi kolaborasi, panduan, notifikasi, dan QA
+
+- **Perbaikan**: menandai tugas selesai kini mencatat kontribusi (sebelumnya tidak), dengan Urungkan yang menarik menitnya. Wrapped Bersama dan kartu progres tidak bisa dibuat saat angkanya 0.
+- **Sosial**: Cara memulai empat langkah, daftar pengguna untuk menambah teman, tag `@nama` dan `@semua` dengan notifikasi (migrasi 7), kartu progres baru, kartu Kontribusi anggota, Pembagian tugas dua warna, Tab Tugas yang menyegarkan diri sendiri.
+- **Peta Beban**: tabel anggota × minggu dengan legenda, nilai tengah, dan peta harian bertanggal.
+- **Landing dan panduan**: section Bersama, Panduan publik `/panduan`, tombol "?" di dashboard, animasi GSAP yang menghormati gerak dikurangi.
+- **Notifikasi**: hapus satu, hapus yang sudah dibaca, dan hapus semua dengan konfirmasi.
+- **QA**: sembilan bug tampilan ditemukan dan diperbaiki ([Laporan QA](QA_REPORT.md)).
+- **Dokumentasi**: [Fitur](FEATURES.md) dengan 24 tangkapan layar, [Alur pengguna](USER_FLOW.md), dan enam diagram di `docs/images/`.
+
+Pemeriksaan: lihat [Testing](TESTING.md#qa-16-desember-2026). Belum diperiksa: migrasi 7 di proyek Supabase.

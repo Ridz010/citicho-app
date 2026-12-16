@@ -99,3 +99,14 @@ Belum diuji: email konfirmasi pendaftaran sampai tautan diklik (perlu kotak masu
 | Lebar 375 dan 320 px | Tidak ada overflow horizontal di keenam halaman aplikasi dan di panel banyak tugas. |
 | Tema gelap dan terang | Hari ini, Statistik, Tugas, Tanya asisten, Panduan diperiksa lewat tangkapan layar. |
 | Console | Tidak ada error. |
+
+## QA 16 Desember 2026
+
+Laporan lengkap, termasuk kasus uji, bug yang ditemukan dan diperbaiki, serta batasan yang tersisa, ada di [Laporan QA](QA_REPORT.md).
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `npm test` | 149 uji lulus dari 15 file, termasuk `mentions.test.ts` dan `contribution.test.ts`. |
+| Uji SQL | Ketujuh migrasi pada Postgres 18 lokal, lalu `collaboration.sql`, `group-tasks.sql`, dan `mentions.sql` (termasuk hapus notifikasi) lulus. |
+| `npm run typecheck`, `npm run lint`, `npm run build` | Lulus; 1 peringatan ESLint lama. |
+| Visual | 24 tangkapan layar (Edge headless, 1440 px dan 390 px), tanpa error halaman atau console. Sembilan bug tampilan diperbaiki lalu diambil ulang. |

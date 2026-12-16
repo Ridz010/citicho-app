@@ -124,3 +124,15 @@ Uji: [`supabase/tests/group-tasks.sql`](../supabase/tests/group-tasks.sql) menja
 - `update_group_task(task, title, description, due, difficulty)`: deadline yang dipindah harus dari hari ini sampai setahun (tanggal hari ini milik pengubah); deadline yang tidak diubah boleh tetap di masa lalu, seperti tugas pribadi. Perubahan nama atau deadline menulis pesan sistem `task_updated` dan notifikasi `group_task` (`event: updated`) ke setiap pemegang bagian. Planner pemegang tidak diubah.
 - `update_group_task_part(part, title, minutes)`: hanya bagian yang belum diambil; estimasi bagian yang dipegang hidup di planner pemegangnya.
 - `sync_my_group_task_part(part, title)`: pemegang sendiri menyamakan deadline dan judul salinannya dengan tugas kelompok. Satu-satunya fungsi yang mengubah `deadlines` setelah klaim, dan hanya milik pemanggil.
+
+## Tag di obrolan (migrasi 7)
+
+[`20261216000000_chat_mentions.sql`](../supabase/migrations/20261216000000_chat_mentions.sql) tidak menambah tabel. Tag disimpan di `payload` pesan (`mentions`: daftar id, `mention_all`: boolean).
+
+- Jenis notifikasi `mention` ditambahkan. `notify()` memperlakukannya seperti obrolan, jadi saklar obrolan juga membisukan tag.
+- Trigger `clean_message_mentions` (BEFORE INSERT) menyisakan tag hanya untuk anggota kelompok saat ini selain pengirim, dan `mention_all` hanya bila nilainya tepat `true` pada pesan teks atau pengumuman. Jenis pesan lain, termasuk kartu progres, tidak boleh membawa tag.
+- `on_message_created` diganti: anggota yang ditag mendapat notifikasi `mention`, anggota lain notifikasi obrolan biasa.
+
+**Menghapus notifikasi** tidak butuh migrasi. Kebijakan `notifications: recipient deletes` (`using auth.uid() = recipient_id`) sudah ada sejak migrasi 4.
+
+Uji: [`supabase/tests/mentions.sql`](../supabase/tests/mentions.sql) memeriksa tag, tag semua, tag yang salah bentuk, saklar obrolan, dan penghapusan notifikasi (tidak bisa menghapus milik orang lain; hapus semua hanya menghapus milik sendiri), sampai `ALL MENTION CHECKS PASSED`.
