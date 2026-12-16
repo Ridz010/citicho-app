@@ -238,7 +238,7 @@ export const progressContent: Record<Language, ProgressContent> = {
       summary: (lines) => `CitiCho Wrapped\n${lines.join("\n")}`,
       empty: {
         title: "Belum ada yang bisa direkap",
-        body: "Wrapped terisi dari cicilan dan sesi fokus. Tandai satu cicilan selesai, lalu kembali ke sini.",
+        body: "Belum ada menit kerja di periode ini, jadi Wrapped belum bisa dibuat atau dibagikan. Tandai satu cicilan selesai atau jalankan sesi fokus, lalu kembali ke sini.",
         action: "Buka Hari ini",
       },
     },
@@ -376,7 +376,7 @@ export const progressContent: Record<Language, ProgressContent> = {
       summary: (lines) => `CitiCho Wrapped\n${lines.join("\n")}`,
       empty: {
         title: "Nothing to recap yet",
-        body: "Wrapped is filled from installments and focus sessions. Mark one installment done, then come back.",
+        body: "No worked minutes in this period yet, so there is no Wrapped to make or share. Mark one installment done or run a focus session, then come back.",
         action: "Open Today",
       },
     },

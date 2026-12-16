@@ -362,27 +362,66 @@ async function applyProgress(
 }
 
 /**
- * Moves a card to another board column. Done takes the task out of the plan
- * even if hours remain (the work turned out smaller than estimated); moving
- * it back puts the remaining hours into the plan again.
+ * Moves a card to another board column.
+ *
+ * Marking a task Done finishes it: the hours still open count as worked,
+ * are written to the progress history like a last installment and reach
+ * the social side (group contribution, streak, Wrapped, Tugas Kelompok),
+ * exactly as "Selesai dicicil" does. Without this the work was finished
+ * but nobody's contribution showed it.
+ *
+ * `takeBackMinutes` is the undo of that: moving a task out of Done with the
+ * minutes the finish added removes them again, so history nets to zero.
  */
 export async function setTaskStatus(input: {
   deadlineId: string;
   status: TaskStatus;
-}): Promise<MutationResult<{ previous: TaskStatus }>> {
-  const parsed = taskStatusInputSchema.safeParse(input);
+  takeBackMinutes?: number;
+}): Promise<MutationResult<{ previous: TaskStatus; filledMinutes: number }>> {
+  const parsed = taskStatusInputSchema
+    .extend({
+      takeBackMinutes: z
+        .number()
+        .int()
+        .min(0)
+        .max(deadlineLimits.maxHours * 60)
+        .refine((value) => value % 30 === 0)
+        .optional(),
+    })
+    .safeParse(input);
   if (!parsed.success) return { ok: false, code: "invalid_input" };
 
   const { user, supabase } = await context();
   try {
     const current = await getDeadline(supabase, user.id, parsed.data.deadlineId);
-    if (current.status !== parsed.data.status) {
-      await patchDeadline(supabase, user.id, current.id, current.version, {
-        status: parsed.data.status,
+    const target = parsed.data.status;
+    if (current.status === target) return { ok: true, data: { previous: current.status, filledMinutes: 0 } };
+
+    const remaining = Math.max(0, current.estimatedMinutes - current.completedMinutes);
+    const filledMinutes = target === "done" ? remaining : 0;
+    const takeBack =
+      current.status === "done" && target !== "done"
+        ? Math.min(parsed.data.takeBackMinutes ?? 0, current.completedMinutes)
+        : 0;
+    const delta = filledMinutes - takeBack;
+
+    await patchDeadline(supabase, user.id, current.id, current.version, {
+      status: target,
+      completedMinutes: delta === 0 ? undefined : current.completedMinutes + delta,
+    });
+    if (delta !== 0) {
+      await logProgress(supabase, {
+        deadlineId: current.id,
+        minutes: delta,
+        difficulty: current.difficulty,
+        loggedOn: await todayFor(supabase, user.id),
+        source: "installment",
       });
-      refreshApp();
+      // Group streaks and optional progress cards; never blocks this save.
+      await afterProgress(supabase, user.id, { source: "installment", minutes: delta, finished: target === "done" });
     }
-    return { ok: true, data: { previous: current.status } };
+    refreshApp();
+    return { ok: true, data: { previous: current.status, filledMinutes } };
   } catch (error) {
     return { ok: false, code: codeOf(error) };
   }
