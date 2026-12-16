@@ -54,6 +54,12 @@ export const navigationContent: Localized<NavigationContent> = {
         tone: "comfortable",
       },
       {
+        id: sectionIds.together,
+        label: "Bersama",
+        hint: "Teman, kelompok, tugas bareng",
+        tone: "accent",
+      },
+      {
         id: sectionIds.faq,
         label: "FAQ",
         hint: "Berkas, akun demo, perkiraan jam",
@@ -89,6 +95,12 @@ export const navigationContent: Localized<NavigationContent> = {
         label: "Features",
         hint: "Plan, roadmap, focus sessions",
         tone: "comfortable",
+      },
+      {
+        id: sectionIds.together,
+        label: "Together",
+        hint: "Friends, groups, shared tasks",
+        tone: "accent",
       },
       {
         id: sectionIds.faq,

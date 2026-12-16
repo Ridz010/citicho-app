@@ -11,6 +11,8 @@ export interface HowItWorksContent {
   headingLead: string;
   headingEmphasis: string;
   steps: WorkStep[];
+  guideLead: string;
+  guideLink: string;
 }
 
 export const howItWorksContent: Localized<HowItWorksContent> = {
@@ -18,6 +20,8 @@ export const howItWorksContent: Localized<HowItWorksContent> = {
     label: "Cara Kerja",
     headingLead: "Dari satu tenggat",
     headingEmphasis: "ke jadwal cicil.",
+    guideLead: "Mau lihat setiap tombol dan angka di dashboard dijelaskan satu per satu?",
+    guideLink: "Buka panduan langkah demi langkah",
     steps: [
       {
         title: "Catat tenggatnya",
@@ -49,6 +53,8 @@ export const howItWorksContent: Localized<HowItWorksContent> = {
     label: "How it works",
     headingLead: "From one deadline",
     headingEmphasis: "to a plan in parts.",
+    guideLead: "Want every button and number in the dashboard explained one by one?",
+    guideLink: "Open the step-by-step guide",
     steps: [
       {
         title: "Note the deadline",
