@@ -31,7 +31,9 @@ export const guideContent: Record<Language, GuideContent> = {
       { title: "Tambah tugas", body: "Satu per satu, beberapa sekaligus, atau dari file tugas. Isi tenggat, perkiraan jam, dan tingkat kesulitan." },
       { title: "Ikuti jadwal cicil", body: "Halaman Hari ini menunjukkan bagian tugas yang perlu dikerjakan hari ini." },
       { title: "Kerjakan dengan sesi fokus", body: "Tekan Mulai fokus. Timer membagi kerja dan jeda, lalu kamu menilai seberapa berat sesinya." },
-      { title: "Lihat hasilnya", body: "Statistik mingguan merangkum jam kerja, tugas selesai, dan kebiasaanmu." },
+      { title: "Tandai selesai", body: "Tekan Selesai dicicil setelah tiap cicilan, atau Tandai selesai saat tugasnya beres. Menitnya tercatat sebagai kontribusimu hari ini." },
+      { title: "Lihat hasilnya", body: "Statistik mingguan merangkum jam kerja, tugas selesai, dan kebiasaanmu. Wrapped merangkumnya jadi kartu yang bisa dibagikan." },
+      { title: "Ajak teman (opsional)", body: "Di Streak bersama, tambah teman, buat kelompok, lalu bagi tugas kelompok jadi bagian yang diambil tiap anggota." },
     ],
     sections: [
       {
@@ -58,6 +60,7 @@ export const guideContent: Record<Language, GuideContent> = {
         paragraphs: [
           "Prioritas tinggi kalau tenggat sudah lewat, tinggal 3 hari, atau tugasnya sulit dan tenggatnya dalam seminggu. Prioritas sedang kalau tenggat dalam seminggu atau tugasnya sulit.",
           "Papan tugas punya tiga kolom: Belum mulai, Dikerjakan, Selesai. Kartu pindah sendiri saat kamu mencatat cicilan pertama dan terakhir, dan bisa juga digeser manual.",
+          "Memindahkan tugas ke Selesai berarti tugasnya tuntas: sisa jamnya dicatat sebagai kerja hari ini, sehingga ikut terhitung di streak, kontribusi kelompok, dan Wrapped. Salah tekan? Pilih Urungkan di pemberitahuan dan menit itu ditarik kembali.",
         ],
         link: { href: routes.deadlines, label: "Buka papan tugas" },
       },
@@ -98,6 +101,44 @@ export const guideContent: Record<Language, GuideContent> = {
         ],
       },
       {
+        id: "angka",
+        title: "Arti angka dan peta",
+        paragraphs: ["Ringkasan arti setiap angka yang muncul di dashboard:"],
+        points: [
+          "Skor Beban (0–100+): persen jam senggang yang terisi tugas, dengan tugas sulit dihitung lebih berat. Hijau sampai 70 (lega), kuning 71–100 (padat), biru tua di atas 100 (overload).",
+          "Sisa jam: perkiraan jam dikurangi jam yang sudah kamu tandai selesai.",
+          "Streak pribadi: hari kerja berturut-turut dengan minimal 30 menit kerja. Hari libur tidak memutus streak.",
+          "Streak bersama: bertambah satu saat semua anggota kelompok bekerja minimal 30 menit di hari itu.",
+          "Kontribusi: menit kerja dan hari aktif tiap anggota dalam 7 hari terakhir, plus bagian tugas kelompok yang ia selesaikan.",
+          "Pembagian tugas: jam tugas kelompok yang dipegang tiap anggota. Bagian hijau sudah selesai, kuning masih dikerjakan.",
+          "Peta Beban kelompok: satu baris per anggota, satu kolom per minggu, berisi Skor Beban masing-masing. Kotak “Tertutup” berarti anggota itu tidak membagikannya.",
+        ],
+      },
+      {
+        id: "bersama",
+        title: "Streak bersama dan kelompok",
+        paragraphs: [
+          "Tambah teman dengan memilih dari daftar pengguna atau mengetik username. Setelah permintaan diterima, buat kelompok dan undang teman, atau bagikan tautan undangan (khusus pemilik).",
+          "Bergabung tidak membagikan tugas, catatan, atau jadwalmu. Kamu memilih sendiri tingkat Peta Beban yang terlihat (tertutup, ringkas, rinci), dan berbagi progres otomatis ke obrolan bawaannya mati.",
+        ],
+        points: [
+          "Senggol Teman: kirim pesan penyemangat ke anggota yang belum bekerja hari ini, maksimal 3 kali sehari.",
+          "Obrolan: tag satu anggota dengan @nama, atau @semua untuk semua anggota. Yang ditag mendapat notifikasi.",
+          "Bagikan progres: kartu berisi menit hari ini atau streak pribadi. Tombolnya nonaktif selama angkanya masih 0.",
+          "Wrapped Bersama: rekap rentang tanggal pilihanmu. Tidak bisa dibuat selama kontribusinya 0j 0m.",
+        ],
+        link: { href: routes.social, label: "Buka Streak bersama" },
+      },
+      {
+        id: "tugas-kelompok",
+        title: "Tugas Kelompok",
+        paragraphs: [
+          "Pembuat tugas menulis judul, tenggat, dan bagian-bagiannya, atau meminta AI memecahnya dari kalimat atau file. Setiap anggota mengambil sendiri bagiannya; tidak ada yang bisa memasukkan tugas ke planner orang lain.",
+          "Bagian yang diambil menjadi tugas biasa di planner pribadimu, lengkap dengan jadwal cicil dan Skor Beban. Saat kamu mencicil atau menandainya selesai, kemajuan bagian itu ikut berubah di kelompok dan kontribusimu langsung tercatat.",
+        ],
+        link: { href: routes.social, label: "Lihat kelompokmu" },
+      },
+      {
         id: "data",
         title: "Data dan akun demo",
         paragraphs: [
@@ -118,7 +159,9 @@ export const guideContent: Record<Language, GuideContent> = {
       { title: "Add tasks", body: "One at a time, several at once, or from an assignment file. Give the due date, estimated hours and difficulty." },
       { title: "Follow the installment plan", body: "The Today page shows the part of each task to do today." },
       { title: "Work in focus sessions", body: "Press Start focus. The timer splits work and breaks, then you rate how heavy it felt." },
-      { title: "See the results", body: "Weekly statistics sum up hours worked, tasks finished and your habits." },
+      { title: "Mark it done", body: "Press Done for today after each installment, or Mark as done when the task is finished. The minutes count as your contribution today." },
+      { title: "See the results", body: "Weekly statistics sum up hours worked, tasks finished and your habits. Wrapped turns them into a card you can share." },
+      { title: "Bring friends (optional)", body: "In Shared streaks, add friends, make a group, and split group tasks into parts each member takes." },
     ],
     sections: [
       {
@@ -145,6 +188,7 @@ export const guideContent: Record<Language, GuideContent> = {
         paragraphs: [
           "Priority is high when a task is overdue, due within 3 days, or hard and due within a week. It is medium when due within a week or hard.",
           "The task board has three columns: Not started, In progress, Done. Cards move on their own when you record the first and the last installment, and you can move them by hand.",
+          "Moving a task to Done means it is finished: the hours left are recorded as work today, so they count for your streak, group contribution and Wrapped. Pressed it by mistake? Choose Undo in the notice and those minutes are taken back.",
         ],
         link: { href: routes.deadlines, label: "Open the task board" },
       },
@@ -183,6 +227,44 @@ export const guideContent: Record<Language, GuideContent> = {
           "Focus-session ratings over the last 7 days rose by at least 0.75 against the 7 days before.",
           "There is no rest day in the week.",
         ],
+      },
+      {
+        id: "numbers",
+        title: "What the numbers and maps mean",
+        paragraphs: ["A short key to every number in the dashboard:"],
+        points: [
+          "Workload Score (0–100+): the percent of your free hours filled with tasks, with hard tasks counted heavier. Green up to 70 (comfortable), yellow 71–100 (busy), dark blue above 100 (overload).",
+          "Hours left: the estimate minus the hours you marked done.",
+          "Personal streak: work days in a row with at least 30 minutes of work. Days off do not break it.",
+          "Shared streak: grows by one when every group member works at least 30 minutes that day.",
+          "Contribution: each member's worked minutes and active days over the last 7 days, plus the group task parts they finished.",
+          "Task split: the hours of group work each member holds. The green part is done, the yellow part is still in progress.",
+          "Group workload map: one row per member, one column per week, with each member's Workload Score. “Hidden” means that member does not share it.",
+        ],
+      },
+      {
+        id: "together",
+        title: "Shared streaks and groups",
+        paragraphs: [
+          "Add friends by picking from the list of users or typing a username. Once they accept, create a group and invite them, or share an invite link (owners only).",
+          "Joining shares none of your tasks, notes or schedule. You choose how much of your workload map others see (hidden, summary, detailed), and automatic progress cards in the chat are off by default.",
+        ],
+        points: [
+          "Nudges: send a friendly message to a member who has not worked today, up to 3 a day.",
+          "Chat: tag one member with @name, or @everyone for all members. Tagged members are notified.",
+          "Share progress: a card with today's minutes or your personal streak. The button is disabled while the number is 0.",
+          "Shared Wrapped: a recap of a date range you choose. It cannot be made while the contribution is 0h 0m.",
+        ],
+        link: { href: routes.social, label: "Open Shared streaks" },
+      },
+      {
+        id: "group-tasks",
+        title: "Group tasks",
+        paragraphs: [
+          "The creator writes the title, due date and parts, or asks the AI to split it from a sentence or a file. Every member takes their own part; nobody can put a task into someone else's planner.",
+          "A part you take becomes an ordinary task in your own planner, with its installment plan and Workload Score. As you work on it or mark it done, the part's progress changes in the group and your contribution is recorded right away.",
+        ],
+        link: { href: routes.social, label: "See your groups" },
       },
       {
         id: "data",

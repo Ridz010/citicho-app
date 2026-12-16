@@ -9,6 +9,7 @@ import { routes } from "@/lib/routes";
 import { formatDayMonth, formatHours, plannerContent } from "../content";
 import { taskContent } from "../task-content";
 import type { WeekSummary } from "../domain/schedule";
+import HelpTip from "./HelpTip";
 import { CellRow, StatusChip, minutesToCells, type CellState } from "./primitives";
 
 const weeksShown = 4;
@@ -52,9 +53,12 @@ export default function WeekStrip({
     <section ref={rootRef} className="paper-plain" aria-labelledby="week-strip-title">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="week-strip-title" className="sheet-title">
-            {content.weeks.title}
-          </h2>
+          <div className="flex items-center gap-2">
+            <h2 id="week-strip-title" className="sheet-title">
+              {content.weeks.title}
+            </h2>
+            <HelpTip topic="week" />
+          </div>
           <p className="sheet-intro">{content.weeks.intro}</p>
         </div>
         <Link

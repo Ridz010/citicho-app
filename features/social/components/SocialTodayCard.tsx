@@ -7,6 +7,7 @@ import { circleRoute, routes } from "@/lib/routes";
 import { socialContent } from "../content";
 import type { GroupListEntry, Loaded, SocialHome } from "../server/queries";
 import { NudgeMark, SharedFlame } from "./illustrations";
+import HelpTip from "@/features/planner/components/HelpTip";
 import { CircleChip, linkClass } from "./shared";
 
 /** The group that needs the person most: at risk first, then broken, then the longest streak. */
@@ -32,9 +33,12 @@ export default function SocialTodayCard({ home }: { home: Loaded<SocialHome> }) 
   return (
     <section className="paper-plain grid gap-3" aria-labelledby="social-today-title">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="social-today-title" className="text-sm font-extrabold text-muted-foreground">
-          {content.today.title}
-        </h2>
+        <div className="flex items-center gap-2">
+          <h2 id="social-today-title" className="text-sm font-extrabold text-muted-foreground">
+            {content.today.title}
+          </h2>
+          <HelpTip topic="groupStreak" />
+        </div>
         {group && <CircleChip status={group.streak ? group.streak.status : "solo"} language={language} />}
       </div>
 

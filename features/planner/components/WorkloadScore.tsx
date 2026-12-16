@@ -7,8 +7,10 @@ import { routes } from "@/lib/routes";
 import { scoreStatus } from "../domain/tasks";
 import type { PlannerSnapshot } from "../server/queries";
 import { plannerContent } from "../content";
+import { helpContent } from "../help-content";
 import { taskContent } from "../task-content";
 import { AddDeadlineButton } from "./DeadlineComposer";
+import HelpTip from "./HelpTip";
 import { StatusChip } from "./primitives";
 
 const rulerSteps = 10;
@@ -45,9 +47,12 @@ export function WorkloadScoreCard({
 
   return (
     <section className="paper-plain" aria-labelledby="workload-score-title">
-      <h2 id="workload-score-title" className="sheet-title">
-        {content.score.label}
-      </h2>
+      <div className="flex items-center gap-2">
+        <h2 id="workload-score-title" className="sheet-title">
+          {content.score.label}
+        </h2>
+        <HelpTip topic="score" />
+      </div>
       {weekScore === null ? (
         <p className="sheet-intro">{content.score.none}</p>
       ) : (
@@ -99,6 +104,7 @@ export function GettingStarted({
   language: Language;
 }) {
   const content = taskContent[language].start;
+  const help = helpContent[language];
   const steps = [
     { key: "capacity", text: content.steps.capacity, done: snapshot.profile.weeklyCapacityMinutes !== null },
     { key: "task", text: content.steps.task, done: snapshot.deadlines.length > 0 },
@@ -126,9 +132,14 @@ export function GettingStarted({
             >
               {step.done ? <PiCheckBold /> : index + 1}
             </span>
-            <span className={step.done ? "text-muted-foreground line-through" : "font-semibold"}>
-              {step.text}
-              {step.done && <span className="sr-only"> ({content.stepDone})</span>}
+            <span className="grid gap-0.5">
+              <span className={step.done ? "text-muted-foreground line-through" : "font-semibold"}>
+                {step.text}
+                {step.done && <span className="sr-only"> ({content.stepDone})</span>}
+              </span>
+              {step.key === next.key && (
+                <span className="text-xs text-muted-foreground">{help.next[step.key as keyof typeof help.next]}</span>
+              )}
             </span>
           </li>
         ))}
@@ -144,6 +155,9 @@ export function GettingStarted({
         )}
         {next.key === "task" && <AddDeadlineButton label={content.taskAction} />}
       </div>
+      <Link href={routes.guide} className="mt-3 inline-flex min-h-11 items-center text-sm font-extrabold underline underline-offset-4">
+        {help.guide}
+      </Link>
     </section>
   );
 }

@@ -26,6 +26,7 @@ import type { PlannerSnapshot } from "../server/queries";
 import { AddDeadlineButton } from "./DeadlineComposer";
 import FocusSession from "./FocusSession";
 import { CellRow, DueFlag, EmptyNote, minutesToCells, taskTitleLinkClass } from "./primitives";
+import HelpTip from "./HelpTip";
 import { NextStepLine } from "./Roadmap";
 
 const urgentWithinDays = 2;
@@ -77,9 +78,12 @@ export default function TodayPlan({
       aria-labelledby="today-plan-title"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="today-plan-title" className="sheet-title">
-          {content.today.title}
-        </h2>
+        <div className="flex items-center gap-2">
+          <h2 id="today-plan-title" className="sheet-title">
+            {content.today.title}
+          </h2>
+          <HelpTip topic="today" />
+        </div>
         <span className="text-sm font-bold">{formatDate(today, language, "long")}</span>
       </div>
       <p className="sheet-intro">{content.today.intro}</p>
