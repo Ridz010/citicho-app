@@ -46,9 +46,15 @@ const tones = [
   "bg-[color-mix(in_srgb,#74C365_45%,#F6F7ED)]",
 ];
 
+/** First letters of the first and last word; a note such as "(Kamu)" is not part of the name. */
 function initials(name: string) {
-  const parts = name.trim().split(/\s+/);
-  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? (parts.at(-1)?.[0] ?? "") : "")).toUpperCase();
+  const parts = name
+    .replace(/\([^)]*\)/g, " ")
+    .trim()
+    .split(/\s+/)
+    .map((part) => part.match(/[\p{L}\p{N}]/u)?.[0] ?? "")
+    .filter(Boolean);
+  return ((parts[0] ?? "") + (parts.length > 1 ? (parts.at(-1) ?? "") : "")).toUpperCase();
 }
 
 /**

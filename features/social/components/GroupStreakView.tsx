@@ -14,6 +14,8 @@ import { nudgeBlock, nudgesPerDay } from "../domain/nudge";
 import { nudgeMember, repairGroupStreak } from "../actions";
 import { socialContent, socialError } from "../content";
 import type { GroupSnapshot } from "../server/queries";
+import { contributionBoard } from "../domain/contribution";
+import ContributionCard from "./ContributionCard";
 import { BadgeSticker, FriendAvatar, NudgeMark, SharedFlame, TogetherDoodle } from "./illustrations";
 import { DayDot, formatStamp } from "./shared";
 
@@ -44,6 +46,10 @@ export default function GroupStreakView({ snapshot }: { snapshot: GroupSnapshot 
       <div className="grid gap-6">
         <StreakHero snapshot={snapshot} language={language} />
         <TodayMembers snapshot={snapshot} language={language} />
+        <ContributionCard
+          board={contributionBoard({ members: snapshot.members, contributions: snapshot.contributions, today: snapshot.today, tasks: null })}
+          memberIndex={(userId) => Math.max(0, snapshot.members.findIndex((member) => member.userId === userId))}
+        />
         {snapshot.streak && <GroupCalendar snapshot={snapshot} language={language} />}
       </div>
       <div className="grid gap-6">
@@ -247,7 +253,8 @@ function GroupCalendar({ snapshot, language }: { snapshot: GroupSnapshot; langua
   const copy = content.streak;
   const days = snapshot.streak?.days.slice(-14) ?? [];
   if (days.length === 0) return null;
-  const columns = { gridTemplateColumns: `minmax(4.5rem,auto) repeat(${days.length}, minmax(0,1fr))` };
+  // Capped cells: a young group with few days must not stretch into big blocks.
+  const columns = { gridTemplateColumns: `minmax(4.5rem,auto) repeat(${days.length}, minmax(0.75rem,2rem))`, justifyContent: "start" };
 
   return (
     <section className="paper-plain" aria-labelledby="calendar-title">

@@ -1,7 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useTransition } from "react";
-import { PiArrowBendUpLeftBold, PiMegaphoneBold, PiPaperPlaneTiltBold, PiSmileyBold, PiXBold } from "react-icons/pi";
+import {
+  PiArrowBendUpLeftBold,
+  PiAtBold,
+  PiCheckCircleBold,
+  PiFireBold,
+  PiLockSimpleBold,
+  PiMegaphoneBold,
+  PiPaperPlaneTiltBold,
+  PiSmileyBold,
+  PiTimerBold,
+  PiUsersThreeBold,
+  PiXBold,
+} from "react-icons/pi";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { formatDayMonth, formatHours } from "@/features/planner/content";
@@ -12,9 +24,11 @@ import { cn } from "@/lib/utils";
 import { loadMessages, sendMessage, shareProgressCard, toggleReaction } from "../actions";
 import { socialContent, socialError } from "../content";
 import type { GroupMemberInfo } from "../domain/group";
+import { mentionAllKeyword, mentionsInText, readMentions, splitMentions } from "../domain/mentions";
 import type { PersonRef } from "../server/repository";
 import type { ChatMessage, ChatPage, ReplyPreview } from "../server/queries";
 import { groupTaskContent } from "../task-content";
+import { socialUxContent } from "../ux-content";
 import { FriendAvatar } from "./illustrations";
 import { fieldClass, formatTime } from "./shared";
 
@@ -22,6 +36,16 @@ const emojis = ["👍", "🔥", "💪", "🎉", "❤️", "😂"] as const;
 const pollMs = 15_000;
 
 type Connection = "connecting" | "live" | "offline";
+
+/** The caller's own numbers for the share panel; nothing is shared at 0. */
+export interface MyProgress {
+  todayMinutes: number;
+  sessions: number;
+  streak: number;
+  best: number;
+}
+
+const allWords = [mentionAllKeyword.id, mentionAllKeyword.en];
 
 function record(payload: Json): Record<string, Json | undefined> {
   return payload && typeof payload === "object" && !Array.isArray(payload) ? payload : {};
@@ -39,12 +63,14 @@ export default function GroupChat({
   members,
   meId,
   isOwner,
+  progress,
 }: {
   groupId: string;
   initial: ChatPage;
   members: GroupMemberInfo[];
   meId: string;
   isOwner: boolean;
+  progress: MyProgress;
 }) {
   const language = useLanguage();
   const content = socialContent[language].chat;
@@ -59,6 +85,10 @@ export default function GroupChat({
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [body, setBody] = useState("");
   const [announce, setAnnounce] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [caret, setCaret] = useState(0);
+  const ux = socialUxContent[language];
+  const others = members.filter((member) => member.userId !== meId);
   const [sending, startSending] = useTransition();
   const [loadingOlder, startLoadingOlder] = useTransition();
   const listRef = useRef<HTMLDivElement>(null);
@@ -189,10 +219,20 @@ export default function GroupChat({
     event.preventDefault();
     const text = body.trim();
     if (!text) return;
+    // Any "@Name" of another member counts, picked from the list or typed by
+    // hand; only tags still in the text are sent, and the server keeps members only.
+    const tags = mentionsInText(text, new Map(others.map((member) => [member.userId, member.displayName])), allWords);
     startSending(async () => {
-      const result = await sendMessage({ groupId, body: text, replyTo: replyTo?.id ?? null, announcement: announce && isOwner });
+      const result = await sendMessage({
+        groupId,
+        body: text,
+        replyTo: replyTo?.id ?? null,
+        announcement: announce && isOwner,
+        mentions: tags.ids,
+        mentionAll: tags.all,
+      });
       if (!result.ok || !result.data) return void toast.error(socialError(language, result.ok ? "save_failed" : result.code));
-      const id = result.data.id;
+      const { id, payload: sentPayload } = result.data;
       stickToBottom.current = true;
       setMessages((current) =>
         current.some((message) => message.id === id)
@@ -203,7 +243,7 @@ export default function GroupChat({
                 id,
                 kind: announce && isOwner ? "announcement" : "text",
                 body: text,
-                payload: {},
+                payload: sentPayload,
                 senderId: meId,
                 replyTo: replyTo?.id ?? null,
                 createdAt: new Date().toISOString(),
@@ -216,6 +256,28 @@ export default function GroupChat({
       setAnnounce(false);
     });
   }
+
+  /** Puts "@Name " at the caret, replacing an "@part" being typed there. */
+  function insertTag(name: string) {
+    const field = textareaRef.current;
+    const caret = field?.selectionStart ?? body.length;
+    const before = body.slice(0, caret);
+    const typed = before.match(/(^|\s)@[\p{L}\p{N}_]*$/u);
+    const start = typed ? caret - typed[0].trimStart().length : caret;
+    const spacer = start > 0 && !/\s/.test(body[start - 1] ?? "") ? " " : "";
+    const next = `${body.slice(0, start)}${spacer}@${name} ${body.slice(caret)}`;
+    setBody(next.slice(0, 2000));
+    setCaret(start + spacer.length + name.length + 2);
+    requestAnimationFrame(() => {
+      const position = start + spacer.length + name.length + 2;
+      field?.focus();
+      field?.setSelectionRange(position, position);
+    });
+  }
+
+  // "@ra" typed right before the caret opens the picker filtered by "ra".
+  const typedMatch = body.slice(0, caret).match(/(^|\s)@([\p{L}\p{N}_]*)$/u);
+  const typedTag = typedMatch ? typedMatch[2].toLowerCase() : null;
 
   function react(message: ChatMessage, emoji: string) {
     const on = !(message.reactions[emoji] ?? []).includes(meId);
@@ -282,6 +344,7 @@ export default function GroupChat({
                   onReply={() => setReplyTo(message)}
                   onReact={(emoji) => react(message, emoji)}
                   meId={meId}
+                  people={people}
                 />
               </div>
             );
@@ -304,13 +367,24 @@ export default function GroupChat({
           </label>
           <div className="flex items-end gap-2">
             <textarea
+              ref={textareaRef}
               id={inputId}
               value={body}
               maxLength={2000}
               rows={2}
               placeholder={content.placeholder}
-              onChange={(event) => setBody(event.target.value)}
+              onChange={(event) => {
+                setBody(event.target.value);
+                setCaret(event.target.selectionStart);
+              }}
+              onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
               onKeyDown={(event) => {
+                if (event.key === "Escape" && typedTag !== null) {
+                  // Closes the picker without losing the text.
+                  event.preventDefault();
+                  setCaret(0);
+                  return;
+                }
                 if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault();
                   event.currentTarget.form?.requestSubmit();
@@ -318,11 +392,19 @@ export default function GroupChat({
               }}
               className={`${fieldClass} min-h-11 flex-1 resize-y py-2`}
             />
+            <MentionPicker
+              members={others}
+              typed={typedTag}
+              language={language}
+              onPick={(name) => insertTag(name)}
+              indexOf={(userId) => memberIndex(userId)}
+            />
             <Button type="submit" className="min-h-11" disabled={sending || !body.trim()}>
               <PiPaperPlaneTiltBold aria-hidden />
               {sending ? content.sending : content.send}
             </Button>
           </div>
+          <p className="text-xs text-muted-foreground">{ux.mentions.hint}</p>
           {isOwner && (
             <label className="inline-flex min-h-11 items-center gap-2 text-sm font-bold">
               <input type="checkbox" checked={announce} onChange={(event) => setAnnounce(event.target.checked)} className="size-4 accent-foreground" />
@@ -333,7 +415,7 @@ export default function GroupChat({
         </form>
       </section>
 
-      <ShareProgress groupId={groupId} language={language} />
+      <ShareProgress groupId={groupId} language={language} progress={progress} />
     </div>
   );
 }
@@ -357,6 +439,7 @@ function MessageItem({
   onReply,
   onReact,
   meId,
+  people,
 }: {
   message: ChatMessage;
   mine: boolean;
@@ -368,9 +451,17 @@ function MessageItem({
   onReply: () => void;
   onReact: (emoji: string) => void;
   meId: string;
+  people: Record<string, PersonRef>;
 }) {
   const content = socialContent[language].chat;
+  const ux = socialUxContent[language].mentions;
   const payload = record(message.payload);
+  const tags = readMentions(message.payload);
+  const taggedMe = !mine && (tags.all || tags.ids.includes(meId));
+  const tagNames = [
+    ...tags.ids.map((userId) => people[userId]?.displayName ?? ""),
+    ...(tags.all ? allWords : []),
+  ];
 
   if (message.kind === "system") {
     const event = String(payload.event ?? "");
@@ -408,8 +499,15 @@ function MessageItem({
           message.kind === "announcement" && "bg-secondary shadow-control",
           message.kind === "progress" && "bg-[color-mix(in_srgb,var(--comfortable)_30%,var(--surface))]",
           message.kind === "text" && (mine ? "bg-accent" : "bg-surface"),
+          taggedMe && "ring-4 ring-secondary",
         )}
       >
+        {taggedMe && (
+          <p className="inline-flex items-center gap-1 text-xs font-extrabold">
+            <PiAtBold aria-hidden />
+            {ux.youWereTagged}
+          </p>
+        )}
         {reply && (
           <p className="truncate border-l-4 border-foreground pl-2 text-xs text-muted-foreground">
             <span className="font-bold">{nameOf(reply.senderId)}</span> · {reply.body || content.progress.label}
@@ -422,7 +520,19 @@ function MessageItem({
           </p>
         )}
         {message.kind === "progress" && <ProgressCard payload={payload} language={language} />}
-        {message.body && <p className="break-words whitespace-pre-wrap">{message.body}</p>}
+        {message.body && (
+          <p className="break-words whitespace-pre-wrap">
+            {splitMentions(message.body, tagNames).map((part, index) =>
+              part.tag ? (
+                <mark key={index} className="rounded-[0.2rem] bg-secondary px-0.5 font-extrabold text-foreground">
+                  {part.text}
+                </mark>
+              ) : (
+                <span key={index}>{part.text}</span>
+              ),
+            )}
+          </p>
+        )}
       </div>
 
       <div className={cn("flex flex-wrap items-center gap-1.5", mine && "justify-end")}>
@@ -471,56 +581,228 @@ function MessageItem({
   );
 }
 
+/** A progress message: one big number, what it is, and a small icon, easy to read at a glance. */
 function ProgressCard({ payload, language }: { payload: Record<string, Json | undefined>; language: Language }) {
-  const content = socialContent[language].chat.progress;
+  const card = socialUxContent[language].card;
   const minutes = typeof payload.minutes === "number" ? payload.minutes : 0;
-  const hours = formatHours(minutes, language);
   const finished = payload.finished === true;
-  const text =
-    payload.source === "focus"
-      ? content.focus(hours, finished)
-      : payload.source === "installment"
-        ? content.installment(hours, finished)
-        : payload.source === "summary"
-          ? content.summary(hours, typeof payload.sessions === "number" ? payload.sessions : 0)
-          : payload.source === "achievement"
-            ? content.achievement(Number(payload.streak ?? 0), Number(payload.best ?? 0))
-            : "";
+  const sessions = typeof payload.sessions === "number" ? payload.sessions : 0;
+
+  let icon = <PiTimerBold aria-hidden className="size-6" />;
+  let label = card.today;
+  let value = formatHours(minutes, language);
+  let detail: string | null = null;
+  if (payload.source === "focus") {
+    label = card.focus;
+    detail = finished ? card.finishedTask : null;
+  } else if (payload.source === "installment") {
+    icon = <PiCheckCircleBold aria-hidden className="size-6" />;
+    label = card.installment;
+    detail = finished ? card.finishedTask : null;
+  } else if (payload.source === "summary") {
+    // Cards sent before sharing at 0 was blocked: no bare "0 j".
+    if (minutes <= 0) value = card.noneYet;
+    detail = sessions ? card.sessions(sessions) : null;
+  } else if (payload.source === "achievement") {
+    icon = <PiFireBold aria-hidden className="size-6" />;
+    label = card.streak;
+    value = `${Number(payload.streak ?? 0)} ${card.days}`;
+    detail = card.best(Number(payload.best ?? 0));
+  } else {
+    return null;
+  }
+
   return (
-    <p className="grid gap-0.5">
-      <span className="text-xs font-extrabold uppercase">{content.label}</span>
-      <span className="font-bold">{text}</span>
-    </p>
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-sm border-2 border-foreground bg-surface px-3 py-2 shadow-control">
+      <span className="grid size-11 place-items-center rounded-full border-2 border-foreground bg-comfortable">{icon}</span>
+      <span className="grid min-w-0">
+        <span className="text-[0.7rem] font-extrabold tracking-wide uppercase">{label}</span>
+        <span className="font-heading text-2xl leading-tight tabular-nums">{value}</span>
+        {detail && <span className="text-xs font-bold text-muted-foreground">{detail}</span>}
+      </span>
+    </div>
   );
 }
 
-function ShareProgress({ groupId, language }: { groupId: string; language: Language }) {
+function ShareProgress({ groupId, language, progress }: { groupId: string; language: Language; progress: MyProgress }) {
   const content = socialContent[language].chat;
+  const copy = socialUxContent[language].share;
   const [pending, startTransition] = useTransition();
+  const [sending, setSending] = useState<"today" | "streak" | null>(null);
 
   function share(kind: "today" | "streak") {
+    setSending(kind);
     startTransition(async () => {
       const result = await shareProgressCard({ groupId, kind });
+      setSending(null);
       if (result.ok) toast.success(content.shared);
       else toast.error(socialError(language, result.code));
     });
   }
 
+  const options = [
+    {
+      kind: "today" as const,
+      label: copy.todayLabel,
+      ready: progress.todayMinutes > 0,
+      value: copy.todayValue(formatHours(progress.todayMinutes, language), progress.sessions),
+      empty: copy.todayEmpty,
+      icon: <PiTimerBold aria-hidden className="size-5" />,
+    },
+    {
+      kind: "streak" as const,
+      label: copy.streakLabel,
+      ready: progress.streak > 0,
+      value: copy.streakValue(progress.streak),
+      empty: copy.streakEmpty,
+      icon: <PiFireBold aria-hidden className="size-5" />,
+    },
+  ];
+
   return (
     <section className="paper-plain grid gap-3" aria-labelledby="share-progress-title">
       <h2 id="share-progress-title" className="sheet-title">
-        {content.shareTitle}
+        {copy.title}
       </h2>
-      <p className="text-sm text-muted-foreground">{content.shareNote}</p>
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="secondary" className="min-h-11" disabled={pending} onClick={() => share("today")}>
-          {content.shareToday}
-        </Button>
-        <Button type="button" variant="outline" className="min-h-11" disabled={pending} onClick={() => share("streak")}>
-          {content.shareStreak}
-        </Button>
-      </div>
+      <p className="text-sm text-muted-foreground">{copy.intro}</p>
+      <ul className="grid gap-3">
+        {options.map((option) => {
+          const hintId = `share-${option.kind}-hint`;
+          return (
+            <li
+              key={option.kind}
+              className={cn(
+                "grid gap-2 rounded-sm border-2 p-3",
+                option.ready ? "border-foreground bg-surface" : "border-dashed border-input",
+              )}
+            >
+              <p className="flex items-center gap-2 text-sm font-extrabold">
+                {option.icon}
+                {option.label}
+              </p>
+              {option.ready ? (
+                <p className="font-heading text-xl leading-tight">{option.value}</p>
+              ) : (
+                <p id={hintId} className="text-sm text-muted-foreground">
+                  {option.empty}
+                </p>
+              )}
+              <Button
+                type="button"
+                variant={option.ready ? "secondary" : "outline"}
+                className="min-h-11 justify-self-start"
+                disabled={pending || !option.ready}
+                aria-describedby={option.ready ? undefined : hintId}
+                onClick={() => share(option.kind)}
+              >
+                <PiPaperPlaneTiltBold aria-hidden />
+                {sending === option.kind ? copy.sending : copy.send}
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="flex items-start gap-2 text-xs text-muted-foreground">
+        <PiLockSimpleBold aria-hidden className="mt-0.5 shrink-0" />
+        {copy.privacy}
+      </p>
     </section>
+  );
+}
+
+/** The Tag button: "@semua" first, then every other member. */
+function MentionPicker({
+  members,
+  typed,
+  language,
+  onPick,
+  indexOf,
+}: {
+  members: GroupMemberInfo[];
+  typed: string | null;
+  language: Language;
+  onPick: (name: string, userId: string | null) => void;
+  indexOf: (userId: string) => number;
+}) {
+  const copy = socialUxContent[language].mentions;
+  const [open, setOpen] = useState(false);
+  const listId = useId();
+  const shown = typed !== null || open;
+  const filter = typed ?? "";
+  const matches = members.filter(
+    (member) =>
+      member.displayName.toLowerCase().includes(filter) || member.username.toLowerCase().startsWith(filter),
+  );
+  const showAll = copy.allWord.startsWith(filter) || copy.all.toLowerCase().includes(filter) || filter === "";
+
+  return (
+    <div className="relative">
+      <Button
+        type="button"
+        variant="outline"
+        className="min-h-11"
+        aria-expanded={shown}
+        aria-controls={listId}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <PiAtBold aria-hidden />
+        {copy.button}
+      </Button>
+      {shown && (
+        <div
+          id={listId}
+          role="listbox"
+          aria-label={copy.pickerTitle}
+          className="absolute right-0 bottom-full z-20 mb-2 grid w-64 gap-1 rounded-sm border-2 border-foreground bg-surface p-1.5 shadow-control"
+        >
+          <p className="px-2 pt-1 text-xs font-extrabold uppercase">{copy.pickerTitle}</p>
+          {members.length === 0 && <p className="px-2 py-1 text-sm text-muted-foreground">{copy.noOthers}</p>}
+          {members.length > 0 && showAll && (
+            <button
+              type="button"
+              role="option"
+              aria-selected={false}
+              className="grid min-h-11 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-sm px-2 text-left hover:bg-accent focus-visible:bg-accent"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                onPick(copy.allWord, null);
+                setOpen(false);
+              }}
+            >
+              <span className="grid size-8 place-items-center rounded-full border-2 border-foreground bg-secondary">
+                <PiUsersThreeBold aria-hidden />
+              </span>
+              <span className="grid min-w-0">
+                <span className="truncate text-sm font-extrabold">
+                  {copy.all} <span className="font-bold text-muted-foreground">@{copy.allWord}</span>
+                </span>
+                <span className="truncate text-xs text-muted-foreground">{copy.allHint}</span>
+              </span>
+            </button>
+          )}
+          {matches.map((member) => (
+            <button
+              key={member.userId}
+              type="button"
+              role="option"
+              aria-selected={false}
+              className="grid min-h-11 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-sm px-2 text-left hover:bg-accent focus-visible:bg-accent"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                onPick(member.displayName, member.userId);
+                setOpen(false);
+              }}
+            >
+              <FriendAvatar name={member.displayName} index={indexOf(member.userId)} size="sm" />
+              <span className="grid min-w-0">
+                <span className="truncate text-sm font-bold">{member.displayName}</span>
+                <span className="truncate text-xs text-muted-foreground">@{member.username}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

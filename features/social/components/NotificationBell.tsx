@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { PiBellBold } from "react-icons/pi";
+import { PiBellBold, PiChecksBold, PiTrashBold, PiXBold } from "react-icons/pi";
+import { toast } from "sonner";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,7 +17,7 @@ import { useLanguage } from "@/lib/preferences";
 import { groupTabRoute, routes } from "@/lib/routes";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-import { fetchNotifications, readNotifications } from "../actions";
+import { fetchNotifications, readNotifications, removeNotifications } from "../actions";
 import { socialContent } from "../content";
 import type { NotificationEntry, NotificationFeed } from "../server/queries";
 import { formatStamp } from "./shared";
@@ -29,6 +30,7 @@ function targetOf(item: NotificationEntry): string {
     case "member_joined":
       return group ? groupTabRoute(group, "members") : routes.social;
     case "chat":
+    case "mention":
     case "announcement":
     case "progress":
       return group ? groupTabRoute(group, "chat") : routes.social;
@@ -55,6 +57,7 @@ export default function NotificationBell() {
   const [feed, setFeed] = useState<NotificationFeed | null>(null);
   const [hidden, setHidden] = useState(false);
   const [live, setLive] = useState(false);
+  const [confirmAll, setConfirmAll] = useState(false);
 
   const load = useCallback(
     () =>
@@ -108,8 +111,37 @@ export default function NotificationBell() {
     void readNotifications({});
   }
 
+  /**
+   * Removes from the list at once, then asks the server; on failure the
+   * list is read again so nothing looks deleted that is not.
+   */
+  function remove(scope: { ids: string[] } | "read" | "all") {
+    const keep = (entry: NotificationEntry) =>
+      scope === "all" ? false : scope === "read" ? !entry.read : !scope.ids.includes(entry.id);
+    setFeed((current) => {
+      if (!current) return current;
+      const items = current.items.filter(keep);
+      const gone = current.items.filter((entry) => !keep(entry) && !entry.read).length;
+      return { unread: scope === "all" ? 0 : Math.max(0, current.unread - gone), items };
+    });
+    setConfirmAll(false);
+    void removeNotifications(typeof scope === "string" ? { scope } : { ids: scope.ids }).then((result) => {
+      if (!result.ok) {
+        toast.error(content.removeFailed);
+        void load();
+        return;
+      }
+      if (typeof scope === "string") toast.success(content.removed(result.data?.removed ?? 0));
+      // The list holds the newest 30: read again so older ones move up.
+      void load();
+    });
+  }
+
+  const hasRead = feed?.items.some((entry) => entry.read) ?? false;
+  const hasAny = (feed?.items.length ?? 0) > 0;
+
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={(value) => !value && setConfirmAll(false)}>
       <DropdownMenuTrigger
         className="relative inline-grid size-11 place-items-center rounded-sm border-2 border-foreground bg-surface hover:bg-accent"
         aria-label={content.open(unread)}
@@ -127,12 +159,72 @@ export default function NotificationBell() {
       <DropdownMenuContent align="end" className="w-[min(22rem,calc(100vw-1rem))] p-0">
         <div className="flex items-center justify-between gap-2 px-3 py-2">
           <DropdownMenuLabel className="p-0 text-sm font-extrabold">{content.title}</DropdownMenuLabel>
-          {unread > 0 && (
-            <button type="button" onClick={markAll} className="min-h-9 text-xs font-extrabold underline underline-offset-4">
-              {content.markAll}
-            </button>
-          )}
         </div>
+        {hasAny && (
+          <div className="flex flex-wrap gap-1 px-2 pb-2">
+            {unread > 0 && (
+              <DropdownMenuItem
+                onSelect={(event) => {
+                  event.preventDefault();
+                  markAll();
+                }}
+                className="min-h-9 gap-1.5 rounded-sm border-2 border-foreground px-2 text-xs font-extrabold"
+              >
+                <PiChecksBold aria-hidden />
+                {content.markAll}
+              </DropdownMenuItem>
+            )}
+            {hasRead && (
+              <DropdownMenuItem
+                onSelect={(event) => {
+                  event.preventDefault();
+                  remove("read");
+                }}
+                className="min-h-9 gap-1.5 rounded-sm border-2 border-foreground px-2 text-xs font-extrabold"
+              >
+                <PiTrashBold aria-hidden />
+                {content.removeRead}
+              </DropdownMenuItem>
+            )}
+            {!confirmAll && (
+              <DropdownMenuItem
+                onSelect={(event) => {
+                  event.preventDefault();
+                  setConfirmAll(true);
+                }}
+                className="min-h-9 gap-1.5 rounded-sm border-2 border-foreground px-2 text-xs font-extrabold text-overload"
+              >
+                <PiTrashBold aria-hidden />
+                {content.removeAll}
+              </DropdownMenuItem>
+            )}
+          </div>
+        )}
+        {confirmAll && (
+          <div role="alertdialog" aria-label={content.removeAllConfirm} className="mx-2 mb-2 grid gap-2 rounded-sm border-2 border-foreground bg-secondary/40 p-2">
+            <p className="text-xs font-bold">{content.removeAllConfirm}</p>
+            <div className="flex gap-1">
+              <DropdownMenuItem
+                onSelect={(event) => {
+                  event.preventDefault();
+                  remove("all");
+                }}
+                className="min-h-9 rounded-sm border-2 border-foreground bg-surface px-2 text-xs font-extrabold"
+              >
+                {content.removeAllYes}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={(event) => {
+                  event.preventDefault();
+                  setConfirmAll(false);
+                }}
+                className="min-h-9 rounded-sm px-2 text-xs font-extrabold"
+              >
+                {content.cancel}
+              </DropdownMenuItem>
+            </div>
+          </div>
+        )}
         <DropdownMenuSeparator className="m-0" />
         <div className="max-h-[60vh] overflow-y-auto">
           {!feed ? (
@@ -149,14 +241,23 @@ export default function NotificationBell() {
                 { count, preview, event: typeof item.payload.event === "string" ? item.payload.event : "", title: typeof item.payload.title === "string" ? item.payload.title : "", part: typeof item.payload.part === "string" ? item.payload.part : "" },
               );
               return (
-                <DropdownMenuItem
-                  key={item.id}
-                  onSelect={() => open(item)}
-                  className={cn("grid cursor-pointer gap-0.5 rounded-none px-3 py-2.5", !item.read && "bg-secondary/35")}
-                >
-                  <span className={cn("text-sm", !item.read && "font-bold")}>{text}</span>
-                  <span className="text-xs text-muted-foreground">{formatStamp(item.createdAt, language)}</span>
-                </DropdownMenuItem>
+                <div key={item.id} className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-start", !item.read && "bg-secondary/35")}>
+                  <DropdownMenuItem onSelect={() => open(item)} className="grid cursor-pointer gap-0.5 rounded-none px-3 py-2.5">
+                    <span className={cn("text-sm", !item.read && "font-bold")}>{text}</span>
+                    <span className="text-xs text-muted-foreground">{formatStamp(item.createdAt, language)}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    aria-label={content.remove(text)}
+                    title={content.remove(text)}
+                    onSelect={(event) => {
+                      event.preventDefault();
+                      remove({ ids: [item.id] });
+                    }}
+                    className="m-1 grid size-9 place-items-center rounded-sm p-0"
+                  >
+                    <PiXBold aria-hidden />
+                  </DropdownMenuItem>
+                </div>
               );
             })
           )}

@@ -137,6 +137,33 @@ export async function searchPeople(client: Client, userId: string, query: string
   return rows.map((row) => ({ id: row.id, username: row.username, displayName: row.display_name }));
 }
 
+/**
+ * People to pick from when adding friends: newest accounts first, without
+ * the caller and without anyone in `exclude` (friends, open requests).
+ * Only the public profile (username and display name) is read.
+ */
+export async function listDirectory(
+  client: Client,
+  userId: string,
+  exclude: readonly string[],
+  page: { offset: number; limit: number },
+): Promise<{ people: PersonRef[]; hasMore: boolean }> {
+  const skip = [...new Set([userId, ...exclude])].filter((id) => /^[0-9a-f-]{36}$/i.test(id));
+  const rows = check(
+    await client
+      .from("public_profiles")
+      .select("id, username, display_name")
+      .not("id", "in", `(${skip.join(",")})`)
+      .order("created_at", { ascending: false })
+      .order("username", { ascending: true })
+      .range(page.offset, page.offset + page.limit),
+  );
+  return {
+    people: rows.slice(0, page.limit).map((row) => ({ id: row.id, username: row.username, displayName: row.display_name })),
+    hasMore: rows.length > page.limit,
+  };
+}
+
 export async function findByUsername(client: Client, username: string): Promise<PersonRef | null> {
   const row = check(
     await client.from("public_profiles").select("id, username, display_name").eq("username", username).maybeSingle(),
@@ -830,6 +857,24 @@ export async function markNotificationsRead(client: Client, userId: string, ids?
   if (ids) query = query.in("id", [...ids]);
   const { error } = await query;
   if (error) throw toSocialError(error);
+}
+
+/**
+ * Deletes the caller's own notifications: the ones listed, every one already
+ * read, or all of them. RLS lets a person delete only rows sent to them; the
+ * recipient filter here says the same again.
+ */
+export async function deleteNotifications(
+  client: Client,
+  userId: string,
+  scope: { ids: readonly string[] } | "read" | "all",
+): Promise<number> {
+  let query = client.from("notifications").delete({ count: "exact" }).eq("recipient_id", userId);
+  if (scope === "read") query = query.not("read_at", "is", null);
+  else if (scope !== "all") query = query.in("id", [...scope.ids]);
+  const { error, count } = await query;
+  if (error) throw toSocialError(error);
+  return count ?? 0;
 }
 
 export interface NotificationPreferences {
