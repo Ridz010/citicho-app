@@ -478,7 +478,8 @@ export type NotificationKind =
   | "progress"
   | "nudge"
   | "streak"
-  | "group_task";
+  | "group_task"
+  | "mention";
 export type NotificationPreferenceRow = {
   user_id: string;
   friend_requests: boolean;
